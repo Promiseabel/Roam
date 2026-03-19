@@ -9,6 +9,9 @@ lib/
   injection.dart        # get_it configureDependencies()
   core/                 # Shared types, services, errors, constants
   shared/               # Theme, reusable widgets, extensions
+    theme/              # ColorTokens, BrandGradient, AppTextTheme, AppTheme, ComponentThemes
+    extensions/         # Context extensions (context.theme, context.colorScheme)
+    widgets/            # Reusable cross-feature widgets
   features/             # 11 feature modules (self-contained)
 ```
 
@@ -105,6 +108,18 @@ BlocProvider(
 /profile/notifications          Notification settings
 /profile/blocked                Blocked users
 ```
+
+## Theme Files (`lib/shared/theme/`)
+
+| File | Class | Purpose |
+|---|---|---|
+| `color_tokens.dart` | `ColorTokens` | Semantic color constants — all brand colors as static `Color` fields |
+| `brand_gradient.dart` | `BrandGradient` | Brand gradient (`LinearGradient`) + `gradientText()` shader helper |
+| `text_theme.dart` | `AppTextTheme` | Material `TextTheme` — Syne for display/headline, DMSans for body/title/label, SpaceMono for `labelSmall` |
+| `app_theme.dart` | `AppTheme` | `darkTheme()` and `lightTheme()` built with FlexColorScheme, applies `AppTextTheme` and `ComponentThemes` |
+| `component_themes.dart` | `ComponentThemes` | Per-component overrides: buttons (pill/StadiumBorder), cards (16r), chips, inputs (12r), appbar, bottom sheet (24r), bottom nav |
+
+All classes are `abstract final` (no instantiation). Dark theme is primary.
 
 ## Firestore Collections (9 + 1 subcollection)
 

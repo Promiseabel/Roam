@@ -126,37 +126,123 @@ flutter analyze                                           # Lint -- ZERO issues 
 flutter test                                              # Run tests
 ```
 
-## Brand Colors
+## Theming
 
-| Name | HEX | Usage |
+### Theme Files
+
+All theme configuration lives in `lib/shared/theme/`:
+
+| File | Purpose |
+|---|---|
+| `color_tokens.dart` | `ColorTokens` — semantic color constants (abstract final class) |
+| `brand_gradient.dart` | `BrandGradient` — gradient definition + `gradientText()` helper |
+| `text_theme.dart` | `AppTextTheme` — full Material `TextTheme` with font family assignments |
+| `app_theme.dart` | `AppTheme` — `darkTheme()` and `lightTheme()` via FlexColorScheme |
+| `component_themes.dart` | `ComponentThemes` — button, card, chip, input, appbar, bottom sheet overrides |
+
+### Color Tokens (NEVER Hardcode Hex)
+
+Always reference `ColorTokens.*` — never use raw `Color(0xFF...)` in widgets.
+
+```dart
+// GOOD
+backgroundColor: ColorTokens.ink,
+borderColor: ColorTokens.roamViolet,
+
+// BAD — never do this
+backgroundColor: Color(0xFF0B0C14),
+borderColor: Color(0xFF6C3EFF),
+```
+
+Key tokens:
+
+| Token | Color | Usage |
 |---|---|---|
-| Roam Violet | `#6C3EFF` | Primary brand, icons, outlines, accents |
-| Roam Coral | `#FF5C5C` | Danger/destructive, alerts, emphasis |
-| Roam Mint | `#3EFFD0` | Success, active states, confirmed |
-| Ink | `#0B0C14` | Primary dark background |
-| Ink Surface | `#12141F` | Cards, elevated surfaces |
-| Ink 3 | `#1C1E2E` | Secondary surface, modal backgrounds |
-| Silver | `#A3A8C3` | Secondary text, labels, metadata |
-| Cloud White | `#F4F5FF` | Primary text on dark backgrounds |
-| Brand Gradient | `linear-gradient(135deg, #6C3EFF 0%, #FF5C5C 60%, #3EFFD0 100%)` | Logo, CTAs, hero text |
+| `ColorTokens.roamViolet` | `#6C3EFF` | Primary brand, icons, outlines, accents |
+| `ColorTokens.roamCoral` | `#FF5C5C` | Danger, emphasis, alerts |
+| `ColorTokens.roamMint` | `#3EFFD0` | Success, active states, confirmations |
+| `ColorTokens.ink` | `#0B0C14` | Primary dark background, scaffold |
+| `ColorTokens.inkSurface` | `#12141F` | Cards, elevated surfaces, input fills |
+| `ColorTokens.ink3` | `#1C1E2E` | Secondary surface, modal backgrounds |
+| `ColorTokens.silver` | `#A3A8C3` | Secondary text, labels, metadata, hints |
+| `ColorTokens.cloudWhite` | `#F4F5FF` | Primary text on dark backgrounds |
+| `ColorTokens.warmCream` | `#FAF7F2` | Light theme scaffold background |
 
-> Use semantic color tokens (`theme.colorScheme.primary`) -- never hardcode hex in widgets.
+Container variants exist for each brand color (e.g., `violetContainer`, `violetContainerLight`).
 
-## Typography
+For Material `ColorScheme` access, use `context.colorScheme.primary` etc. — FlexColorScheme maps brand colors to the scheme.
 
-| Typeface | Weight | Usage |
+### Typography
+
+Font family assignments in `AppTextTheme.textTheme`:
+
+| Typeface | TextTheme Roles | Weights |
 |---|---|---|
-| **Syne** | ExtraBold 800, Bold 700, SemiBold 600 | Display headings, logo, section titles |
-| **DM Sans** | Regular 400, Medium 500, SemiBold 600 | Body text, UI labels, buttons |
-| **Space Mono** | Regular 400, Bold 700 | Code, metadata labels, tags, timestamps |
+| **Syne** | `displayLarge/Medium/Small`, `headlineLarge/Medium/Small` | ExtraBold 800, Bold 700, SemiBold 600 |
+| **DM Sans** | `titleLarge/Medium/Small`, `bodyLarge/Medium/Small`, `labelLarge/Medium` | Regular 400, Medium 500, SemiBold 600 |
+| **Space Mono** | `labelSmall` | Regular 400 (letterSpacing: 1) |
 
-## Buttons
+Access via `Theme.of(context).textTheme.bodyMedium` or a context extension.
 
-- **Shape**: pill (border-radius: 100px)
-- **Primary**: brand gradient background, white text
-- **Outline**: transparent BG, 1.5px Violet border, Violet text
-- **Ghost**: `rgba(255,255,255,0.07)` BG, Cloud White text
-- **Danger**: `rgba(255,92,92,0.15)` BG, 1.5px Coral border, Coral text
+Font families in Dart code use asset names: `'Syne'`, `'DMSans'`, `'SpaceMono'`. Fonts are bundled in `assets/fonts/`.
+
+### Brand Gradient
+
+The brand gradient is `Violet -> Coral -> Mint` at 135 degrees (top-left to bottom-right), with stops at 0%, 60%, 100%.
+
+```dart
+// Access the raw gradient
+BrandGradient.gradient  // LinearGradient
+
+// Apply gradient text (logo, hero headings, CTAs)
+BrandGradient.gradientText(
+  child: Text('Roam', style: Theme.of(context).textTheme.displayLarge),
+)
+```
+
+`BrandGradient.gradientText()` uses `ShaderMask` with `BlendMode.srcIn`.
+
+### Theme Mode
+
+- **Dark theme is the default** and primary experience per brand guidelines
+- `AppTheme.darkTheme()` is the main theme; `AppTheme.lightTheme()` is a warm-cream adaptation
+- Set `ThemeMode.dark` in `MaterialApp.router`
+
+### Component Styling Rules
+
+All component themes are in `ComponentThemes` (abstract final class):
+
+**Buttons** — pill shape (`StadiumBorder`) everywhere:
+- `ElevatedButton`: Violet bg, white text, zero elevation, 28h x 13v padding
+- `OutlinedButton`: 1.5px Violet border, Violet text, transparent bg
+- `TextButton` (ghost): white 7% opacity bg, Cloud White text
+
+**Cards**: `inkSurface` bg, 16px radius, zero elevation, zero margin
+
+**Bottom sheets**: `inkSurface` bg, 24px top radius, silver drag handle (40x4)
+
+**Chips**: `StadiumBorder`, silver 30% border, transparent bg, violet 10% when selected
+
+**Inputs**: `inkSurface` fill, 12px radius, silver 30% border, violet 1.5px on focus
+
+**AppBar**: Ink bg, zero elevation, centered Syne 20/w700 title, no scroll shadow
+
+**Bottom nav**: Ink bg, Coral selected, Silver unselected, zero elevation
+
+### Using Theme in Widgets
+
+```dart
+// Access theme data
+final theme = Theme.of(context);
+final colors = theme.colorScheme;
+final text = theme.textTheme;
+
+// Example usage
+Text('Hello', style: text.headlineMedium),
+Container(color: colors.surface),
+```
+
+When context extensions are added to `lib/shared/extensions/context_extensions.dart`, prefer shorthand like `context.theme`, `context.colorScheme`.
 
 ## Firebase Conventions
 
