@@ -287,17 +287,18 @@ HydratedCubit persists state locally -- the user sees cached data instantly on a
 
 | Name | HEX | Usage |
 |---|---|---|
-| **Roam Violet** | `#6C3EFF` | Primary brand, icons, outlines, accents |
-| **Roam Coral** | `#FF5C5C` | Danger/destructive, alerts, emphasis |
-| **Roam Mint** | `#3EFFD0` | Success, active states, Collab confirmed |
+| **Tangerine** | `#FF5C35` | Primary brand, CTAs, icons, interactive elements |
+| **Hot Pink** | `#FF3D8A` | Events accent, emphasis, alerts |
+| **Jade** | `#00C896` | Collabs accent, success, active states |
 | **Ink** | `#0B0C14` | Primary dark background |
 | **Ink Surface** | `#12141F` | Cards, elevated surfaces |
 | **Ink 3** | `#1C1E2E` | Secondary surface, modal backgrounds |
 | **Silver** | `#A3A8C3` | Secondary text, labels, metadata |
 | **Cloud White** | `#F4F5FF` | Primary text on dark backgrounds |
-| **Brand Gradient** | `linear-gradient(135deg, #6C3EFF 0%, #FF5C5C 60%, #3EFFD0 100%)` | Logo, CTAs, hero text |
+| **Warm Cream** | `#FAF7F2` | Light theme scaffold background |
+| **Brand Gradient** | `linear-gradient(135deg, #FF5C35 0%, #FF3D8A 60%, #00C896 100%)` | Logo, CTAs, hero text |
 
-> **Note:** The BRD uses alternate colors (Tangerine #FF5C35, Cream #FAF7F2). The colors above from the brand guidelines are authoritative. See `Documentation/AUDIT_REPORT.md` for details.
+> **Source of truth:** BRD (`Context/Roam_BRD_v1.docx`). In code, use `ColorTokens.tangerine`, `.hotPink`, `.jade`, etc.
 
 ### Typography
 

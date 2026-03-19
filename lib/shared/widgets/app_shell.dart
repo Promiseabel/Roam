@@ -26,7 +26,7 @@ class AppShell extends StatelessWidget {
         ),
         type: BottomNavigationBarType.fixed,
         backgroundColor: ColorTokens.ink,
-        selectedItemColor: ColorTokens.roamCoral,
+        selectedItemColor: ColorTokens.tangerine,
         unselectedItemColor: ColorTokens.silver,
         elevation: 0,
         items: const [

@@ -19,7 +19,7 @@ abstract final class ComponentThemes {
           fontWeight: FontWeight.w600,
         ),
         elevation: 0,
-        backgroundColor: ColorTokens.roamViolet,
+        backgroundColor: ColorTokens.tangerine,
         foregroundColor: ColorTokens.cloudWhite,
       ),
     );
@@ -30,11 +30,11 @@ abstract final class ComponentThemes {
       style: OutlinedButton.styleFrom(
         shape: const StadiumBorder(),
         side: const BorderSide(
-          color: ColorTokens.roamViolet,
+          color: ColorTokens.tangerine,
           width: 1.5,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 13),
-        foregroundColor: ColorTokens.roamViolet,
+        foregroundColor: ColorTokens.tangerine,
         textStyle: const TextStyle(
           fontFamily: 'DMSans',
           fontSize: 14,
@@ -62,9 +62,9 @@ abstract final class ComponentThemes {
 
   // ── Card ────────────────────────────────────────────────────────────────
 
-  static CardThemeData cardTheme() {
+  static CardThemeData cardTheme({bool isLight = false}) {
     return CardThemeData(
-      color: ColorTokens.inkSurface,
+      color: isLight ? ColorTokens.cloudWhite : ColorTokens.inkSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -73,20 +73,21 @@ abstract final class ComponentThemes {
     );
   }
 
-  // ── Bottom Sheet ────────────────────────────────────────────────────────
+  // ── Bottom Sheet ──────────────────────────────────────────────────────
 
-  static BottomSheetThemeData bottomSheetTheme() {
-    return const BottomSheetThemeData(
-      backgroundColor: ColorTokens.inkSurface,
-      shape: RoundedRectangleBorder(
+  static BottomSheetThemeData bottomSheetTheme({bool isLight = false}) {
+    return BottomSheetThemeData(
+      backgroundColor:
+          isLight ? ColorTokens.cloudWhite : ColorTokens.inkSurface,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       dragHandleColor: ColorTokens.silver,
-      dragHandleSize: Size(40, 4),
+      dragHandleSize: const Size(40, 4),
     );
   }
 
-  // ── Chip ────────────────────────────────────────────────────────────────
+  // ── Chip ──────────────────────────────────────────────────────────────
 
   static ChipThemeData chipTheme() {
     return ChipThemeData(
@@ -95,7 +96,7 @@ abstract final class ComponentThemes {
         color: ColorTokens.silver.withValues(alpha: 0.3),
       ),
       backgroundColor: Colors.transparent,
-      selectedColor: ColorTokens.roamViolet.withValues(alpha: 0.1),
+      selectedColor: ColorTokens.tangerine.withValues(alpha: 0.1),
       labelStyle: const TextStyle(
         fontFamily: 'DMSans',
         fontSize: 14,
@@ -105,21 +106,23 @@ abstract final class ComponentThemes {
     );
   }
 
-  // ── Bottom Navigation Bar ───────────────────────────────────────────────
+  // ── Bottom Navigation Bar ─────────────────────────────────────────────
 
-  static BottomNavigationBarThemeData bottomNavigationBarTheme() {
-    return const BottomNavigationBarThemeData(
+  static BottomNavigationBarThemeData bottomNavigationBarTheme({
+    bool isLight = false,
+  }) {
+    return BottomNavigationBarThemeData(
       elevation: 0,
-      backgroundColor: ColorTokens.ink,
-      selectedItemColor: ColorTokens.roamCoral,
+      backgroundColor: isLight ? ColorTokens.warmCream : ColorTokens.ink,
+      selectedItemColor: ColorTokens.hotPink,
       unselectedItemColor: ColorTokens.silver,
       type: BottomNavigationBarType.fixed,
-      selectedLabelStyle: TextStyle(
+      selectedLabelStyle: const TextStyle(
         fontFamily: 'DMSans',
         fontSize: 12,
         fontWeight: FontWeight.w500,
       ),
-      unselectedLabelStyle: TextStyle(
+      unselectedLabelStyle: const TextStyle(
         fontFamily: 'DMSans',
         fontSize: 12,
         fontWeight: FontWeight.w400,
@@ -127,12 +130,12 @@ abstract final class ComponentThemes {
     );
   }
 
-  // ── Input Decoration ────────────────────────────────────────────────────
+  // ── Input Decoration ──────────────────────────────────────────────────
 
-  static InputDecorationTheme inputDecorationTheme() {
+  static InputDecorationTheme inputDecorationTheme({bool isLight = false}) {
     return InputDecorationTheme(
       filled: true,
-      fillColor: ColorTokens.inkSurface,
+      fillColor: isLight ? ColorTokens.cloudWhite : ColorTokens.inkSurface,
       hintStyle: const TextStyle(
         fontFamily: 'DMSans',
         fontSize: 14,
@@ -154,7 +157,7 @@ abstract final class ComponentThemes {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: ColorTokens.roamViolet,
+          color: ColorTokens.tangerine,
           width: 1.5,
         ),
       ),
@@ -162,11 +165,11 @@ abstract final class ComponentThemes {
     );
   }
 
-  // ── AppBar ──────────────────────────────────────────────────────────────
+  // ── AppBar ────────────────────────────────────────────────────────────
 
-  static AppBarTheme appBarTheme() {
-    return const AppBarTheme(
-      backgroundColor: ColorTokens.ink,
+  static AppBarTheme appBarTheme({bool isLight = false}) {
+    return AppBarTheme(
+      backgroundColor: isLight ? ColorTokens.warmCream : ColorTokens.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
@@ -174,9 +177,11 @@ abstract final class ComponentThemes {
         fontFamily: 'Syne',
         fontSize: 20,
         fontWeight: FontWeight.w700,
-        color: ColorTokens.cloudWhite,
+        color: isLight ? ColorTokens.ink : ColorTokens.cloudWhite,
       ),
-      iconTheme: IconThemeData(color: ColorTokens.cloudWhite),
+      iconTheme: IconThemeData(
+        color: isLight ? ColorTokens.ink : ColorTokens.cloudWhite,
+      ),
     );
   }
 }

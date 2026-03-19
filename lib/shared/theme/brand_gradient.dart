@@ -4,16 +4,16 @@ import 'package:roam/shared/theme/color_tokens.dart';
 
 /// Brand gradient utilities for Roam.
 ///
-/// The brand gradient flows: Violet -> Coral -> Mint at 135 degrees.
+/// The brand gradient flows: Tangerine -> Hot Pink -> Jade at 135 degrees.
 abstract final class BrandGradient {
-  /// The brand gradient: 135 deg, Violet 0% -> Coral 60% -> Mint 100%.
+  /// The brand gradient: 135 deg, Tangerine 0% -> Hot Pink 60% -> Jade 100%.
   static const gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      ColorTokens.roamViolet,
-      ColorTokens.roamCoral,
-      ColorTokens.roamMint,
+      ColorTokens.tangerine,
+      ColorTokens.hotPink,
+      ColorTokens.jade,
     ],
     stops: [0.0, 0.6, 1.0],
   );

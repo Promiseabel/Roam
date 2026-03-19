@@ -13,12 +13,12 @@ abstract final class AppTheme {
   static ThemeData darkTheme() {
     final base = FlexThemeData.dark(
       colors: const FlexSchemeColor(
-        primary: ColorTokens.roamViolet,
-        primaryContainer: ColorTokens.violetContainer,
-        secondary: ColorTokens.roamCoral,
-        secondaryContainer: ColorTokens.coralContainer,
-        tertiary: ColorTokens.roamMint,
-        tertiaryContainer: ColorTokens.mintContainer,
+        primary: ColorTokens.tangerine,
+        primaryContainer: ColorTokens.tangerineContainer,
+        secondary: ColorTokens.hotPink,
+        secondaryContainer: ColorTokens.hotPinkContainer,
+        tertiary: ColorTokens.jade,
+        tertiaryContainer: ColorTokens.jadeContainer,
       ),
       surface: ColorTokens.ink,
       onSurface: ColorTokens.cloudWhite,
@@ -27,7 +27,8 @@ abstract final class AppTheme {
       tabBarStyle: FlexTabBarStyle.forBackground,
       subThemesData: const FlexSubThemesData(
         interactionEffects: true,
-        blendOnLevel: 10,
+        // Disable color blending — use brand colors exactly as defined.
+        blendOnColors: false, // ignore: avoid_redundant_argument_values
 
         inputDecoratorRadius: 12,
         inputDecoratorBorderType: FlexInputBorderType.outline,
@@ -59,31 +60,44 @@ abstract final class AppTheme {
   static ThemeData lightTheme() {
     final base = FlexThemeData.light(
       colors: const FlexSchemeColor(
-        primary: ColorTokens.roamViolet,
-        primaryContainer: ColorTokens.violetContainerLight,
-        secondary: ColorTokens.roamCoral,
-        secondaryContainer: ColorTokens.coralContainerLight,
-        tertiary: ColorTokens.roamMint,
-        tertiaryContainer: ColorTokens.mintContainerLight,
+        primary: ColorTokens.tangerine,
+        primaryContainer: ColorTokens.tangerineContainerLight,
+        secondary: ColorTokens.hotPink,
+        secondaryContainer: ColorTokens.hotPinkContainerLight,
+        tertiary: ColorTokens.jade,
+        tertiaryContainer: ColorTokens.jadeContainerLight,
       ),
       surface: ColorTokens.cloudWhite,
       scaffoldBackground: ColorTokens.warmCream,
       appBarBackground: ColorTokens.warmCream,
       subThemesData: const FlexSubThemesData(
         interactionEffects: true,
-        blendOnLevel: 10,
+        // Disable color blending — use brand colors exactly as defined.
+        blendOnColors: false, // ignore: avoid_redundant_argument_values
         inputDecoratorRadius: 12,
         inputDecoratorBorderType: FlexInputBorderType.outline,
         chipRadius: 100,
         cardRadius: 16,
         dialogRadius: 24,
         bottomSheetRadius: 24,
+        bottomNavigationBarElevation: 0,
       ),
       fontFamily: 'DMSans',
       textTheme: AppTextTheme.textTheme,
       primaryTextTheme: AppTextTheme.textTheme,
     );
 
-    return base;
+    return base.copyWith(
+      elevatedButtonTheme: ComponentThemes.elevatedButtonTheme(),
+      outlinedButtonTheme: ComponentThemes.outlinedButtonTheme(),
+      textButtonTheme: ComponentThemes.textButtonTheme(),
+      cardTheme: ComponentThemes.cardTheme(isLight: true),
+      bottomSheetTheme: ComponentThemes.bottomSheetTheme(isLight: true),
+      chipTheme: ComponentThemes.chipTheme(),
+      bottomNavigationBarTheme:
+          ComponentThemes.bottomNavigationBarTheme(isLight: true),
+      inputDecorationTheme: ComponentThemes.inputDecorationTheme(isLight: true),
+      appBarTheme: ComponentThemes.appBarTheme(isLight: true),
+    );
   }
 }
