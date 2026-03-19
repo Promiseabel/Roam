@@ -54,17 +54,20 @@ extension UserModelFirestore on UserModel {
       fcmToken: data['fcmToken'] as String?,
       isOnboarded: data['isOnboarded'] as bool? ?? false,
       activeCheckInId: data['activeCheckInId'] as String?,
-      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       deletedAt: (data['deletedAt'] as Timestamp?)?.toDate(),
     );
   }
 
-  /// Converts this model to a Firestore-compatible map for creation.
+  /// Converts this model to a Firestore-compatible map for **document creation**.
   ///
   /// Excludes `uid` (stored as the document ID).
-  /// Uses [FieldValue.serverTimestamp] for timestamp fields.
-  Map<String, dynamic> toFirestore() {
+  /// Sets both `createdAt` and `updatedAt` to server timestamps.
+  /// For updates, use [toUpdateMap] instead.
+  Map<String, dynamic> toCreateMap() {
     return {
       'firstName': firstName,
       'photoUrl': photoUrl,

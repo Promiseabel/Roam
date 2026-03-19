@@ -27,6 +27,12 @@ class VerificationFailedResult extends PhoneVerificationResult {
   final String message;
 }
 
+/// Masks a phone number for safe logging — shows country code + last 4 digits.
+String _maskPhone(String phone) {
+  if (phone.length <= 4) return '***';
+  return '${phone.substring(0, phone.length - 4).replaceAll(RegExp('[0-9]'), '*')}${phone.substring(phone.length - 4)}';
+}
+
 /// Wraps [FirebaseAuth] for phone authentication.
 ///
 /// Registered as a lazy singleton via injectable.
@@ -59,7 +65,7 @@ class AuthService {
         phoneNumber: phoneNumber,
         verificationCompleted: (credential) {
           AppLogger.info(
-            'Phone auto-verified for $phoneNumber',
+            'Phone auto-verified for ${_maskPhone(phoneNumber)}',
             tag: 'AuthService',
           );
           if (!completer.isCompleted) {
@@ -82,7 +88,7 @@ class AuthService {
         },
         codeSent: (verificationId, resendToken) {
           AppLogger.info(
-            'OTP code sent for $phoneNumber',
+            'OTP code sent for ${_maskPhone(phoneNumber)}',
             tag: 'AuthService',
           );
           if (!completer.isCompleted) {
@@ -91,7 +97,7 @@ class AuthService {
         },
         codeAutoRetrievalTimeout: (verificationId) {
           AppLogger.debug(
-            'Auto-retrieval timeout for $phoneNumber',
+            'Auto-retrieval timeout for ${_maskPhone(phoneNumber)}',
             tag: 'AuthService',
           );
           // Only complete if nothing else has completed yet.

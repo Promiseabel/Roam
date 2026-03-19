@@ -140,7 +140,7 @@ class _OtpInputState extends State<OtpInput> {
   }
 }
 
-class _DigitBox extends StatelessWidget {
+class _DigitBox extends StatefulWidget {
   const _DigitBox({
     required this.controller,
     required this.focusNode,
@@ -158,17 +158,36 @@ class _DigitBox extends StatelessWidget {
   final ValueChanged<KeyEvent> onKeyEvent;
 
   @override
+  State<_DigitBox> createState() => _DigitBoxState();
+}
+
+class _DigitBoxState extends State<_DigitBox> {
+  late final FocusNode _keyListenerFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _keyListenerFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _keyListenerFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 48,
       height: 56,
       child: KeyboardListener(
-        focusNode: FocusNode(),
-        onKeyEvent: onKeyEvent,
+        focusNode: _keyListenerFocusNode,
+        onKeyEvent: widget.onKeyEvent,
         child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          enabled: enabled,
+          controller: widget.controller,
+          focusNode: widget.focusNode,
+          enabled: widget.enabled,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.next,
           textAlign: TextAlign.center,
@@ -196,7 +215,7 @@ class _DigitBox extends StatelessWidget {
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: hasValue
+                color: widget.hasValue
                     ? ColorTokens.tangerine.withValues(alpha: 0.5)
                     : ColorTokens.silver.withValues(alpha: 0.3),
               ),
@@ -215,7 +234,7 @@ class _DigitBox extends StatelessWidget {
               ),
             ),
           ),
-          onChanged: onChanged,
+          onChanged: widget.onChanged,
         ),
       ),
     );

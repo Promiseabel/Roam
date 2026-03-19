@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:injectable/injectable.dart';
 import 'package:roam/core/constants/firebase_constants.dart';
 import 'package:roam/core/errors/app_exception.dart';
@@ -29,7 +30,10 @@ class AuthRepositoryImpl implements AuthRepository {
       AutoVerifiedResult(:final credential) => () async {
           // Auto-verified — sign in immediately and return empty string
           // to signal that OTP entry is not needed.
-          await _authService.signInWithCredential(credential);
+          final userCredential =
+              await _authService.signInWithCredential(credential);
+          // Ensure user document exists (first-time auto-verified users).
+          await _ensureUserDocument(userCredential.user);
           return '';
         }(),
       VerificationFailedResult(:final message) =>
@@ -56,37 +60,7 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AppException.auth(message: 'Sign-in returned no user.');
       }
 
-      // Check if user document already exists.
-      final docSnap = await _usersRef.doc(firebaseUser.uid).get();
-
-      if (docSnap.exists) {
-        AppLogger.info(
-          'Existing user signed in: ${firebaseUser.uid}',
-          tag: 'AuthRepository',
-        );
-        return UserModelFirestore.fromFirestore(docSnap);
-      }
-
-      // First-time sign-in — create user document.
-      final newUser = UserModel(
-        uid: firebaseUser.uid,
-        firstName: '',
-        phoneNumber: firebaseUser.phoneNumber ?? '',
-        createdAt: DateTime.now(), // Placeholder; Firestore uses serverTimestamp
-        updatedAt: DateTime.now(),
-      );
-
-      await _usersRef.doc(firebaseUser.uid).set(newUser.toFirestore());
-
-      // Read back to get server-resolved timestamps.
-      final createdDoc = await _usersRef.doc(firebaseUser.uid).get();
-
-      AppLogger.info(
-        'New user created: ${firebaseUser.uid}',
-        tag: 'AuthRepository',
-      );
-
-      return UserModelFirestore.fromFirestore(createdDoc);
+      return _ensureUserDocument(firebaseUser);
     } on AppException {
       rethrow;
     } on FirebaseException catch (e) {
@@ -106,6 +80,47 @@ class AuthRepositoryImpl implements AuthRepository {
         message: 'An unexpected error occurred.',
       );
     }
+  }
+
+  /// Ensures a Firestore user document exists for [firebaseUser].
+  ///
+  /// Returns the existing document if found, or creates a new one for
+  /// first-time sign-ins (both OTP-verified and auto-verified paths).
+  Future<UserModel> _ensureUserDocument(User? firebaseUser) async {
+    if (firebaseUser == null) {
+      throw const AppException.auth(message: 'Sign-in returned no user.');
+    }
+
+    final docSnap = await _usersRef.doc(firebaseUser.uid).get();
+
+    if (docSnap.exists) {
+      AppLogger.info(
+        'Existing user signed in: ${firebaseUser.uid}',
+        tag: 'AuthRepository',
+      );
+      return UserModelFirestore.fromFirestore(docSnap);
+    }
+
+    // First-time sign-in — create user document.
+    final newUser = UserModel(
+      uid: firebaseUser.uid,
+      firstName: '',
+      phoneNumber: firebaseUser.phoneNumber ?? '',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    );
+
+    await _usersRef.doc(firebaseUser.uid).set(newUser.toCreateMap());
+
+    // Read back to get server-resolved timestamps.
+    final createdDoc = await _usersRef.doc(firebaseUser.uid).get();
+
+    AppLogger.info(
+      'New user created: ${firebaseUser.uid}',
+      tag: 'AuthRepository',
+    );
+
+    return UserModelFirestore.fromFirestore(createdDoc);
   }
 
   @override
