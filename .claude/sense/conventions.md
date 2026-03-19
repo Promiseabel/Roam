@@ -54,7 +54,9 @@ Presentation shows Failure.message via BlocConsumer
 - **HydratedCubit** for state persistence (cached data on reopen)
 - **Optimistic UI** for toggles, waves, likes -- update state immediately, revert on failure
 - **BLoC** (not Cubit) for complex event flows with multiple event types
-- Register with `@injectable`, provide via `BlocProvider(create: (_) => getIt<Bloc>())`
+- Register with `@injectable` (factory) or `@lazySingleton` (shared instance)
+- **AuthCubit** is `@lazySingleton` — accessed via `getIt<AuthCubit>()` in auth guard (fires before widget tree)
+- Provide via `BlocProvider(create: (_) => getIt<Bloc>())` for factories, `BlocProvider.value(value: getIt<Cubit>())` for singletons
 - Never use Riverpod, Provider (for state), or raw `setState` for app state
 
 ## Logging
@@ -257,8 +259,9 @@ The initialization sequence in `main()` must follow this exact order:
 4. EmulatorService.connectIfEnabled()  (reads USE_EMULATORS dart-define)
 5. HydratedBloc.storage = await HydratedStorage.build(...)
 6. await configureDependencies()  (get_it / injectable DI)
-7. MCP toolkit init  (kDebugMode && ENABLE_MCP_TOOLS only)
-8. runApp(const RoamApp())
+7. unawaited(getIt<AuthCubit>().checkAuthStatus())  -- check auth before runApp
+8. MCP toolkit init  (kDebugMode && ENABLE_MCP_TOOLS only)
+9. runApp(const RoamApp())
 ```
 
 ### Dart-Defines

@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:roam/app.dart';
 import 'package:roam/core/services/emulator_service.dart';
 import 'package:roam/core/utils/app_logger.dart';
+import 'package:roam/features/onboarding/logic/auth_cubit.dart';
 import 'package:roam/firebase_options.dart';
 import 'package:roam/injection.dart';
 
@@ -55,6 +56,9 @@ Future<void> main() async {
 
   // Initialize dependency injection.
   await configureDependencies();
+
+  // Check auth status (reads persisted HydratedCubit state).
+  unawaited(getIt<AuthCubit>().checkAuthStatus());
 
   // Initialize MCP toolkit in debug mode when enabled.
   if (kDebugMode && _enableMcpTools) {

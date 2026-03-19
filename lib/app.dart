@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:roam/features/chat/presentation/screens/chat_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collab_confirmed_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collab_incoming_screen.dart';
@@ -11,6 +11,8 @@ import 'package:roam/features/collabs/presentation/screens/collabs_list_screen.d
 import 'package:roam/features/discover/presentation/screens/discover_screen.dart';
 import 'package:roam/features/events/presentation/screens/event_detail_screen.dart';
 import 'package:roam/features/notifications/presentation/screens/notification_settings_screen.dart';
+import 'package:roam/features/onboarding/logic/auth_cubit.dart';
+import 'package:roam/features/onboarding/logic/auth_state.dart';
 import 'package:roam/features/onboarding/presentation/screens/name_photo_screen.dart';
 import 'package:roam/features/onboarding/presentation/screens/permissions_screen.dart';
 import 'package:roam/features/onboarding/presentation/screens/phone_auth_screen.dart';
@@ -23,6 +25,7 @@ import 'package:roam/features/venue/presentation/screens/venue_detail_screen.dar
 import 'package:roam/features/waves/presentation/screens/mutual_wave_screen.dart';
 import 'package:roam/features/waves/presentation/screens/wave_sent_screen.dart';
 import 'package:roam/features/waves/presentation/screens/waves_list_screen.dart';
+import 'package:roam/injection.dart';
 import 'package:roam/shared/theme/app_theme.dart';
 import 'package:roam/shared/widgets/app_shell.dart';
 import 'package:roam/shared/widgets/widget_showcase_screen.dart';
@@ -269,22 +272,32 @@ final GoRouter router = GoRouter(
 
 /// Route redirect for authentication gating.
 ///
-/// TODO(auth): Wire to AuthCubit once implemented. Replace the early return
-/// with the full guard logic from SDD Section 4.2:
-/// ```dart
-/// final authState = context.read<AuthCubit>().state;
-/// final isOnboarding = state.matchedLocation.startsWith('/onboarding');
-/// if (authState is! Authenticated && !isOnboarding) return '/onboarding/phone';
-/// if (authState is Authenticated && !authState.profileComplete && !isOnboarding) {
-///   return '/onboarding/profile';
-/// }
-/// if (authState is Authenticated && authState.profileComplete && isOnboarding) {
-///   return '/discover';
-/// }
-/// ```
+/// Redirects unauthenticated users to `/onboarding/phone`.
+/// Redirects authenticated but un-onboarded users to `/onboarding/profile`.
+/// Redirects fully onboarded users away from onboarding to `/discover`.
 String? _authGuard(BuildContext context, GoRouterState state) {
-  // No redirect until AuthCubit is wired.
-  return null;
+  final authState = getIt<AuthCubit>().state;
+  final isOnboarding = state.matchedLocation.startsWith('/onboarding');
+
+  return authState.when(
+    initial: () => null, // Still loading — don't redirect yet.
+    codeSent: (_) => null,
+    verifying: () => null,
+    authenticated: (user) {
+      if (!user.isOnboarded && !isOnboarding) {
+        return '/onboarding/profile';
+      }
+      if (user.isOnboarded && isOnboarding) {
+        return '/discover';
+      }
+      return null;
+    },
+    unauthenticated: () {
+      if (!isOnboarding) return '/onboarding/phone';
+      return null;
+    },
+    error: (_) => null,
+  );
 }
 
 // ── Transitions ─────────────────────────────────────────────────────────────
@@ -387,13 +400,16 @@ class RoamApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Roam',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme(),
-      darkTheme: AppTheme.darkTheme(),
-      themeMode: ThemeMode.dark,
-      routerConfig: router,
+    return BlocProvider<AuthCubit>.value(
+      value: getIt<AuthCubit>(),
+      child: MaterialApp.router(
+        title: 'Roam',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme(),
+        darkTheme: AppTheme.darkTheme(),
+        themeMode: ThemeMode.dark,
+        routerConfig: router,
+      ),
     );
   }
 }

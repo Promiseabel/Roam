@@ -1,0 +1,188 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:injectable/injectable.dart';
+import 'package:roam/core/errors/app_exception.dart';
+import 'package:roam/core/services/firebase_service.dart';
+import 'package:roam/core/utils/app_logger.dart';
+
+/// Verification callback result from [AuthService.verifyPhoneNumber].
+sealed class PhoneVerificationResult {}
+
+/// OTP code was sent successfully.
+class CodeSentResult extends PhoneVerificationResult {
+  CodeSentResult(this.verificationId);
+  final String verificationId;
+}
+
+/// Phone was auto-verified (e.g. on Android with SMS retriever).
+class AutoVerifiedResult extends PhoneVerificationResult {
+  AutoVerifiedResult(this.credential);
+  final PhoneAuthCredential credential;
+}
+
+/// Phone verification failed.
+class VerificationFailedResult extends PhoneVerificationResult {
+  VerificationFailedResult(this.message);
+  final String message;
+}
+
+/// Wraps [FirebaseAuth] for phone authentication.
+///
+/// Registered as a lazy singleton via injectable.
+@lazySingleton
+class AuthService {
+  AuthService(this._firebaseService);
+
+  final FirebaseService _firebaseService;
+
+  FirebaseAuth get _auth => _firebaseService.auth;
+
+  /// The currently signed-in Firebase user, or `null`.
+  User? get currentUser => _auth.currentUser;
+
+  /// Whether a user is currently signed in.
+  bool get isAuthenticated => currentUser != null;
+
+  /// Stream of auth state changes.
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  /// Sends an OTP to [phoneNumber] and returns the result via a [Completer].
+  ///
+  /// The result is one of [CodeSentResult], [AutoVerifiedResult], or
+  /// [VerificationFailedResult].
+  Future<PhoneVerificationResult> verifyPhoneNumber(String phoneNumber) async {
+    final completer = Completer<PhoneVerificationResult>();
+
+    try {
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        verificationCompleted: (credential) {
+          AppLogger.info(
+            'Phone auto-verified for $phoneNumber',
+            tag: 'AuthService',
+          );
+          if (!completer.isCompleted) {
+            completer.complete(AutoVerifiedResult(credential));
+          }
+        },
+        verificationFailed: (e) {
+          AppLogger.error(
+            'Phone verification failed: ${e.message}',
+            tag: 'AuthService',
+            error: e,
+          );
+          if (!completer.isCompleted) {
+            completer.complete(
+              VerificationFailedResult(
+                e.message ?? 'Phone verification failed.',
+              ),
+            );
+          }
+        },
+        codeSent: (verificationId, resendToken) {
+          AppLogger.info(
+            'OTP code sent for $phoneNumber',
+            tag: 'AuthService',
+          );
+          if (!completer.isCompleted) {
+            completer.complete(CodeSentResult(verificationId));
+          }
+        },
+        codeAutoRetrievalTimeout: (verificationId) {
+          AppLogger.debug(
+            'Auto-retrieval timeout for $phoneNumber',
+            tag: 'AuthService',
+          );
+          // Only complete if nothing else has completed yet.
+          if (!completer.isCompleted) {
+            completer.complete(CodeSentResult(verificationId));
+          }
+        },
+      );
+    } on FirebaseAuthException catch (e) {
+      AppLogger.error(
+        'verifyPhoneNumber error: ${e.message}',
+        tag: 'AuthService',
+        error: e,
+      );
+      if (!completer.isCompleted) {
+        completer.complete(
+          VerificationFailedResult(e.message ?? 'Verification failed.'),
+        );
+      }
+    }
+
+    return completer.future;
+  }
+
+  /// Signs in with a phone auth credential (OTP + verificationId).
+  ///
+  /// Throws [AppException.auth] on failure.
+  Future<UserCredential> signInWithCredential(
+    PhoneAuthCredential credential,
+  ) async {
+    try {
+      final result = await _auth.signInWithCredential(credential);
+      AppLogger.info(
+        'Signed in user: ${result.user?.uid}',
+        tag: 'AuthService',
+      );
+      return result;
+    } on FirebaseAuthException catch (e) {
+      AppLogger.error(
+        'signInWithCredential failed: ${e.message}',
+        tag: 'AuthService',
+        error: e,
+      );
+      throw AppException.auth(message: e.message ?? 'Sign-in failed.');
+    }
+  }
+
+  /// Creates a [PhoneAuthCredential] from a verification ID and OTP code.
+  PhoneAuthCredential createCredential({
+    required String verificationId,
+    required String smsCode,
+  }) {
+    return PhoneAuthProvider.credential(
+      verificationId: verificationId,
+      smsCode: smsCode,
+    );
+  }
+
+  /// Signs out the current user.
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+      AppLogger.info('User signed out', tag: 'AuthService');
+    } on FirebaseAuthException catch (e) {
+      AppLogger.error(
+        'signOut failed: ${e.message}',
+        tag: 'AuthService',
+        error: e,
+      );
+      throw AppException.auth(message: e.message ?? 'Sign-out failed.');
+    }
+  }
+
+  /// Deletes the current user's Firebase Auth account.
+  ///
+  /// Throws [AppException.auth] if no user is signed in or deletion fails.
+  Future<void> deleteAccount() async {
+    final user = currentUser;
+    if (user == null) {
+      throw const AppException.auth(message: 'No user signed in.');
+    }
+    try {
+      await user.delete();
+      AppLogger.info('User account deleted: ${user.uid}', tag: 'AuthService');
+    } on FirebaseAuthException catch (e) {
+      AppLogger.error(
+        'deleteAccount failed: ${e.message}',
+        tag: 'AuthService',
+        error: e,
+      );
+      throw AppException.auth(message: e.message ?? 'Account deletion failed.');
+    }
+  }
+}

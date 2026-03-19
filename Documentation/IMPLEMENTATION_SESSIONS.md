@@ -27,7 +27,7 @@ Each session is one focused Claude Code conversation. Open Claude Code, select t
 
 ## Phase 0: Foundation
 
-### Session 0.1 -- Flutter Project Creation and Scaffold
+### Session 0.1 -- Flutter Project Creation and Scaffold - DONE
 
 | Field | Value |
 |---|---|
@@ -93,7 +93,7 @@ Build bottom-up: constants and enums first, then errors, then utils, then extens
 
 ---
 
-### Session 0.2 -- Firebase Project Setup
+### Session 0.2 -- Firebase Project Setup - DONE
 
 | Field | Value |
 |---|---|
@@ -166,7 +166,7 @@ Do NOT deploy rules yet — just create the files. Deployment is a manual step.
 
 ---
 
-### Session 0.3 -- Theming System
+### Session 0.3 -- Theming System - DONE
 
 | Field | Value |
 |---|---|
@@ -248,7 +248,7 @@ Use semantic color tokens throughout (theme.colorScheme.primary, etc.) — never
 
 ---
 
-### Session 0.4 -- GoRouter Navigation Setup
+### Session 0.4 -- GoRouter Navigation Setup - DONE
 
 | Field | Value |
 |---|---|
@@ -320,7 +320,7 @@ Each placeholder screen goes in its correct feature directory per TSD Section 2.
 
 ---
 
-### Session 0.5 -- Shared Component Library
+### Session 0.5 -- Shared Component Library - DONE
 
 | Field | Value |
 |---|---|
@@ -405,7 +405,7 @@ Run `flutter analyze` and fix all issues.
 
 ## Phase 1: Auth and Onboarding
 
-### Session 1.1 -- Phone Authentication
+### Session 1.1 -- Phone Authentication - DONE
 
 | Field | Value |
 |---|---|
@@ -489,7 +489,7 @@ Implement phone authentication bottom-up:
 
 ---
 
-### Session 1.2 -- Onboarding Flow
+### Session 1.2 -- Onboarding Flow [NEXT]
 
 | Field | Value |
 |---|---|

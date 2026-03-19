@@ -156,12 +156,13 @@ Wraps `StatefulNavigationShell` in a `Scaffold` with `BottomNavigationBar`. Re-t
 
 All detail routes use `parentNavigatorKey: rootNavigatorKey` so they render full-screen above the shell (hiding the bottom nav).
 
-### Auth Guard (Stub)
+### Auth Guard (Implemented)
 
-`_authGuard` is defined but returns `null` (no redirect). The intended logic (from SDD 4.2):
-1. Not authenticated and not on `/onboarding/*` -> redirect to `/onboarding/phone`
-2. Authenticated but profile incomplete and not on `/onboarding/*` -> redirect to `/onboarding/profile`
-3. Authenticated with complete profile and on `/onboarding/*` -> redirect to `/discover`
+`_authGuard` uses `getIt<AuthCubit>().state` (not `context.read`) because GoRouter's redirect fires before the widget tree builds. Logic:
+1. `unauthenticated` and not on `/onboarding/*` → redirect to `/onboarding/phone`
+2. `authenticated` but `!user.isOnboarded` and not on `/onboarding/*` → redirect to `/onboarding/profile`
+3. `authenticated` and `user.isOnboarded` and on `/onboarding/*` → redirect to `/discover`
+4. `initial`, `codeSent`, `verifying`, `error` → no redirect (let current screen handle)
 
 ### Placeholder Screens
 
