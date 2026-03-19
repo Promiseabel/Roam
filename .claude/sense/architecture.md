@@ -173,6 +173,61 @@ HydratedCubit persists state locally. User sees cached data on app reopen, then 
 | `maxEventRadius` | 500m |
 | `proximityCheckInterval` | 15 minutes |
 
+## Firebase Infrastructure
+
+### Project
+
+- **Project ID**: `roam-68cc8`
+- **Config generated to**: `lib/firebase_options.dart` (via FlutterFire CLI)
+- **Config file**: `firebase.json` (root) -- defines rules paths, emulator ports, platform app IDs
+
+### Key File Locations
+
+| File | Purpose |
+|---|---|
+| `firebase.json` | Project config: rules paths, emulator ports, platform bindings |
+| `firebase/firestore.rules` | Firestore security rules |
+| `firebase/firestore.indexes.json` | Composite query indexes |
+| `firebase/storage.rules` | Cloud Storage security rules |
+| `lib/firebase_options.dart` | Generated platform options (never edit manually) |
+
+### Emulators
+
+Local development uses Firebase emulators. Ports match `firebase.json`:
+
+| Service | Port |
+|---|---|
+| Auth | 9099 |
+| Firestore | 8080 |
+| Storage | 9199 |
+| Functions | 5001 |
+| Emulator UI | 4000 |
+
+Start emulators: `firebase emulators:start`
+Emulator UI dashboard: `http://localhost:4000`
+
+### EmulatorService Pattern
+
+`EmulatorService` (`lib/core/services/emulator_service.dart`) connects the app to local emulators when the `USE_EMULATORS` dart-define is `true`:
+
+```dart
+// Enabled via: --dart-define=USE_EMULATORS=true
+const _useEmulators = bool.fromEnvironment('USE_EMULATORS');
+```
+
+- Automatically selects the correct host (`10.0.2.2` for Android emulator, `localhost` for iOS simulator)
+- Called once in `main()` after `Firebase.initializeApp()` and before any Firebase usage
+- Connects Auth, Firestore, and Storage emulators
+
+### Deploy Commands
+
+```bash
+firebase deploy --only firestore:rules    # Security rules
+firebase deploy --only firestore:indexes  # Composite indexes
+firebase deploy --only functions          # Cloud Functions
+firebase deploy --only storage            # Storage rules
+```
+
 ## Performance Targets
 
 | Metric | Target |

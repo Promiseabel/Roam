@@ -158,6 +158,42 @@ flutter test                                              # Run tests
 - **Ghost**: `rgba(255,255,255,0.07)` BG, Cloud White text
 - **Danger**: `rgba(255,92,92,0.15)` BG, 1.5px Coral border, Coral text
 
+## Firebase Conventions
+
+### main.dart Init Order
+
+The initialization sequence in `main()` must follow this exact order:
+
+```
+1. WidgetsFlutterBinding.ensureInitialized()
+2. FlutterError.onError + PlatformDispatcher.instance.onError (global error handlers)
+3. Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)
+4. EmulatorService.connectIfEnabled()  (reads USE_EMULATORS dart-define)
+5. HydratedBloc.storage = await HydratedStorage.build(...)
+6. await configureDependencies()  (get_it / injectable DI)
+7. MCP toolkit init  (kDebugMode && ENABLE_MCP_TOOLS only)
+8. runApp(const RoamApp())
+```
+
+### Dart-Defines
+
+| Flag | Purpose | Usage |
+|---|---|---|
+| `USE_EMULATORS=true` | Connect to local Firebase emulators | `--dart-define=USE_EMULATORS=true` |
+| `ENABLE_MCP_TOOLS=true` | Register MCP debug tools (debug mode only) | `--dart-define=ENABLE_MCP_TOOLS=true` |
+
+### Service Registration
+
+- `FirebaseService` and other Firebase wrappers are `@lazySingleton` via injectable
+- `EmulatorService` is an `abstract final class` with static methods (not injected)
+- Never hardcode Firebase project IDs in source -- use `DefaultFirebaseOptions` from `firebase_options.dart`
+
+### Emulator Host Resolution
+
+`EmulatorService` auto-selects the correct host:
+- **Android emulator**: `10.0.2.2` (maps to host machine's localhost)
+- **iOS simulator / desktop**: `localhost`
+
 ## Key Rules (Non-Negotiable)
 
 - No Firebase imports in logic layer

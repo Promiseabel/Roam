@@ -42,6 +42,62 @@ firebase deploy --only functions                   # Deploy Cloud Functions
 cd ios && pod install && cd ..                     # iOS pods (after dep changes)
 ```
 
+## Firebase Environments
+
+### Local Development (Default)
+
+Use the **Firebase Emulator Suite** for all local development. No cloud costs, no real SMS, instant reads/writes, data resets between runs.
+
+```bash
+# Start emulators (run in a separate terminal)
+firebase emulators:start --project roam-68cc8
+
+# Run the app connected to local emulators
+flutter run --debug \
+  --dart-define=ENABLE_MCP_TOOLS=true \
+  --dart-define=USE_EMULATORS=true \
+  --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes \
+  -d iPhone -v > flutter_logs.txt 2>&1
+```
+
+| Emulator | Port | URL |
+|---|---|---|
+| **Emulator UI** | 4000 | http://localhost:4000 |
+| **Firestore** | 8080 | localhost:8080 |
+| **Auth** | 9099 | localhost:9099 |
+| **Storage** | 9199 | localhost:9199 |
+| **Functions** | 5001 | localhost:5001 |
+
+**Emulator UI** at `localhost:4000` lets you browse Firestore data, view auth users, inspect storage files, and see function logs — all in the browser.
+
+**Phone auth in emulator mode**: Any phone number works, any 6-digit OTP code is accepted. No real SMS is sent.
+
+**Data persistence**: Emulator data is wiped on stop by default. Use `--export-on-exit=./firebase-export` and `--import=./firebase-export` to persist data between sessions.
+
+### Live Environment (Cloud Firebase)
+
+Use the real Firebase project (`roam-68cc8`) when testing against production-like data, push notifications, or real phone auth.
+
+```bash
+# Run the app against live Firebase (no USE_EMULATORS flag)
+flutter run --debug \
+  --dart-define=ENABLE_MCP_TOOLS=true \
+  --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes \
+  -d iPhone -v > flutter_logs.txt 2>&1
+
+# Deploy rules/indexes/functions to live Firebase
+firebase deploy --only firestore:rules --project roam-68cc8
+firebase deploy --only firestore:indexes --project roam-68cc8
+firebase deploy --only functions --project roam-68cc8
+firebase deploy --only storage --project roam-68cc8
+```
+
+**Important**: Always test security rules and Cloud Functions locally with emulators before deploying to live. Never deploy untested rules to production.
+
+### How It Works in Code
+
+`lib/main.dart` checks the `USE_EMULATORS` dart-define flag. When `true` (and in debug mode), `EmulatorService.connectIfEnabled()` redirects all Firebase SDK calls to localhost emulator ports. When `false` or absent, the app connects to the real cloud Firebase project configured in `firebase_options.dart`.
+
 ## Architecture
 
 Feature-First BLoC Architecture. **Never mix UI and Logic. Never bypass layer boundaries.**
