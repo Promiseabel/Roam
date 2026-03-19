@@ -29,6 +29,14 @@ class VibeChip extends StatelessWidget {
       VibeType.listening => LucideIcons.headphones,
       VibeType.social => LucideIcons.messageCircle,
       VibeType.openToMeet => LucideIcons.heartHandshake,
+      VibeType.building => LucideIcons.hammer,
+      VibeType.sprinting => LucideIcons.zap,
+      VibeType.coffee => LucideIcons.cupSoda,
+      VibeType.music => LucideIcons.music,
+      VibeType.running => LucideIcons.footprints,
+      VibeType.foodie => LucideIcons.utensils,
+      VibeType.gaming => LucideIcons.gamepad2,
+      VibeType.creative => LucideIcons.palette,
     };
   }
 

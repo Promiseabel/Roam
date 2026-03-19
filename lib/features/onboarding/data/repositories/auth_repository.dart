@@ -27,6 +27,12 @@ abstract class AuthRepository {
   /// Deletes the current user's account and Firestore document.
   Future<void> deleteAccount();
 
+  /// Updates the current user's profile fields in Firestore.
+  ///
+  /// Accepts a map of field names to values. Uses server timestamp for
+  /// `updatedAt`.
+  Future<UserModel> updateCurrentUser(Map<String, dynamic> fields);
+
   /// Stream of the current user's profile document.
   Stream<UserModel?> watchCurrentUser();
 }

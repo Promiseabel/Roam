@@ -489,7 +489,7 @@ Implement phone authentication bottom-up:
 
 ---
 
-### Session 1.2 -- Onboarding Flow [NEXT]
+### Session 1.2 -- Onboarding Flow - DONE
 
 | Field | Value |
 |---|---|
@@ -585,7 +585,7 @@ Implement the onboarding flow bottom-up:
 
 ## Phase 2: Core Discovery Loop
 
-### Session 2.1 -- Google Places API Integration and Venue Data Layer
+### Session 2.1 -- Google Places API Integration and Venue Data Layer [NEXT]
 
 | Field | Value |
 |---|---|

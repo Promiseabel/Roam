@@ -13,6 +13,7 @@ import 'package:roam/features/events/presentation/screens/event_detail_screen.da
 import 'package:roam/features/notifications/presentation/screens/notification_settings_screen.dart';
 import 'package:roam/features/onboarding/logic/auth_cubit.dart';
 import 'package:roam/features/onboarding/logic/auth_state.dart';
+import 'package:roam/features/onboarding/logic/onboarding_cubit.dart';
 import 'package:roam/features/onboarding/presentation/screens/name_photo_screen.dart';
 import 'package:roam/features/onboarding/presentation/screens/permissions_screen.dart';
 import 'package:roam/features/onboarding/presentation/screens/phone_auth_screen.dart';
@@ -400,8 +401,13 @@ class RoamApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AuthCubit>.value(
-      value: getIt<AuthCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthCubit>.value(value: getIt<AuthCubit>()),
+        BlocProvider<OnboardingCubit>(
+          create: (_) => getIt<OnboardingCubit>(),
+        ),
+      ],
       child: MaterialApp.router(
         title: 'Roam',
         debugShowCheckedModeBanner: false,

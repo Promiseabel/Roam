@@ -14,10 +14,13 @@ import 'package:injectable/injectable.dart' as _i526;
 
 import 'core/services/auth_service.dart' as _i630;
 import 'core/services/firebase_service.dart' as _i891;
+import 'core/services/permission_service.dart' as _i114;
+import 'core/services/storage_service.dart' as _i243;
 import 'features/onboarding/data/repositories/auth_repository.dart' as _i874;
 import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
 import 'features/onboarding/logic/auth_cubit.dart' as _i216;
+import 'features/onboarding/logic/onboarding_cubit.dart' as _i325;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -31,14 +34,23 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     gh.lazySingleton<_i891.FirebaseService>(() => _i891.FirebaseService());
+    gh.lazySingleton<_i114.PermissionService>(() => _i114.PermissionService());
     gh.lazySingleton<_i630.AuthService>(
         () => _i630.AuthService(gh<_i891.FirebaseService>()));
+    gh.lazySingleton<_i243.StorageService>(
+        () => _i243.StorageService(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i874.AuthRepository>(() => _i100.AuthRepositoryImpl(
           gh<_i630.AuthService>(),
           gh<_i891.FirebaseService>(),
         ));
     gh.lazySingleton<_i216.AuthCubit>(
         () => _i216.AuthCubit(gh<_i874.AuthRepository>()));
+    gh.factory<_i325.OnboardingCubit>(() => _i325.OnboardingCubit(
+          gh<_i874.AuthRepository>(),
+          gh<_i114.PermissionService>(),
+          gh<_i243.StorageService>(),
+          gh<_i216.AuthCubit>(),
+        ));
     return this;
   }
 }

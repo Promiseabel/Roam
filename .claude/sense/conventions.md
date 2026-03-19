@@ -246,6 +246,30 @@ Container(color: colors.surface),
 
 When context extensions are added to `lib/shared/extensions/context_extensions.dart`, prefer shorthand like `context.theme`, `context.colorScheme`.
 
+## Onboarding Flow Pattern
+
+The onboarding flow uses a multi-step pattern across separate GoRouter routes:
+
+- **OnboardingCubit** (`@injectable`, factory) — provided at app level via `MultiBlocProvider` in `RoamApp`
+- Screens: `/onboarding/phone` (step 1) → `/onboarding/profile` (step 2) → `/onboarding/vibes` (step 3) → `/onboarding/permissions` (step 4)
+- Each screen reads/writes to `OnboardingCubit` via `context.read<OnboardingCubit>()`
+- Local UI state (text controllers, photo file, selected vibes) tracked in StatefulWidgets — synced to cubit on navigation
+- `completeOnboarding()` uploads photo to Storage, updates Firestore, refreshes AuthCubit
+- Auth guard automatically redirects to `/discover` once `isOnboarded = true`
+
+### VibeType Enum
+
+`VibeType` has 14 values total. Two static lists partition them:
+- `VibeType.profileVibes` — 10 vibes for onboarding/profile (Building, Sprinting, Coffee, Open to Meet, Music, Reading, Running, Foodie, Gaming, Creative)
+- `VibeType.venueVibes` — 6 vibes for check-in (Chill, Working, Reading, Listening, Social, Open to Meet)
+
+### Services
+
+| Service | DI | Purpose |
+|---|---|---|
+| `PermissionService` | `@lazySingleton` | Wraps permission_handler — location, notification, camera |
+| `StorageService` | `@lazySingleton` | Wraps Firebase Storage — photo upload, returns download URL |
+
 ## Firebase Conventions
 
 ### main.dart Init Order

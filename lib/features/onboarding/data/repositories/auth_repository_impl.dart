@@ -124,6 +124,47 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserModel> updateCurrentUser(Map<String, dynamic> fields) async {
+    final firebaseUser = _authService.currentUser;
+    if (firebaseUser == null) {
+      throw const AppException.auth(message: 'No user signed in.');
+    }
+
+    try {
+      final updateData = {
+        ...fields,
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      await _usersRef.doc(firebaseUser.uid).update(updateData);
+
+      // Read back to get server-resolved timestamps.
+      final doc = await _usersRef.doc(firebaseUser.uid).get();
+      if (!doc.exists) {
+        throw const AppException.notFound(message: 'User document not found.');
+      }
+
+      AppLogger.info(
+        'User updated: ${firebaseUser.uid}',
+        tag: 'AuthRepository',
+      );
+
+      return UserModelFirestore.fromFirestore(doc);
+    } on AppException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      AppLogger.error(
+        'updateCurrentUser Firestore error: ${e.message}',
+        tag: 'AuthRepository',
+        error: e,
+      );
+      throw AppException.server(
+        message: e.message ?? 'Failed to update user.',
+      );
+    }
+  }
+
+  @override
   Future<UserModel?> getCurrentUser() async {
     final firebaseUser = _authService.currentUser;
     if (firebaseUser == null) return null;
