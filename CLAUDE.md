@@ -312,9 +312,9 @@ HydratedCubit persists state locally -- the user sees cached data instantly on a
 
 - **Shape**: pill (border-radius: 100px)
 - **Primary**: brand gradient background, white text
-- **Outline**: transparent BG, 1.5px Violet border, Violet text
+- **Outline**: transparent BG, 1.5px Tangerine border, Tangerine text
 - **Ghost**: `rgba(255,255,255,0.07)` BG, Cloud White text
-- **Danger**: `rgba(255,92,92,0.15)` BG, 1.5px Coral border, Coral text
+- **Danger**: `rgba(255,61,138,0.15)` BG, 1.5px Hot Pink border, Hot Pink text
 
 ### Spacing
 
@@ -328,8 +328,8 @@ Scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 80px
 | **Entrance** | Fade in + 8px upward translate, 300ms ease-out cubic |
 | **Page transitions** | Horizontal slide, spring physics (stiffness 280, damping 24) |
 | **Button press** | Scale to 0.96 |
-| **Success** | Mint glow pulse |
-| **Error** | Coral + shake (3 cycles, 6px) |
+| **Success** | Jade glow pulse |
+| **Error** | Hot Pink + shake (3 cycles, 6px) |
 
 ---
 

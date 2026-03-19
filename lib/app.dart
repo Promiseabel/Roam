@@ -25,6 +25,7 @@ import 'package:roam/features/waves/presentation/screens/wave_sent_screen.dart';
 import 'package:roam/features/waves/presentation/screens/waves_list_screen.dart';
 import 'package:roam/shared/theme/app_theme.dart';
 import 'package:roam/shared/widgets/app_shell.dart';
+import 'package:roam/shared/widgets/widget_showcase_screen.dart';
 
 // ── Navigator keys ──────────────────────────────────────────────────────────
 
@@ -72,6 +73,16 @@ final GoRouter router = GoRouter(
       pageBuilder: (context, state) => _buildFullScreenModal(
         state,
         const PermissionsScreen(),
+      ),
+    ),
+
+    // ── Debug: Widget Showcase ─────────────────────────────────────────────
+    GoRoute(
+      path: '/showcase',
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => _buildSlideTransition(
+        state,
+        const WidgetShowcaseScreen(),
       ),
     ),
 
@@ -345,6 +356,7 @@ class _SpringCurve extends Curve {
 
 /// Complete list of all registered route paths.
 const allRoutePaths = [
+  '/showcase',
   '/discover',
   '/discover/venue/:venueId',
   '/discover/event/:eventId',

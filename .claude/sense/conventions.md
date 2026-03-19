@@ -147,20 +147,20 @@ Always reference `ColorTokens.*` — never use raw `Color(0xFF...)` in widgets.
 ```dart
 // GOOD
 backgroundColor: ColorTokens.ink,
-borderColor: ColorTokens.roamViolet,
+borderColor: ColorTokens.tangerine,
 
 // BAD — never do this
 backgroundColor: Color(0xFF0B0C14),
-borderColor: Color(0xFF6C3EFF),
+borderColor: Color(0xFFFF5C35),
 ```
 
 Key tokens:
 
 | Token | Color | Usage |
 |---|---|---|
-| `ColorTokens.roamViolet` | `#6C3EFF` | Primary brand, icons, outlines, accents |
-| `ColorTokens.roamCoral` | `#FF5C5C` | Danger, emphasis, alerts |
-| `ColorTokens.roamMint` | `#3EFFD0` | Success, active states, confirmations |
+| `ColorTokens.tangerine` | `#FF5C35` | Primary brand, icons, outlines, accents, CTA buttons |
+| `ColorTokens.hotPink` | `#FF3D8A` | Danger, emphasis, alerts, error snackbar |
+| `ColorTokens.jade` | `#00C896` | Success, active states, confirmations |
 | `ColorTokens.ink` | `#0B0C14` | Primary dark background, scaffold |
 | `ColorTokens.inkSurface` | `#12141F` | Cards, elevated surfaces, input fills |
 | `ColorTokens.ink3` | `#1C1E2E` | Secondary surface, modal backgrounds |
@@ -168,7 +168,7 @@ Key tokens:
 | `ColorTokens.cloudWhite` | `#F4F5FF` | Primary text on dark backgrounds |
 | `ColorTokens.warmCream` | `#FAF7F2` | Light theme scaffold background |
 
-Container variants exist for each brand color (e.g., `violetContainer`, `violetContainerLight`).
+Container variants exist for each brand color (e.g., `tangerineContainer`, `tangerineContainerLight`).
 
 For Material `ColorScheme` access, use `context.colorScheme.primary` etc. — FlexColorScheme maps brand colors to the scheme.
 
@@ -188,7 +188,7 @@ Font families in Dart code use asset names: `'Syne'`, `'DMSans'`, `'SpaceMono'`.
 
 ### Brand Gradient
 
-The brand gradient is `Violet -> Coral -> Mint` at 135 degrees (top-left to bottom-right), with stops at 0%, 60%, 100%.
+The brand gradient is `Tangerine -> Hot Pink -> Jade` at 135 degrees (top-left to bottom-right), with stops at 0%, 60%, 100%.
 
 ```dart
 // Access the raw gradient
@@ -213,21 +213,21 @@ BrandGradient.gradientText(
 All component themes are in `ComponentThemes` (abstract final class):
 
 **Buttons** — pill shape (`StadiumBorder`) everywhere:
-- `ElevatedButton`: Violet bg, white text, zero elevation, 28h x 13v padding
-- `OutlinedButton`: 1.5px Violet border, Violet text, transparent bg
+- `ElevatedButton`: Tangerine bg, white text, zero elevation, 28h x 13v padding
+- `OutlinedButton`: 1.5px Tangerine border, Tangerine text, transparent bg
 - `TextButton` (ghost): white 7% opacity bg, Cloud White text
 
 **Cards**: `inkSurface` bg, 16px radius, zero elevation, zero margin
 
 **Bottom sheets**: `inkSurface` bg, 24px top radius, silver drag handle (40x4)
 
-**Chips**: `StadiumBorder`, silver 30% border, transparent bg, violet 10% when selected
+**Chips**: `StadiumBorder`, silver 30% border, transparent bg, tangerine 10% when selected
 
-**Inputs**: `inkSurface` fill, 12px radius, silver 30% border, violet 1.5px on focus
+**Inputs**: `inkSurface` fill, 12px radius, silver 30% border, tangerine 1.5px on focus
 
 **AppBar**: Ink bg, zero elevation, centered Syne 20/w700 title, no scroll shadow
 
-**Bottom nav**: Ink bg, Coral selected, Silver unselected, zero elevation
+**Bottom nav**: Ink bg, Hot Pink selected, Silver unselected, zero elevation
 
 ### Using Theme in Widgets
 
@@ -339,6 +339,56 @@ Defined as `_authGuard` (passed to `GoRouter.redirect`). Currently a no-op stub 
 ### Tab Re-tap Behavior
 
 In `AppShell`, tapping the already-active tab calls `navigationShell.goBranch(index, initialLocation: true)`, which resets that branch to its root route (e.g., tapping Discover while on a venue detail pops back to the map).
+
+## Shared Widget Library
+
+All reusable widgets live in `lib/shared/widgets/`. Use these instead of building ad-hoc equivalents.
+
+### Buttons
+
+| Widget | File | Usage |
+|---|---|---|
+| `BrandGradientButton` | `brand_gradient_button.dart` | Primary CTA — gradient bg, haptic, scale animation, loading state |
+| `OutlineButton` | `outline_button.dart` | Secondary — tangerine border, optional selected state |
+| `GhostButton` | `ghost_button.dart` | Tertiary — white 7% bg, cloud white text |
+| `DangerButton` | `danger_button.dart` | Destructive — hotPink border + 15% tint |
+
+### Display Widgets
+
+| Widget | File | Usage |
+|---|---|---|
+| `BrandGradientText` | `brand_gradient_text.dart` | Wraps child with gradient shader (logo, hero text) |
+| `UserAvatar` | `user_avatar.dart` | CachedNetworkImage circle, fallback icon, optional border |
+| `UserRow` | `user_row.dart` | Avatar + name + subtitle + trailing, 56dp min height |
+| `VibeChip` | `vibe_chip.dart` | Selectable chip with Lucide icon per VibeType |
+| `VibePicker` | `vibe_picker.dart` | Wrap of VibeChips with max selection enforcement |
+| `VenuePin` | `venue_pin.dart` | Map pin with emoji + count badge (tangerine/hotPink for events) |
+| `SectionHeader` | `section_header.dart` | SpaceMono uppercase label for list sections |
+| `EmptyState` | `empty_state.dart` | Icon + message + optional CTA for empty lists |
+
+### Utility Widgets
+
+| Widget | File | Usage |
+|---|---|---|
+| `ErrorSnackbar` | `error_snackbar.dart` | Static `show()` — hotPink snackbar with optional retry |
+| `LoadingOverlay` | `loading_overlay.dart` | Full-screen semi-transparent overlay with spinner + message |
+
+### Skeleton Layouts (`lib/shared/skeleton_layouts/`)
+
+| Widget | File |
+|---|---|
+| `DiscoverSkeleton` | `discover_skeleton.dart` |
+| `VenueDetailSkeleton` | `venue_detail_skeleton.dart` |
+| `WavesListSkeleton` | `waves_list_skeleton.dart` |
+| `CollabsListSkeleton` | `collabs_list_skeleton.dart` |
+| `ProfileSkeleton` | `profile_skeleton.dart` |
+| `ChatSkeleton` | `chat_skeleton.dart` |
+
+### Debug
+
+| Widget | File | Usage |
+|---|---|---|
+| `WidgetShowcaseScreen` | `widget_showcase_screen.dart` | Visual showcase of all widgets, route: `/showcase` |
 
 ## Key Rules (Non-Negotiable)
 
