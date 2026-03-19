@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roam — Prototype v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   ROAM — BRAND SYSTEM
+   Primary:  #FF5C35  Tangerine
+   Events:   #FF3D8A  Hot Pink
+   Collabs:  #00C896  Jade
+   BG:       #FAF7F2  Warm Cream
+   Surface:  #FFFFFF
+   Text:     #1A1612  Warm Near-Black
+   Muted:    #6B6560
+   Hint:     #B0AAA2
+   Border:   #E8E2D8
+   Map:      #F2EDE4  Warm Sand
+   Typography: Syne 800 display / DM Sans body / Space Mono mono
+════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF7F2;--bg2:#FFFFFF;--bg3:#F2EDE4;
+  --primary:#FF5C35;--primary2:#FF7A5A;--pl:#FFF3EF;
+  --event:#FF3D8A;--el:#FFF0F6;
+  --collab:#00C896;--cl:#EDFAF5;
+  --text:#1A1612;--text2:#6B6560;--text3:#B0AAA2;
+  --border:#E8E2D8;--border2:rgba(255,92,53,.2);
+  --glass:rgba(255,255,255,.88);--glass2:rgba(255,255,255,.97);
+  --map:#F2EDE4;--road:#DDD5C5;--road2:#E5DDD0;--block:#E0D8CC;
+  --sh:0 2px 8px rgba(0,0,0,.07);
+  --nav:64px;--sb:44px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1C1814;--bg2:#242018;--bg3:#2A2418;
+  --pl:rgba(255,92,53,.12);--el:rgba(255,61,138,.1);--cl:rgba(0,200,150,.1);
+  --text:#F5F0E8;--text2:#A09890;--text3:#5A5550;
+  --border:#3A342C;--border2:rgba(255,92,53,.22);
+  --glass:rgba(28,24,20,.92);--glass2:rgba(36,32,24,.97);
+  --map:#201C16;--road:#2C2820;--road2:#282418;--block:#242018;
+}}
+body{background:#D8CFC2;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;font-family:'DM Sans',sans-serif;padding:32px 16px}
+
+/* ── PHONE SHELL ── */
+.phone{width:375px;height:812px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;flex-shrink:0;
+  box-shadow:0 50px 100px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.1),inset 0 0 0 1px rgba(255,255,255,.05)}
+
+/* ── SCREEN SYSTEM ── */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.active{display:flex}
+
+/* ── STATUS BAR ── */
+.sb{height:var(--sb);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+.sb .time{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--text)}
+.sb-transparent{position:absolute;top:0;left:0;right:0;height:var(--sb);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:25}
+.sb-transparent .time{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+
+/* ── BOTTOM NAV ── */
+.bnav{height:var(--nav);background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding:0 4px;flex-shrink:0;z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 16px;border-radius:20px;border:none;background:transparent;cursor:pointer;transition:all .2s}
+.nb.active{background:var(--pl)}
+.nb svg{width:22px;height:22px;stroke:var(--text3);fill:none;stroke-width:1.8;transition:stroke .2s}
+.nb.active svg{stroke:var(--primary)}
+.nb span{font-size:10px;font-weight:600;color:var(--text3);transition:color .2s}
+.nb.active span{color:var(--primary)}
+
+/* ── SCROLL CONTENT ── */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+
+/* ── SHARED ELEMENTS ── */
+.sec-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;font-family:'Space Mono',monospace}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:#fff;flex-shrink:0}
+.av-sm{width:40px;height:40px;font-size:15px}
+.av-md{width:46px;height:46px;font-size:17px}
+.av-lg{width:82px;height:82px;font-size:30px}
+.av-xl{width:92px;height:92px;font-size:34px}
+.chip{padding:6px 14px;border-radius:22px;background:var(--pl);border:1.5px solid var(--border2);font-size:12px;font-weight:600;color:var(--primary)}
+.vtag{padding:9px 16px;border-radius:22px;border:1.5px solid var(--border);background:var(--bg3);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s}
+.vtag.sel{background:var(--pl);border-color:var(--primary);color:var(--primary)}
+.vibe-grid{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Buttons */
+.btn-primary{width:100%;padding:16px;background:var(--primary);border:none;border-radius:16px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(255,92,53,.35);transition:all .2s}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-event{width:100%;padding:16px;background:var(--event);border:none;border-radius:16px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(255,61,138,.35);transition:all .2s}
+.btn-event:active{transform:scale(.97)}
+.btn-collab{width:100%;padding:16px;background:var(--collab);border:none;border-radius:16px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,200,150,.3);transition:all .2s}
+.btn-collab:active{transform:scale(.97)}
+.btn-ghost{width:100%;padding:14px;background:transparent;border:1.5px solid var(--border);border-radius:14px;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-ghost:active{background:var(--bg3)}
+.btn-sm{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1.5px solid;transition:all .2s}
+.btn-sm.orange{background:var(--pl);border-color:var(--primary);color:var(--primary)}
+.btn-sm.pink{background:var(--el);border-color:rgba(255,61,138,.4);color:var(--event)}
+
+/* Input fields */
+.field-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:14px;padding:13px 16px;font-size:15px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.field-input:focus{border-color:var(--primary)}
+.field-input::placeholder{color:var(--text3)}
+.note-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:14px;padding:13px 16px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;resize:none;min-height:80px}
+.note-input::placeholder{color:var(--text3)}
+
+/* Duration row */
+.dur-row{display:flex;gap:8px;margin-bottom:20px}
+.dur-btn{flex:1;padding:11px 0;border-radius:12px;border:1.5px solid var(--border);background:var(--bg3);font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;text-align:center;transition:all .2s}
+.dur-btn.sel{background:var(--pl);border-color:var(--primary);color:var(--primary)}
+
+/* Settings row */
+.row{display:flex;align-items:center;gap:14px;padding:15px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:8px;cursor:pointer;transition:background .15s}
+.row:active{background:var(--bg3)}
+.row-ico{width:36px;height:36px;border-radius:11px;background:var(--pl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.row-ico svg{width:16px;height:16px;stroke:var(--primary);fill:none;stroke-width:2}
+.row-ico.neutral{background:var(--bg3)}.row-ico.neutral svg{stroke:var(--text2)}
+.row-ico.danger{background:#FFF0EE}.row-ico.danger svg{stroke:#E84040}
+@media(prefers-color-scheme:dark){.row-ico.danger{background:rgba(232,64,64,.1)}.row-ico.danger svg{stroke:#FF7070}}
+.row-label{flex:1;font-size:15px;font-weight:600;color:var(--text)}
+.row-label.danger{color:#E84040}
+@media(prefers-color-scheme:dark){.row-label.danger{color:#FF7070}}
+.row-val{font-size:13px;color:var(--text2);margin-right:4px}
+.row-arrow{width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;flex-shrink:0}
+
+/* Back header */
+.back-hdr{height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border)}
+.back-btn-sq{width:36px;height:36px;background:var(--bg3);border:1px solid var(--border);border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back-btn-sq svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2}
+.back-hdr-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--text)}
+
+/* Sheet system */
+.overlay{position:absolute;inset:0;background:rgba(26,22,18,.42);z-index:40;display:none}
+.overlay.on{display:block}
+.sheet{position:absolute;bottom:-800px;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);border-radius:28px 28px 0 0;z-index:50;transition:bottom .35s cubic-bezier(.22,.68,0,1.2)}
+.sheet.open{bottom:0}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0}
+.sheet-x{position:absolute;top:16px;right:20px;width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sheet-x svg{width:14px;height:14px;stroke:var(--text2);fill:none;stroke-width:2.5}
+.sheet-body{padding:20px 20px 36px}
+.sheet-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--text);margin-bottom:4px}
+.sheet-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+/* CI banner */
+.ci-banner{position:absolute;bottom:16px;left:16px;right:16px;border-radius:16px;padding:11px 16px;display:none;align-items:center;gap:10px;z-index:20;box-shadow:var(--sh)}
+.ci-banner.venue{background:var(--cl);border:1.5px solid var(--collab)}
+.ci-banner.event{background:var(--el);border:1.5px solid var(--event)}
+.ci-banner svg{width:14px;height:14px;fill:none;stroke-width:2;flex-shrink:0}
+.ci-banner.venue svg{stroke:var(--collab)}.ci-banner.event svg{stroke:var(--event)}
+.ci-banner-text{flex:1;font-size:13px;font-weight:600}
+.ci-banner.venue .ci-banner-text{color:var(--collab)}.ci-banner.event .ci-banner-text{color:var(--event)}
+.ci-leave{font-size:12px;color:var(--text2);cursor:pointer;padding:5px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);font-weight:600;white-space:nowrap}
+
+/* Prox lock */
+.prox-lock{display:flex;align-items:center;gap:10px;background:#FFF5F5;border:1.5px solid #FFD0C8;border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.prox-lock svg{width:16px;height:16px;stroke:#C03030;fill:none;stroke-width:2;flex-shrink:0}
+.prox-lock span{font-size:13px;color:#C03030;line-height:1.4}
+@media(prefers-color-scheme:dark){.prox-lock{background:rgba(232,64,64,.08);border-color:rgba(232,64,64,.2)}.prox-lock span,.prox-lock svg{stroke:#FF8080;color:#FF8080}}
+
+/* Venue count row */
+.count-row{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;margin-bottom:14px}
+.count-row svg{width:15px;height:15px;stroke:var(--text2);fill:none;stroke-width:2}
+.count-row span{font-size:13px;color:var(--text2)}
+.count-row strong{color:var(--text)}
+
+/* Happening card */
+.hcard{background:var(--el);border:1.5px solid rgba(255,61,138,.3);border-radius:16px;padding:14px;margin-bottom:16px}
+.hcard-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hcard-ico{width:36px;height:36px;border-radius:10px;background:rgba(255,61,138,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.hcard-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--event)}
+.hcard-meta{font-size:12px;color:rgba(255,61,138,.6);margin-top:2px}
+.hcard-stats{display:flex;gap:10px}
+.hcard-stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.hcard-stat svg{width:12px;height:12px;stroke:var(--text3);fill:none;stroke-width:2}
+
+/* People rows */
+.prow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.prow:last-child{border-bottom:none}
+.ponline{position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--collab);border:2px solid var(--bg2)}
+.pav-wrap{position:relative;flex-shrink:0}
+.pinfo{flex:1}
+.pname{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px}
+.pvibe{font-size:12px;color:var(--text2)}
+.pbtns{display:flex;gap:6px}
+
+/* Wave cards */
+.wcard{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.wcard:active{background:var(--bg3)}
+.wcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px 0 0 2px}
+.wcard.orange::before{background:var(--primary)}
+.wcard.pink::before{background:var(--event)}
+.wcard.green::before{background:var(--collab)}
+.wcinfo{flex:1}
+.wcname{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px;font-family:'Syne',sans-serif}
+.wcctx{font-size:12px;color:var(--text2);margin-bottom:5px}
+.wctag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;font-family:'Space Mono',monospace}
+.wctag.pend{background:var(--pl);color:var(--primary)}
+.wctag.recv{background:var(--el);color:var(--event)}
+.wctag.mutual{background:var(--cl);color:var(--collab)}
+.wctime{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;flex-shrink:0;align-self:flex-start}
+
+/* Collab cards */
+.collab-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.collab-card:active{background:var(--bg3)}
+.collab-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px 0 0 2px}
+.collab-card.pending::before{background:var(--primary)}
+.collab-card.confirmed::before,.collab-card.active::before{background:var(--collab)}
+.cc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cc-name{font-size:15px;font-weight:700;color:var(--text);flex:1;font-family:'Syne',sans-serif}
+.cc-tag{font-size:10px;font-weight:700;font-family:'Space Mono',monospace;padding:4px 10px;border-radius:8px}
+.cc-tag.pending{background:var(--pl);color:var(--primary)}
+.cc-tag.confirmed,.cc-tag.active{background:var(--cl);color:var(--collab)}
+.cc-tag.done{background:var(--bg3);color:var(--text3)}
+.cc-details{display:flex;gap:14px}
+.cc-detail{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.cc-detail svg{width:12px;height:12px;stroke:var(--text3);fill:none;stroke-width:2}
+.unlock-badge{display:flex;align-items:center;gap:7px;background:var(--cl);border:1px solid rgba(0,200,150,.2);border-radius:10px;padding:7px 10px;margin-top:10px}
+.unlock-badge svg{width:12px;height:12px;stroke:var(--collab);fill:none;stroke-width:2}
+.unlock-badge span{font-size:11px;color:var(--collab);font-weight:700;flex:1}
+.open-chat-btn{padding:5px 12px;background:var(--primary);border:none;border-radius:8px;font-size:11px;font-weight:700;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* Chat */
+.chat-hdr{padding:0 16px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0;padding-top:8px;background:var(--bg2)}
+.ch-back{width:38px;height:38px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.ch-back svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2}
+.ch-name{font-size:15px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif}
+.ch-status{font-size:11px;color:var(--collab);font-weight:600}
+.ch-pill{background:var(--cl);border:1.5px solid rgba(0,200,150,.3);border-radius:20px;padding:6px 12px;display:flex;align-items:center;gap:5px;flex-shrink:0;cursor:pointer}
+.ch-pill svg{width:11px;height:11px;stroke:var(--collab);fill:none;stroke-width:2}
+.ch-pill span{font-size:10px;font-weight:700;color:var(--collab);font-family:'Space Mono',monospace}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.chat-msgs::-webkit-scrollbar{display:none}
+.msg{max-width:76%;display:flex;flex-direction:column;gap:3px}
+.msg.them{align-self:flex-start}.msg.me{align-self:flex-end}
+.mbub{padding:11px 16px;border-radius:20px;font-size:14px;line-height:1.5}
+.msg.them .mbub{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
+.msg.me .mbub{background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.mtime{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;padding:0 4px}
+.msg.me .mtime{text-align:right}
+.collab-chip{background:var(--cl);border:1.5px solid rgba(0,200,150,.2);border-radius:14px;padding:10px 14px;align-self:center;width:88%;text-align:center;margin:4px 0}
+.collab-chip .ct{font-size:12px;font-weight:700;color:var(--collab)}
+.collab-chip .cs{font-size:11px;color:var(--text2);margin-top:2px}
+.chat-notice{padding:8px 16px;text-align:center;font-size:11px;color:var(--collab);font-family:'Space Mono',monospace;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--bg)}
+.chat-notice svg{width:12px;height:12px;stroke:var(--collab);fill:none;stroke-width:2}
+.chat-input-row{padding:10px 14px;display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg2)}
+.cinp{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:24px;padding:11px 18px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;resize:none;min-height:42px;transition:border-color .2s}
+.cinp:focus{border-color:var(--primary)}
+.cinp::placeholder{color:var(--text3)}
+.csend{width:42px;height:42px;border-radius:50%;background:var(--primary);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(255,92,53,.35)}
+.csend svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+
+/* Center screen layout */
+.center-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;text-align:center}
+.ripple{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;position:relative}
+.ripple::before,.ripple::after{content:'';position:absolute;border-radius:50%;animation:rpl 2.2s ease-out infinite}
+.ripple::before{animation-delay:.4s}.ripple::after{animation-delay:.8s}
+@keyframes rpl{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.15);opacity:0}}
+.ripple.orange{background:var(--pl);border:2.5px solid rgba(255,92,53,.25)}
+.ripple.orange::before,.ripple.orange::after{width:190px;height:190px;border:1.5px solid rgba(255,92,53,.15)}
+.ripple.green{background:var(--cl);border:2.5px solid rgba(0,200,150,.25)}
+.ripple.green::before,.ripple.green::after{width:190px;height:190px;border:1.5px solid rgba(0,200,150,.12)}
+.center-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);margin-bottom:8px}
+.center-sub{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:24px}
+.info-card{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;margin-bottom:20px;text-align:left;display:flex;flex-direction:column;gap:12px}
+.info-row{display:flex;align-items:center;gap:10px}
+.info-ico{width:30px;height:30px;border-radius:9px;background:var(--pl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.info-ico svg{width:14px;height:14px;stroke:var(--primary);fill:none;stroke-width:2}
+.info-text{font-size:13px;color:var(--text2);line-height:1.4}
+.info-text strong{color:var(--text);font-weight:700}
+.or-div{display:flex;align-items:center;gap:12px;margin-bottom:10px;width:100%}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
+.or-div span{font-size:12px;color:var(--text3);font-family:'Space Mono',monospace}
+
+/* Collab detail card */
+.cdc{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:16px}
+.cd-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.cd-row:last-child{margin-bottom:0}
+.cd-ico{width:32px;height:32px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.cd-ico svg{width:14px;height:14px;fill:none;stroke:var(--text2);stroke-width:2}
+.cd-lbl{font-size:11px;color:var(--text3);margin-bottom:2px;font-family:'Space Mono',monospace}
+.cd-val{font-size:14px;font-weight:600;color:var(--text)}
+.vote-row{display:flex;gap:7px;margin-top:6px}
+.vote-btn{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;font-family:'DM Sans',sans-serif;transition:all .2s}
+.vote-btn.up{background:var(--cl);border-color:rgba(0,200,150,.3);color:var(--collab)}
+.vote-btn.up.voted{background:var(--collab);color:#fff;border-color:var(--collab)}
+.vote-btn.dn{background:transparent;border-color:var(--border);color:var(--text2)}
+
+/* Full collab incoming card */
+.collab-full{background:var(--cl);border:1.5px solid rgba(0,200,150,.22);border-radius:20px;padding:18px;margin:0 20px 16px}
+.cf-hdr{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.av-stack{display:flex}.av-stack .av:last-child{margin-left:-10px;border:2px solid var(--bg2)}
+.cf-meta{flex:1}
+.cf-from{font-size:14px;font-weight:700;color:var(--text)}
+.cf-sub{font-size:12px;color:var(--text2)}
+.status-pill{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:'Space Mono',monospace}
+.status-pill.pending{background:var(--pl);color:var(--primary);border:1px solid var(--border2)}
+.status-pill.confirmed{background:var(--cl);color:var(--collab);border:1px solid rgba(0,200,150,.3)}
+
+/* Action option rows */
+.action-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:14px;margin:0 20px 10px;cursor:pointer;transition:all .2s}
+.action-opt:active{background:var(--border)}
+.ao-ico{width:36px;height:36px;border-radius:10px;background:var(--cl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ao-ico svg{width:16px;height:16px;stroke:var(--collab);fill:none;stroke-width:2}
+.ao-info{flex:1}
+.ao-ttl{font-size:14px;font-weight:600;color:var(--text)}
+.ao-sub{font-size:11px;color:var(--text2)}
+.ao-arr{width:14px;height:14px;stroke:var(--text3);fill:none;stroke-width:2}
+
+/* Unlock row */
+.unlock-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--cl);border:1.5px solid rgba(0,200,150,.25);border-radius:14px;margin:0 20px 10px}
+.ur-ico{width:34px;height:34px;border-radius:10px;background:rgba(0,200,150,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ur-ico svg{width:15px;height:15px;stroke:var(--collab);fill:none;stroke-width:2}
+.ur-info{flex:1}
+.ur-ttl{font-size:13px;font-weight:700;color:var(--collab)}
+.ur-sub{font-size:11px;color:var(--text2)}
+.open-pill{padding:8px 16px;background:var(--primary);border:none;border-radius:10px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* Toggle */
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;border:none;outline:none}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(18px)}
+.trow{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:8px}
+.trow-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.trow-ico svg{width:15px;height:15px;fill:none;stroke-width:2}
+.trow-ico.w{background:var(--pl)}.trow-ico.w svg{stroke:var(--primary)}
+.trow-ico.c{background:var(--cl)}.trow-ico.c svg{stroke:var(--collab)}
+.trow-ico.m{background:#F0EEFF}.trow-ico.m svg{stroke:#5B4FFF}
+@media(prefers-color-scheme:dark){.trow-ico.m{background:rgba(91,79,255,.12)}}
+.trow-ico.e{background:var(--el)}.trow-ico.e svg{stroke:var(--event)}
+.trow-ico.t{background:var(--bg3)}.trow-ico.t svg{stroke:var(--text2)}
+.trow-info{flex:1}
+.trow-lbl{font-size:15px;font-weight:600;color:var(--text)}
+.trow-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.master-row{display:flex;align-items:center;gap:14px;padding:16px;background:var(--pl);border:1.5px solid var(--border2);border-radius:16px;margin-bottom:20px}
+.master-ico{width:38px;height:38px;border-radius:11px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.master-ico svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2}
+.master-lbl{font-size:15px;font-weight:700;color:var(--primary)}
+.master-sub{font-size:12px;color:rgba(255,92,53,.7);margin-top:2px}
+
+/* Privacy filter */
+.filter-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.filter-opt{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.filter-opt:last-child{border-bottom:none}
+.filter-opt.active{background:var(--pl)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.filter-opt.active .radio{border-color:var(--primary);background:var(--primary)}
+.radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;display:none}
+.filter-opt.active .radio::after{display:block}
+.fl-title{font-size:15px;font-weight:600;color:var(--text)}
+.fl-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.vibe-filter-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:8px;opacity:.35;pointer-events:none;transition:opacity .3s}
+.vibe-filter-wrap.active{opacity:1;pointer-events:auto}
+.vibe-hint{font-size:12px;color:var(--text2);line-height:1.6;margin-top:10px}
+
+/* Profile banner */
+.banner{height:160px;position:relative;overflow:hidden;flex-shrink:0;cursor:pointer}
+.banner-ov{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.06),rgba(0,0,0,.32))}
+.banner-edit{position:absolute;top:52px;right:14px;background:rgba(0,0,0,.32);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 12px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.banner-edit svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2}
+.banner-edit span{font-size:12px;font-weight:600;color:#fff}
+.av-row{display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px;margin-top:-40px;margin-bottom:12px;position:relative;z-index:5}
+.av-wrap-p{position:relative}
+.av-edit-dot{position:absolute;bottom:2px;right:2px;width:26px;height:26px;border-radius:50%;background:var(--primary);border:2.5px solid var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.av-edit-dot svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.5}
+.edit-profile-btn{padding:9px 20px;background:var(--bg2);border:1.5px solid var(--border);border-radius:22px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;align-self:center;transition:all .2s}
+.edit-profile-btn:active{background:var(--bg3)}
+.profile-info{padding:0 20px 20px;border-bottom:1px solid var(--border)}
+.uname{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:14px}
+.vibes{display:flex;flex-wrap:wrap;gap:7px}
+
+/* Edit screen */
+.edit-screen{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:200}
+.edit-screen.open{display:flex}
+.edit-hdr{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;border-bottom:1px solid var(--border);background:var(--bg2)}
+.edit-hdr-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--text)}
+.edit-cancel{font-size:15px;color:var(--text2);cursor:pointer;font-weight:600;background:none;border:none;font-family:'DM Sans',sans-serif}
+.edit-save{font-size:15px;color:var(--primary);cursor:pointer;font-weight:700;background:none;border:none;font-family:'DM Sans',sans-serif}
+.edit-banner-area{height:130px;position:relative;overflow:hidden;flex-shrink:0;cursor:pointer}
+.eba-ov{position:absolute;inset:0;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;gap:8px}
+.eba-ov svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.eba-ov span{font-size:14px;font-weight:700;color:#fff}
+.edit-av-row{display:flex;align-items:center;gap:16px;padding:20px 20px 0}
+.edit-av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#FF5C35,#FF3D8A);border:3px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:#fff;flex-shrink:0;cursor:pointer}
+.change-photo{font-size:14px;font-weight:700;color:var(--primary);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif}
+.edit-fields{padding:20px}
+.field-group{margin-bottom:20px}
+.field-lbl{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;font-family:'Space Mono',monospace}
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.preset{height:56px;border-radius:12px;cursor:pointer;transition:transform .15s;border:2.5px solid transparent;position:relative;overflow:hidden}
+.preset:active{transform:scale(.95)}
+.preset.active{border-color:var(--primary)}
+.preset.active::after{content:'✓';position:absolute;top:4px;right:6px;font-size:12px;font-weight:700;color:#fff}
+
+/* Map */
+#s-map{background:var(--map)}
+.map-wrap{flex:1;position:relative;overflow:hidden}
+.map-tile{position:absolute;inset:0;background:var(--map)}
+.map-lbl{position:absolute;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--text3);font-weight:600;pointer-events:none}
+.heat{position:absolute;border-radius:50%;pointer-events:none;opacity:.4}
+.map-hdr{position:absolute;top:0;left:0;right:0;padding:12px 16px;z-index:20;display:flex;gap:10px;align-items:center}
+.map-search{flex:1;background:var(--glass2);border:1px solid var(--border);border-radius:16px;padding:11px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh)}
+.map-search svg{width:15px;height:15px;stroke:var(--text3);fill:none;stroke-width:2;flex-shrink:0}
+.map-search span{font-size:14px;color:var(--text3)}
+.fab{position:absolute;bottom:76px;right:18px;width:52px;height:52px;border-radius:50%;background:var(--event);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:30;box-shadow:0 6px 20px rgba(255,61,138,.4);transition:transform .15s}
+.fab:active{transform:scale(.92)}
+.fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.5}
+.vpin{position:absolute;cursor:pointer;z-index:15;transition:transform .15s}
+.vpin:active{transform:scale(.9)!important}
+.vbubble{background:var(--bg2);border:1.5px solid var(--border);border-radius:22px;padding:7px 13px;display:flex;align-items:center;gap:7px;box-shadow:0 3px 10px rgba(0,0,0,.1);transition:all .2s;position:relative}
+.vbubble.has-event{border-color:rgba(255,61,138,.4);background:var(--el)}
+.vbubble .ico{font-size:15px}
+.vbubble .cnt{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--text)}
+.evbadge{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:var(--event);border:2.5px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:8px}
+.me-dot{position:absolute;top:47%;left:48%;z-index:17}
+.me-inner{width:16px;height:16px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 0 0 6px rgba(255,92,53,.2),0 2px 6px rgba(255,92,53,.4)}
+.map-legend{position:absolute;top:72px;left:16px;display:flex;flex-direction:column;gap:5px;z-index:20}
+.leg{background:var(--glass2);border:1px solid var(--border);border-radius:8px;padding:4px 10px;display:flex;align-items:center;gap:6px;box-shadow:var(--sh)}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-txt{font-size:10px;color:var(--text2);font-family:'Space Mono',monospace;font-weight:700}
+
+/* Venue detail hero */
+.vd-hero{height:200px;position:relative;flex-shrink:0}
+.vd-hero-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px;background:var(--bg3)}
+.vd-hero-ov{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,var(--bg) 100%)}
+.vd-back{position:absolute;top:52px;left:16px;width:38px;height:38px;background:var(--glass2);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}
+.vd-back svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2}
+.vd-badge{position:absolute;top:52px;right:16px;border-radius:22px;padding:7px 14px;display:flex;align-items:center;gap:6px;z-index:5}
+.vd-badge.green{background:var(--cl);border:1.5px solid var(--collab)}
+.vd-badge.pink{background:var(--el);border:1.5px solid var(--event)}
+.vd-badge svg{width:12px;height:12px;stroke-width:2;fill:none}
+.vd-badge.green svg{stroke:var(--collab)}.vd-badge.pink svg{stroke:var(--event)}
+.vd-badge span{font-size:11px;font-weight:700;font-family:'Space Mono',monospace}
+.vd-badge.green span{color:var(--collab)}.vd-badge.pink span{color:var(--event)}
+.vd-name{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px}
+.vd-meta{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.vd-meta span{font-size:13px;color:var(--text2)}
+.vd-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--text3)}
+.vd-meta .open{color:var(--collab);font-weight:700}
+.ev-banner{background:var(--el);border:1.5px solid rgba(255,61,138,.22);border-radius:16px;padding:14px;margin-bottom:20px}
+.eb-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.eb-ico{width:36px;height:36px;border-radius:10px;background:rgba(255,61,138,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.eb-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--event)}
+.eb-sub{font-size:12px;color:rgba(255,61,138,.55);margin-top:1px}
+.eb-stats{display:flex;gap:14px}
+.eb-stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.eb-stat svg{width:12px;height:12px;stroke:var(--text3);fill:none;stroke-width:2}
+
+/* Where toggle */
+.where-toggle{display:flex;gap:8px;margin-bottom:12px}
+.wt-btn{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg3);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.wt-btn svg{width:14px;height:14px;fill:none;stroke-width:2;stroke:var(--text3)}
+.wt-btn.sel.ip{background:var(--pl);border-color:var(--primary);color:var(--primary)}.wt-btn.sel.ip svg{stroke:var(--primary)}
+.wt-btn.sel.vt{background:var(--cl);border-color:var(--collab);color:var(--collab)}.wt-btn.sel.vt svg{stroke:var(--collab)}
+.dt-btn{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--text2);font-family:'Space Mono',monospace;cursor:pointer;text-align:center;transition:all .2s}
+.dt-btn.set{border-color:var(--border2);color:var(--text)}
+
+/* Vis toggle */
+.vis-row{display:flex;gap:8px}
+.vis-btn{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg3);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;text-align:center;transition:all .2s}
+.vis-btn.sel{background:var(--el);border-color:var(--event);color:var(--event)}
+
+/* Venue type toggle */
+.vt-row{display:flex;gap:8px;margin-bottom:16px}
+.vtb{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg3);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;text-align:center;transition:all .2s}
+.vtb.sel{background:var(--pl);border-color:var(--primary);color:var(--primary)}
+.inherit-note{display:flex;align-items:center;gap:8px;background:var(--cl);border:1.5px solid rgba(0,200,150,.3);border-radius:12px;padding:11px 14px;margin-bottom:20px}
+.inherit-note svg{width:14px;height:14px;stroke:var(--collab);fill:none;stroke-width:2;flex-shrink:0}
+.inherit-note span{font-size:12px;color:var(--collab);line-height:1.4;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--primary)}
+
+/* Collab propose */
+.cp-back{display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:20px}
+.cp-back svg{width:18px;height:18px;stroke:var(--text2);fill:none;stroke-width:2}
+.cp-back span{font-size:14px;color:var(--text2);font-weight:500}
+.cp-with{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cl);border:1.5px solid rgba(0,200,150,.22);border-radius:16px;margin-bottom:24px}
+.cp-name{font-size:15px;font-weight:700;color:var(--text)}
+.cp-sub{font-size:12px;color:var(--collab);font-weight:600;margin-top:2px}
+
+/* section divider line */
+.divider{height:1px;background:var(--border);margin:20px 0}
+.sec-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+<!-- ═══════════════════════════════════
+     S-MAP: DISCOVER
+═══════════════════════════════════ -->
+<div class="screen active" id="s-map">
+  <div class="sb-transparent"><span class="time">9:41</span><span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.3);position:absolute;left:50%;transform:translateX(-50%)">Roam</span></div>
+  <div class="map-wrap">
+    <div class="map-tile">
+      <svg width="100%" height="100%" viewBox="0 0 375 640" style="position:absolute;inset:0">
+        <rect width="375" height="640" fill="#F2EDE4"/>
+        <line x1="0" y1="310" x2="375" y2="320" stroke="#DDD5C5" stroke-width="14"/>
+        <line x1="0" y1="310" x2="375" y2="320" stroke="#E5DDD0" stroke-width="10"/>
+        <line x1="187" y1="0" x2="185" y2="640" stroke="#DDD5C5" stroke-width="14"/>
+        <line x1="187" y1="0" x2="185" y2="640" stroke="#E5DDD0" stroke-width="10"/>
+        <line x1="0" y1="185" x2="375" y2="180" stroke="#E8E0D2" stroke-width="7"/>
+        <line x1="0" y1="445" x2="375" y2="455" stroke="#E8E0D2" stroke-width="7"/>
+        <line x1="100" y1="0" x2="95" y2="640" stroke="#E8E0D2" stroke-width="7"/>
+        <line x1="290" y1="0" x2="285" y2="640" stroke="#E8E0D2" stroke-width="7"/>
+        <line x1="0" y1="95" x2="375" y2="100" stroke="#EDE8DC" stroke-width="4"/>
+        <line x1="50" y1="0" x2="48" y2="640" stroke="#EDE8DC" stroke-width="4"/>
+        <line x1="340" y1="200" x2="338" y2="640" stroke="#EDE8DC" stroke-width="4"/>
+        <rect x="105" y="105" width="75" height="68" rx="4" fill="#E0D8CC"/>
+        <rect x="195" y="105" width="85" height="68" rx="4" fill="#E0D8CC"/>
+        <rect x="105" y="330" width="75" height="105" rx="4" fill="#E0D8CC"/>
+        <rect x="195" y="330" width="85" height="105" rx="4" fill="#E0D8CC"/>
+        <rect x="10" y="205" width="80" height="94" rx="4" fill="#E5DDD0" opacity=".8"/>
+        <rect x="295" y="205" width="70" height="94" rx="4" fill="#E5DDD0" opacity=".8"/>
+        <rect x="10" y="105" width="80" height="68" rx="4" fill="#E5DDD0" opacity=".7"/>
+        <rect x="295" y="105" width="70" height="68" rx="4" fill="#E5DDD0" opacity=".7"/>
+        <rect x="105" y="455" width="180" height="75" rx="6" fill="#D8EDD8" opacity=".6"/>
+        <path d="M0 575 Q80 555 160 570 Q240 585 375 560" stroke="#C8DCF0" stroke-width="28" fill="none" opacity=".45"/>
+        <path d="M0 575 Q80 555 160 570 Q240 585 375 560" stroke="#D0E8F5" stroke-width="20" fill="none" opacity=".45"/>
+      </svg>
+      <div class="map-lbl" style="top:172px;left:28px">King St</div>
+      <div class="map-lbl" style="top:300px;left:8px">Regent St</div>
+      <div class="map-lbl" style="top:462px;left:108px">Officers' Square</div>
+      <div class="map-lbl" style="top:555px;left:68px">Saint John River</div>
+    </div>
+    <!-- Heat blobs -->
+    <div class="heat" style="width:110px;height:55px;background:radial-gradient(circle,rgba(255,92,53,.5),transparent);top:18%;left:7%;transform:translate(-20%,40%)"></div>
+    <div class="heat" style="width:140px;height:65px;background:radial-gradient(circle,rgba(255,61,138,.52),transparent);top:31%;left:51%;transform:translate(-10%,40%)"></div>
+    <div class="heat" style="width:85px;height:42px;background:radial-gradient(circle,rgba(255,92,53,.35),transparent);top:52%;left:19%;transform:translate(-10%,40%)"></div>
+    <!-- Legend -->
+    <div class="map-legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--text3)"></div><span class="leg-txt">Venue</span></div>
+      <div class="leg"><div class="leg-dot" style="background:var(--event)"></div><span class="leg-txt">Event</span></div>
+    </div>
+    <!-- Me dot -->
+    <div class="me-dot"><div class="me-inner"></div></div>
+    <!-- Venue pins -->
+    <div class="vpin" style="top:22%;left:14%" onclick="openVenueSheet('v1')">
+      <div class="vbubble has-event" id="vb-v1"><span class="ico">☕</span><span class="cnt">4</span><div class="evbadge">🎉</div></div>
+    </div>
+    <div class="vpin" style="top:36%;left:60%" onclick="openVenueSheet('v2')">
+      <div class="vbubble has-event" id="vb-v2"><span class="ico">🍺</span><span class="cnt">7</span><div class="evbadge">🎉</div></div>
+    </div>
+    <div class="vpin" style="top:14%;left:55%" onclick="openVenueSheet('v3')">
+      <div class="vbubble" id="vb-v3"><span class="ico">🍕</span><span class="cnt">2</span></div>
+    </div>
+    <div class="vpin" style="top:55%;left:28%" onclick="openVenueSheet('v4')">
+      <div class="vbubble" id="vb-v4"><span class="ico">🎵</span><span class="cnt">5</span></div>
+    </div>
+    <!-- CI banner -->
+    <div class="ci-banner" id="ci-banner">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="ci-banner-text" id="ci-banner-text">Checked in</span>
+      <span class="ci-leave" onclick="checkout()">Leave</span>
+    </div>
+    <!-- Map search -->
+    <div class="map-hdr">
+      <div class="map-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Find a venue or event…</span></div>
+    </div>
+    <!-- FAB -->
+    <button class="fab" onclick="openEventSheet()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg></button>
+    <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
+    <!-- Venue sheet -->
+    <div class="sheet" id="venue-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-x" onclick="closeAllSheets()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+      <div class="sheet-body">
+        <div id="vs-venue-sec">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div style="width:52px;height:52px;border-radius:16px;background:var(--bg3);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0" id="vs-ico">☕</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);margin-bottom:3px" id="vs-name">Grounded Coffee</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="color:var(--collab);font-weight:700;font-size:12px">Open</span>
+                <div style="width:3px;height:3px;border-radius:50%;background:var(--text3)"></div>
+                <span style="font-size:12px;color:var(--text2)" id="vs-area">Uptown</span>
+                <div style="width:3px;height:3px;border-radius:50%;background:var(--text3)"></div>
+                <span style="font-size:12px;color:var(--text2)" id="vs-dist">340m</span>
+              </div>
+            </div>
+          </div>
+          <div class="count-row"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span><strong id="vs-count">4</strong> people checked in</span></div>
+        </div>
+        <div id="vs-event-sec" style="display:none">
+          <div class="sec-label" style="margin-bottom:10px">🎉 Happening now</div>
+          <div class="hcard">
+            <div class="hcard-row"><div class="hcard-ico" id="hc-ico">🎵</div><div><div class="hcard-name" id="hc-name">Morning Jam Session</div><div class="hcard-meta" id="hc-meta">by Jordan · ends in 1h 20m</div></div></div>
+            <div class="hcard-stats">
+              <div class="hcard-stat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span id="hc-count">8 joined</span></div>
+              <div class="hcard-stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="hc-time">1h 20m left</span></div>
+            </div>
+            <button class="btn-event" style="padding:12px;font-size:14px;margin-top:12px" id="hc-btn" onclick="doEventCheckin()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Join this event</button>
+          </div>
+        </div>
+        <div class="prox-lock" id="prox-lock" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>You need to be within proximity to check in</span></div>
+        <button class="btn-primary" id="vs-btn" onclick="doCheckin()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Check in here</button>
+      </div>
+    </div>
+    <!-- Event creation sheet -->
+    <div class="sheet" id="event-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-x" onclick="closeAllSheets()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+      <div class="sheet-body" style="max-height:680px;overflow-y:auto">
+        <div class="sheet-title">Create an Event 🎉</div>
+        <div class="sheet-sub">Drop a pin others can join</div>
+        <div class="sec-label">Event name</div>
+        <input class="field-input" id="event-name" placeholder="e.g. Rooftop hang 🌆" maxlength="32" style="margin-bottom:20px">
+        <div class="sec-label">Vibe</div>
+        <div class="vibe-grid" id="event-vibes" style="margin-bottom:20px">
+          <div class="vtag sel" onclick="selVibe(this,'event-vibes')">🎉 Social</div>
+          <div class="vtag" onclick="selVibe(this,'event-vibes')">☕ Chill</div>
+          <div class="vtag" onclick="selVibe(this,'event-vibes')">🏀 Active</div>
+          <div class="vtag" onclick="selVibe(this,'event-vibes')">🎵 Music</div>
+          <div class="vtag" onclick="selVibe(this,'event-vibes')">📚 Study</div>
+        </div>
+        <div class="sec-label">Duration</div>
+        <div class="dur-row"><div class="dur-btn" onclick="selDur(this)">30m</div><div class="dur-btn sel" onclick="selDur(this)">1h</div><div class="dur-btn" onclick="selDur(this)">2h</div><div class="dur-btn" onclick="selDur(this)">4h</div></div>
+        <div class="sec-label">At a venue?</div>
+        <div class="vt-row" id="venue-toggle"><div class="vtb sel" onclick="selVT(this,'yes')">📍 Yes, at a venue</div><div class="vtb" onclick="selVT(this,'no')">🗺 No, open location</div></div>
+        <div id="yes-sec"><div class="inherit-note"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Radius inherited from venue footprint via Google Places</span></div></div>
+        <div id="no-sec" style="display:none">
+          <div style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:var(--text2)">Check-in radius</span><strong style="font-family:'Space Mono',monospace;font-size:13px;color:var(--primary)" id="radius-val">100m</strong></div>
+            <input type="range" min="25" max="500" value="100" step="25" oninput="document.getElementById('radius-val').textContent=this.value+'m'">
+          </div>
+        </div>
+        <div class="sec-label">Who can see it?</div>
+        <div class="vis-row" style="margin-bottom:24px"><div class="vis-btn sel" onclick="selVis(this)">🌍 Public</div><div class="vis-btn" onclick="selVis(this)">🔗 Link only</div></div>
+        <button class="btn-event" onclick="createEvent()">Create Event →</button>
+      </div>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="nb active" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-VENUE: VENUE DETAIL
+═══════════════════════════════════ -->
+<div class="screen" id="s-venue">
+  <div class="sb" style="background:var(--bg)"><span class="time">9:41</span></div>
+  <div class="vd-hero">
+    <div class="vd-hero-bg" id="vd-bg">☕</div>
+    <div class="vd-hero-ov"></div>
+    <div class="vd-back" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="vd-badge green" id="vd-badge"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span id="vd-badge-txt">Checked in</span></div>
+  </div>
+  <div class="content" style="padding:0 20px">
+    <div style="height:16px"></div>
+    <div class="vd-name" id="vd-name">Grounded Coffee</div>
+    <div class="vd-meta"><span class="open">Open</span><div class="dot"></div><span id="vd-area">Uptown</span><div class="dot"></div><span id="vd-dist">340m away</span></div>
+    <div class="ev-banner" id="vd-ev-banner" style="display:none">
+      <div class="eb-row"><div class="eb-ico" id="vd-eb-ico">🎵</div><div><div class="eb-title" id="vd-eb-title">Morning Jam Session</div><div class="eb-sub" id="vd-eb-sub">by Jordan · ends in 1h 20m</div></div></div>
+      <div class="eb-stats"><div class="eb-stat"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span id="vd-eb-count">8 joined</span></div><div class="eb-stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>1h 20m left</span></div></div>
+    </div>
+    <div class="sec-label">Your vibe right now</div>
+    <div class="vibe-grid" id="venue-vibes" style="margin-bottom:24px">
+      <div class="vtag sel" onclick="selVibe(this,'venue-vibes')">☕ Chill</div>
+      <div class="vtag" onclick="selVibe(this,'venue-vibes')">💻 Working</div>
+      <div class="vtag" onclick="selVibe(this,'venue-vibes')">📖 Reading</div>
+      <div class="vtag" onclick="selVibe(this,'venue-vibes')">🎵 Listening</div>
+      <div class="vtag" onclick="selVibe(this,'venue-vibes')">💬 Social</div>
+      <div class="vtag" onclick="selVibe(this,'venue-vibes')">✨ Open to meet</div>
+    </div>
+    <div class="sec-label" id="people-lbl">4 people here</div>
+    <div class="prow"><div class="pav-wrap"><div class="av av-sm" style="background:linear-gradient(135deg,#FF5C35,#FF3D8A)">A<div class="ponline"></div></div></div><div class="pinfo"><div class="pname">Alex</div><div class="pvibe">☕ Chill · 34 min</div></div><div class="pbtns"><button class="btn-sm orange" onclick="go('s-wave','Waves')">👋 Wave</button></div></div>
+    <div class="prow"><div class="pav-wrap"><div class="av av-sm" style="background:linear-gradient(135deg,#FF3D8A,#FF8C42)">M<div class="ponline"></div></div></div><div class="pinfo"><div class="pname">Maya</div><div class="pvibe">💻 Working · 1h</div></div><div class="pbtns"><button class="btn-sm orange" onclick="go('s-wave','Waves')">👋 Wave</button></div></div>
+    <div class="prow"><div class="pav-wrap"><div class="av av-sm" style="background:linear-gradient(135deg,#FF8C42,#FFB347)">J<div class="ponline"></div></div></div><div class="pinfo"><div class="pname">Jordan</div><div class="pvibe">🎵 Listening · 12 min</div></div><div class="pbtns"><button class="btn-sm orange" onclick="go('s-wave','Waves')">👋 Wave</button></div></div>
+    <div class="prow"><div class="pav-wrap"><div class="av av-sm" style="background:linear-gradient(135deg,#FFB347,#FF5C35)">S</div></div><div class="pinfo"><div class="pname">Sam</div><div class="pvibe">💬 Social · new here</div></div><div class="pbtns"><button class="btn-sm pink">🫳 Poke</button></div></div>
+    <button class="btn-ghost" style="margin-top:16px;margin-bottom:20px" onclick="checkout();go('s-map','Discover')">Check out of this venue</button>
+  </div>
+  <nav class="bnav">
+    <button class="nb active" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-WAVE: WAVE SENT
+═══════════════════════════════════ -->
+<div class="screen" id="s-wave">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div class="center-wrap">
+    <div class="ripple orange"><span style="font-size:52px">👋</span></div>
+    <div class="center-title">Wave sent to Alex!</div>
+    <div class="center-sub">If Alex waves back, you'll get the chance to Collab and plan something.</div>
+    <div class="info-card">
+      <div class="info-row"><div class="info-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="info-text"><strong>Expires in 2 hours</strong> — waves are ephemeral</div></div>
+      <div class="info-row"><div class="info-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="info-text">Mutual wave → <strong>Collab unlocks</strong></div></div>
+      <div class="info-row"><div class="info-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="info-text">Chat unlocks only once a <strong>Collab is confirmed</strong></div></div>
+    </div>
+    <button class="btn-primary" onclick="go('s-mutual','Waves')">Simulate mutual wave →</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" onclick="go('s-venue','Discover')">Back to venue</button>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb active" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-MUTUAL: MUTUAL WAVE
+═══════════════════════════════════ -->
+<div class="screen" id="s-mutual">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div class="center-wrap">
+    <div class="ripple green">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="av av-sm" style="background:linear-gradient(135deg,#FF5C35,#FF3D8A)">P</div>
+        <span style="font-size:26px">🤝</span>
+        <div class="av av-sm" style="background:linear-gradient(135deg,#FF3D8A,#FFB347)">A</div>
+      </div>
+    </div>
+    <div class="center-title">It's a mutual wave!</div>
+    <div class="center-sub">You and <strong style="color:var(--collab)">Alex</strong> both waved.<br>Want to make it a Collab?</div>
+    <button class="btn-collab" onclick="go('s-collab-propose','Collabs')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Propose a Collab</button>
+    <div style="height:10px"></div>
+    <div class="or-div"><span>or</span></div>
+    <button style="background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;padding:8px;font-family:'DM Sans',sans-serif" onclick="go('s-map','Discover')">Skip for now</button>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb active" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-COLLAB-PROPOSE
+═══════════════════════════════════ -->
+<div class="screen" id="s-collab-propose">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div class="content" style="padding:0 20px">
+    <div style="height:8px"></div>
+    <div class="cp-back" onclick="go('s-mutual','Waves')"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span>Back</span></div>
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px">Propose a Collab</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:20px">Both of you can vote on the details</div>
+    <div class="cp-with">
+      <div class="av av-sm" style="background:linear-gradient(135deg,#FF3D8A,#FFB347)">A</div>
+      <div><div class="cp-name">Alex</div><div class="cp-sub">🤝 Mutual wave · Grounded Coffee</div></div>
+    </div>
+    <div class="field-group" style="margin-bottom:20px">
+      <div class="sec-label">Where</div>
+      <div class="where-toggle" id="where-toggle">
+        <div class="wt-btn sel ip" onclick="selWhere(this,'ip')"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>In person</div>
+        <div class="wt-btn vt" onclick="selWhere(this,'vt')"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Virtual</div>
+      </div>
+      <div id="where-ip"><input class="field-input" placeholder="e.g. Grounded Coffee, same spot 😄" style="width:100%"></div>
+      <div id="where-vt" style="display:none">
+        <div style="display:flex;gap:8px">
+          <div class="wt-btn sel vt" style="flex:1;padding:12px" onclick="selCallType(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 6.29 6.29l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Phone call</div>
+          <div class="wt-btn vt" style="flex:1;padding:12px" onclick="selCallType(this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Video meet</div>
+        </div>
+      </div>
+    </div>
+    <div class="field-group" style="margin-bottom:20px">
+      <div class="sec-label">When</div>
+      <div style="display:flex;gap:8px">
+        <div class="dt-btn set" onclick="this.textContent=this.textContent==='Today'?'Tomorrow':'Today'">Today</div>
+        <div class="dt-btn set" onclick="cycleTime(this)">3:00 PM</div>
+      </div>
+    </div>
+    <div class="field-group" style="margin-bottom:24px">
+      <div class="sec-label">Note <span style="color:var(--text3);font-size:10px;text-transform:none;letter-spacing:0">(optional)</span></div>
+      <textarea class="note-input" placeholder="Add a note for Alex…"></textarea>
+    </div>
+    <button class="btn-collab" onclick="go('s-collab-incoming','Collabs')" style="margin-bottom:24px">Send Collab →</button>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb active" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-COLLAB-INCOMING
+═══════════════════════════════════ -->
+<div class="screen" id="s-collab-incoming">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div style="padding:8px 20px 16px;flex-shrink:0">
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:3px">Collab Request</div>
+    <div style="font-size:13px;color:var(--text2)">Promm wants to Collab with you</div>
+  </div>
+  <div class="collab-full">
+    <div class="cf-hdr">
+      <div class="av-stack">
+        <div class="av" style="width:38px;height:38px;font-size:14px;background:linear-gradient(135deg,#FF5C35,#FF3D8A)">P</div>
+        <div class="av" style="width:38px;height:38px;font-size:14px;background:linear-gradient(135deg,#FF3D8A,#FFB347)">A</div>
+      </div>
+      <div class="cf-meta"><div class="cf-from">Promm × Alex</div><div class="cf-sub">Grounded Coffee · just now</div></div>
+      <div class="status-pill pending">Pending</div>
+    </div>
+    <div class="cdc">
+      <div class="cd-row">
+        <div class="cd-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><div class="cd-lbl">Where</div><div class="cd-val">Grounded Coffee, same spot</div>
+          <div class="vote-row"><button class="vote-btn up" onclick="this.classList.toggle('voted')">👍 Works</button><button class="vote-btn dn">Suggest different</button></div>
+        </div>
+      </div>
+      <div class="cd-row">
+        <div class="cd-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="cd-lbl">When</div><div class="cd-val">Today · 3:00 PM</div>
+          <div class="vote-row"><button class="vote-btn up" onclick="this.classList.toggle('voted')">👍 Works</button><button class="vote-btn dn">Suggest different</button></div>
+        </div>
+      </div>
+      <div class="cd-row" style="margin-bottom:0">
+        <div class="cd-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div><div class="cd-lbl">Note</div><div class="cd-val" style="color:var(--text2);font-style:italic">"let's grab another coffee and link up properly 🙌"</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="action-row" style="display:flex;gap:10px;padding:0 20px;flex-shrink:0;margin-bottom:12px">
+    <button class="btn-collab" style="flex:1;padding:15px" onclick="go('s-collab-confirmed','Collabs')">✓ Confirm Collab</button>
+    <button class="btn-ghost" style="flex:1" onclick="go('s-waves','Waves')">I can't make it</button>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb active" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-COLLAB-CONFIRMED
+═══════════════════════════════════ -->
+<div class="screen" id="s-collab-confirmed">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div style="padding:8px 20px 20px;text-align:center;flex-shrink:0">
+    <div style="width:76px;height:76px;border-radius:24px;background:var(--cl);border:2px solid rgba(0,200,150,.3);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px">🤝</div>
+    <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);margin-bottom:6px">Collab confirmed!</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.6">Chat is now unlocked. See you at 3 PM.</div>
+  </div>
+  <div class="cdc" style="margin:0 20px 16px">
+    <div class="cd-row"><div class="cd-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="cd-lbl">Where</div><div class="cd-val">Grounded Coffee, same spot</div></div></div>
+    <div class="cd-row" style="margin-bottom:0"><div class="cd-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="cd-lbl">When</div><div class="cd-val">Today · 3:00 PM</div></div></div>
+  </div>
+  <div class="unlock-row">
+    <div class="ur-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+    <div class="ur-info"><div class="ur-ttl">Chat unlocked with Alex</div><div class="ur-sub">Stays open while Collab is active</div></div>
+    <button class="open-pill" onclick="go('s-chat','Collabs')">Open →</button>
+  </div>
+  <div class="action-opt" onclick="go('s-chat','Collabs')">
+    <div class="ao-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 6.29 6.29l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+    <div class="ao-info"><div class="ao-ttl">Call Alex</div><div class="ao-sub">Available anytime</div></div>
+    <svg class="ao-arr" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="action-opt">
+    <div class="ao-ico"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+    <div class="ao-info"><div class="ao-ttl">Video meet</div><div class="ao-sub">Available anytime</div></div>
+    <svg class="ao-arr" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb active" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-CHAT: COLLAB CHAT
+═══════════════════════════════════ -->
+<div class="screen" id="s-chat">
+  <div class="sb" style="background:var(--bg2)"><span class="time">9:41</span></div>
+  <div class="chat-hdr">
+    <div class="ch-back" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="av av-sm" style="background:linear-gradient(135deg,#FF5C35,#FF3D8A)">A</div>
+    <div style="flex:1;margin-left:4px"><div class="ch-name">Alex</div><div class="ch-status">● Collab confirmed · Today 3 PM</div></div>
+    <div class="ch-pill" onclick="go('s-collab-confirmed','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collab</span></div>
+  </div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="collab-chip"><div class="ct">🤝 Collab confirmed!</div><div class="cs">Grounded Coffee · Today 3:00 PM</div></div>
+    <div class="msg them"><div class="mbub">hey!! so excited for this 🙌</div><div class="mtime">10:02</div></div>
+    <div class="msg me"><div class="mbub">same! see you at 3 ☕</div><div class="mtime">10:03</div></div>
+    <div class="msg them"><div class="mbub">should I grab us a table?</div><div class="mtime">10:04</div></div>
+  </div>
+  <div class="chat-notice"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat unlocked by Collab · stays open</div>
+  <div class="chat-input-row">
+    <textarea class="cinp" id="cinp" placeholder="Say something…" rows="1" onkeydown="sendMsg(event)"></textarea>
+    <button class="csend" onclick="sendMsgBtn()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb active" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-WAVES: WAVES LIST
+═══════════════════════════════════ -->
+<div class="screen" id="s-waves">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div style="padding:8px 20px 0;flex-shrink:0">
+    <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text);margin-bottom:4px">Waves 👋</div>
+    <div style="font-size:14px;color:var(--text2)">Incoming and sent</div>
+  </div>
+  <div class="content" style="padding:0 20px">
+    <div class="wsec" style="margin-top:16px">Incoming</div>
+    <div class="wcard green" onclick="go('s-mutual','Waves')">
+      <div class="av av-md" style="background:linear-gradient(135deg,#FF3D8A,#FFB347)">A</div>
+      <div class="wcinfo"><div class="wcname">Alex</div><div class="wcctx">Grounded Coffee · mutual wave 🤝</div><div class="wctag mutual">✨ Mutual — Collab available</div></div>
+      <div class="wctime">2m ago</div>
+    </div>
+    <div class="wcard pink">
+      <div class="av av-md" style="background:linear-gradient(135deg,#FF5C35,#FFB347)">R</div>
+      <div class="wcinfo"><div class="wcname">Riley</div><div class="wcctx">Luna Rossa · 180m away</div><div class="wctag recv">👋 Waved at you</div></div>
+      <div class="wctime">18m ago</div>
+    </div>
+    <div class="wsec">Sent</div>
+    <div class="wcard orange" onclick="go('s-wave','Waves')">
+      <div class="av av-md" style="background:linear-gradient(135deg,#FFB347,#FF3D8A)">M</div>
+      <div class="wcinfo"><div class="wcname">Maya</div><div class="wcctx">Grounded Coffee · 28m</div><div class="wctag pend">⏳ Waiting for wave back</div></div>
+      <div class="wctime">1h ago</div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb active" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-COLLABS: COLLABS LIST
+═══════════════════════════════════ -->
+<div class="screen" id="s-collabs">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div style="padding:8px 20px 0;flex-shrink:0">
+    <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text);margin-bottom:4px">Collabs 🤝</div>
+    <div style="font-size:14px;color:var(--text2)">Your plans and meetups</div>
+  </div>
+  <div class="content" style="padding:0 20px">
+    <div class="wsec" style="margin-top:16px">Active</div>
+    <div class="collab-card active" onclick="go('s-chat','Collabs')">
+      <div class="cc-top"><div class="av av-sm" style="background:linear-gradient(135deg,#FF5C35,#FF3D8A)">A</div><div class="cc-name">Alex</div><div class="cc-tag active">Active</div></div>
+      <div class="cc-details"><div class="cc-detail"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Grounded Coffee</div><div class="cc-detail"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Today 3:00 PM</div></div>
+      <div class="unlock-badge"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat unlocked</span><button class="open-chat-btn" onclick="event.stopPropagation();go('s-chat','Collabs')">Open</button></div>
+    </div>
+    <div class="wsec">Pending</div>
+    <div class="collab-card pending" onclick="go('s-collab-incoming','Collabs')">
+      <div class="cc-top"><div class="av av-sm" style="background:linear-gradient(135deg,#FF3D8A,#FFB347)">M</div><div class="cc-name">Maya</div><div class="cc-tag pending">Pending</div></div>
+      <div class="cc-details"><div class="cc-detail"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Virtual · Video meet</div><div class="cc-detail"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Tomorrow 7 PM</div></div>
+    </div>
+    <div class="wsec">Past</div>
+    <div class="collab-card" style="opacity:.55">
+      <div class="cc-top"><div class="av av-sm" style="background:linear-gradient(135deg,#FFB347,#FF5C35)">S</div><div class="cc-name">Sam</div><div class="cc-tag done">Done</div></div>
+      <div class="cc-details"><div class="cc-detail"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>The Capital Bar</div><div class="cc-detail"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Yesterday</div></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb active" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-PROFILE
+═══════════════════════════════════ -->
+<div class="screen" id="s-profile">
+  <div class="sb-transparent"><span class="time" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)">9:41</span></div>
+  <div class="banner" id="main-banner" onclick="openEditScreen()" style="background:linear-gradient(135deg,#FF5C35 0%,#FF3D8A 50%,#FFB347 100%)">
+    <div class="banner-ov"></div>
+    <div class="banner-edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Edit banner</span></div>
+  </div>
+  <div class="content">
+    <div class="av-row">
+      <div class="av-wrap-p">
+        <div class="av av-lg" style="background:linear-gradient(135deg,#FF5C35,#FF3D8A);border:4px solid var(--bg)">P</div>
+        <div class="av-edit-dot" onclick="openEditScreen()"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+      </div>
+      <button class="edit-profile-btn" onclick="openEditScreen()">Edit profile</button>
+    </div>
+    <div class="profile-info">
+      <div class="uname">Promm</div>
+      <div class="vibes">
+        <div class="chip">💻 Building</div>
+        <div class="chip">🏋️ Sprinting</div>
+        <div class="chip">☕ Coffee</div>
+        <div class="chip">✨ Open to meet</div>
+      </div>
+    </div>
+    <div style="padding:20px 20px 0">
+      <div class="sec-label">Preferences</div>
+      <div class="row" onclick="go('s-notifications','Profile')">
+        <div class="row-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <span class="row-label">Notifications</span>
+        <svg class="row-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="row" onclick="go('s-privacy','Profile')">
+        <div class="row-ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <span class="row-label">Privacy</span>
+        <span class="row-val">Everyone</span>
+        <svg class="row-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="row">
+        <div class="row-ico neutral"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+        <span class="row-label">Blocked users</span>
+        <svg class="row-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <div style="padding:20px 20px 32px">
+      <div class="sec-label">Account</div>
+      <div class="row">
+        <div class="row-ico danger"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+        <span class="row-label danger">Log out</span>
+      </div>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="nb" onclick="go('s-map','Discover')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg><span>Discover</span></button>
+    <button class="nb" onclick="go('s-waves','Waves')"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Waves</span></button>
+    <button class="nb" onclick="go('s-collabs','Collabs')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Collabs</span></button>
+    <button class="nb active" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+  <!-- Edit profile screen (overlay) -->
+  <div class="edit-screen" id="edit-screen">
+    <div class="edit-hdr">
+      <button class="edit-cancel" onclick="closeEditScreen()">Cancel</button>
+      <span class="edit-hdr-title">Edit Profile</span>
+      <button class="edit-save" onclick="closeEditScreen()">Save</button>
+    </div>
+    <div class="edit-body">
+      <div class="edit-av-row">
+        <div class="edit-av">P</div>
+        <div><div style="font-size:16px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif;margin-bottom:4px">Promm</div><button class="change-photo">Change profile photo</button></div>
+      </div>
+      <div class="edit-fields">
+        <div class="field-group" style="margin-bottom:20px">
+          <div class="field-lbl">Banner</div>
+          <div class="preset-grid" id="preset-grid">
+            <div class="preset active" style="background:linear-gradient(135deg,#FF5C35,#FF3D8A,#FFB347)" onclick="setPreset(this,'linear-gradient(135deg,#FF5C35,#FF3D8A,#FFB347)')"></div>
+            <div class="preset" style="background:linear-gradient(135deg,#1a1612,#3d2810)" onclick="setPreset(this,'linear-gradient(135deg,#1a1612,#3d2810)')"></div>
+            <div class="preset" style="background:linear-gradient(135deg,#0f2318,#0ABF5B)" onclick="setPreset(this,'linear-gradient(135deg,#0f2318,#0ABF5B)')"></div>
+            <div class="preset" style="background:linear-gradient(135deg,#14121F,#5B4FFF)" onclick="setPreset(this,'linear-gradient(135deg,#14121F,#5B4FFF)')"></div>
+            <div class="preset" style="background:linear-gradient(135deg,#FF3D8A,#FFB347)" onclick="setPreset(this,'linear-gradient(135deg,#FF3D8A,#FFB347)')"></div>
+            <div class="preset" style="background:linear-gradient(135deg,#0d1a2e,#378ADD)" onclick="setPreset(this,'linear-gradient(135deg,#0d1a2e,#378ADD)')"></div>
+          </div>
+          <div style="height:8px"></div>
+          <button style="width:100%;padding:11px;background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif">📸 Upload my own photo</button>
+        </div>
+        <div class="field-group" style="margin-bottom:20px">
+          <div class="field-lbl">First name</div>
+          <input class="field-input" value="Promm" placeholder="Your first name" maxlength="30">
+        </div>
+        <div class="field-group" style="margin-bottom:28px">
+          <div class="field-lbl">Your vibes</div>
+          <div class="vibe-grid">
+            <div class="vtag sel" onclick="this.classList.toggle('sel')">💻 Building</div>
+            <div class="vtag sel" onclick="this.classList.toggle('sel')">🏋️ Sprinting</div>
+            <div class="vtag sel" onclick="this.classList.toggle('sel')">☕ Coffee</div>
+            <div class="vtag sel" onclick="this.classList.toggle('sel')">✨ Open to meet</div>
+            <div class="vtag" onclick="this.classList.toggle('sel')">🎵 Music</div>
+            <div class="vtag" onclick="this.classList.toggle('sel')">📚 Reading</div>
+            <div class="vtag" onclick="this.classList.toggle('sel')">🏃 Running</div>
+            <div class="vtag" onclick="this.classList.toggle('sel')">🍕 Foodie</div>
+            <div class="vtag" onclick="this.classList.toggle('sel')">🎮 Gaming</div>
+            <div class="vtag" onclick="this.classList.toggle('sel')">🎨 Creative</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="closeEditScreen()">Save changes</button>
+        <div style="height:24px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-NOTIFICATIONS
+═══════════════════════════════════ -->
+<div class="screen" id="s-notifications">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div class="back-hdr">
+    <div class="back-btn-sq" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <span class="back-hdr-title">Notifications</span>
+  </div>
+  <div class="content" style="padding:20px">
+    <div class="master-row">
+      <div class="master-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+      <div style="flex:1"><div class="master-lbl">All notifications</div><div class="master-sub">Turn off to mute everything</div></div>
+      <button class="toggle on" id="master-toggle" onclick="toggleMaster(this)"></button>
+    </div>
+    <div id="notif-list">
+      <div class="sec-label">Waves</div>
+      <div class="trow"><div class="trow-ico w"><svg viewBox="0 0 24 24"><path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="trow-info"><div class="trow-lbl">Wave received</div><div class="trow-sub">Someone waved at you</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="trow" style="margin-bottom:20px"><div class="trow-ico w"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="trow-info"><div class="trow-lbl">Mutual wave</div><div class="trow-sub">Someone waved back</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="sec-label">Collabs</div>
+      <div class="trow"><div class="trow-ico c"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="trow-info"><div class="trow-lbl">Collab request</div><div class="trow-sub">Someone proposed a Collab</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="trow"><div class="trow-ico c"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="trow-info"><div class="trow-lbl">Collab confirmed</div><div class="trow-sub">Your Collab was accepted</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="trow" style="margin-bottom:20px"><div class="trow-ico t"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="trow-info"><div class="trow-lbl">Collab reminder</div><div class="trow-sub">30 min before your meetup</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="sec-label">Chat</div>
+      <div class="trow" style="margin-bottom:20px"><div class="trow-ico m"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="trow-info"><div class="trow-lbl">New message</div><div class="trow-sub">Message in a Collab chat</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="sec-label">Events</div>
+      <div class="trow"><div class="trow-ico e"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="trow-info"><div class="trow-lbl">Event starting soon</div><div class="trow-sub">An event you joined is starting</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     S-PRIVACY
+═══════════════════════════════════ -->
+<div class="screen" id="s-privacy">
+  <div class="sb"><span class="time">9:41</span></div>
+  <div class="back-hdr">
+    <div class="back-btn-sq" onclick="go('s-profile','Profile')"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <span class="back-hdr-title">Privacy</span>
+  </div>
+  <div class="content" style="padding:20px">
+    <div class="sec-label">Who can wave at me</div>
+    <div class="sec-desc">You're always visible when checked in. This controls who can actually send you a wave.</div>
+    <div class="filter-card">
+      <div class="filter-opt active" id="opt-everyone" onclick="selectFilter('everyone')">
+        <div class="radio"></div>
+        <div><div class="fl-title">Everyone</div><div class="fl-sub">Anyone checked in nearby can wave at you</div></div>
+      </div>
+      <div class="filter-opt" id="opt-vibe" onclick="selectFilter('vibe')">
+        <div class="radio"></div>
+        <div><div class="fl-title">Vibe match only</div><div class="fl-sub">Only people with specific vibes can wave</div></div>
+      </div>
+    </div>
+    <div class="vibe-filter-wrap" id="vibe-filter-wrap">
+      <div class="sec-label" style="margin-bottom:12px">Allowed vibes</div>
+      <div class="vibe-grid">
+        <div class="vtag sel" onclick="this.classList.toggle('sel')">💻 Working</div>
+        <div class="vtag sel" onclick="this.classList.toggle('sel')">📖 Reading</div>
+        <div class="vtag" onclick="this.classList.toggle('sel')">☕ Chill</div>
+        <div class="vtag" onclick="this.classList.toggle('sel')">💬 Social</div>
+        <div class="vtag" onclick="this.classList.toggle('sel')">🎵 Listening</div>
+        <div class="vtag sel" onclick="this.classList.toggle('sel')">✨ Open to meet</div>
+        <div class="vtag" onclick="this.classList.toggle('sel')">🏋️ Active</div>
+        <div class="vtag" onclick="this.classList.toggle('sel')">🎉 Festive</div>
+      </div>
+      <div class="vibe-hint">Only people whose current vibe matches one of your selections can wave at you. Everyone else sees you but the wave button is disabled for them.</div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-label">About your visibility</div>
+    <div class="sec-desc">You appear on the venue's people list only when checked in. Your first name and vibe are visible. Checking out removes you immediately.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+/* ── DATA ── */
+const venues = {
+  v1:{ico:'☕',name:'Grounded Coffee',area:'Uptown',dist:'340m',count:'4',hasEvent:true,
+    event:{icon:'🎵',name:'Morning Jam Session',by:'Jordan',time:'1h 20m',count:'8 joined'}},
+  v2:{ico:'🍺',name:'The Capital Bar',area:'Downtown',dist:'520m',count:'7',hasEvent:true,
+    event:{icon:'🎉',name:'Community Meetup',by:'Sam',time:'2h left',count:'12 joined'}},
+  v3:{ico:'🍕',name:'Luna Rossa',area:'King St',dist:'680m',count:'2',hasEvent:false},
+  v4:{ico:'🎵',name:'The Cellar',area:'Queen St',dist:'890m',count:'5',hasEvent:false}
+};
+const inRange = {v1:true,v2:false,v3:false,v4:false};
+let checkedIn = null, currentVenue = null;
+
+/* ── NAVIGATION ── */
+function go(id,tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(tab) document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.querySelector('span')?.textContent===tab));
+}
+
+/* ── SHEETS ── */
+function closeAllSheets(){
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+  document.getElementById('overlay').classList.remove('on');
+}
+
+/* ── VENUE SHEET ── */
+function openVenueSheet(vid){
+  const v=venues[vid]; currentVenue=vid; const near=inRange[vid];
+  document.getElementById('vs-venue-sec').style.display='block';
+  document.getElementById('vs-ico').textContent=v.ico;
+  document.getElementById('vs-name').textContent=v.name;
+  document.getElementById('vs-area').textContent=v.area;
+  document.getElementById('vs-dist').textContent=v.dist;
+  document.getElementById('vs-count').textContent=v.count;
+  const evSec=document.getElementById('vs-event-sec');
+  if(v.hasEvent&&v.event){
+    evSec.style.display='block';
+    document.getElementById('hc-ico').textContent=v.event.icon;
+    document.getElementById('hc-name').textContent=v.event.name;
+    document.getElementById('hc-meta').textContent='by '+v.event.by+' · ends in '+v.event.time;
+    document.getElementById('hc-count').textContent=v.event.count;
+    document.getElementById('hc-time').textContent=v.event.time+' left';
+  } else { evSec.style.display='none'; }
+  const lock=document.getElementById('prox-lock'), btn=document.getElementById('vs-btn'), hcBtn=document.getElementById('hc-btn');
+  if(!near){
+    lock.style.display='flex'; btn.disabled=true; btn.innerHTML='🔒 Too far to check in';
+    if(hcBtn){hcBtn.disabled=true;hcBtn.style.opacity='.35';hcBtn.style.cursor='not-allowed';}
+  } else {
+    lock.style.display='none'; btn.disabled=false;
+    if(checkedIn===vid){
+      btn.innerHTML='✓ You\'re here — View venue'; btn.onclick=()=>{closeAllSheets();go('s-venue','Discover')};
+    } else {
+      btn.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Check in here';
+      btn.onclick=doCheckin;
+    }
+    if(hcBtn){hcBtn.disabled=false;hcBtn.style.opacity='1';hcBtn.style.cursor='pointer';}
+  }
+  document.getElementById('venue-sheet').classList.add('open');
+  document.getElementById('overlay').classList.add('on');
+}
+
+function doCheckin(){
+  const v=venues[currentVenue]; checkedIn=currentVenue;
+  document.getElementById('vd-bg').textContent=v.ico;
+  document.getElementById('vd-name').textContent=v.name;
+  document.getElementById('vd-area').textContent=v.area;
+  document.getElementById('vd-dist').textContent=v.dist+' away';
+  document.getElementById('people-lbl').textContent=v.count+' people here';
+  const evB=document.getElementById('vd-ev-banner');
+  if(v.hasEvent&&v.event){
+    evB.style.display='block';
+    document.getElementById('vd-eb-ico').textContent=v.event.icon;
+    document.getElementById('vd-eb-title').textContent=v.event.name;
+    document.getElementById('vd-eb-sub').textContent='by '+v.event.by+' · ends in '+v.event.time;
+    document.getElementById('vd-eb-count').textContent=v.event.count;
+  } else { evB.style.display='none'; }
+  const b=document.getElementById('ci-banner');
+  b.className='ci-banner venue'; b.style.display='flex';
+  document.getElementById('ci-banner-text').textContent='Checked in at '+v.name;
+  closeAllSheets(); go('s-venue','Discover');
+}
+
+function doEventCheckin(){
+  const v=venues[currentVenue]; checkedIn=currentVenue;
+  document.getElementById('vd-bg').textContent=v.event.icon;
+  document.getElementById('vd-name').textContent=v.event.name;
+  document.getElementById('vd-area').textContent=v.area;
+  document.getElementById('vd-dist').textContent=v.dist+' away';
+  document.getElementById('people-lbl').textContent=v.event.count;
+  document.getElementById('vd-ev-banner').style.display='none';
+  const badge=document.getElementById('vd-badge');
+  badge.className='vd-badge pink';
+  document.getElementById('vd-badge-txt').textContent='At event';
+  const b=document.getElementById('ci-banner');
+  b.className='ci-banner event'; b.style.display='flex';
+  document.getElementById('ci-banner-text').textContent='At event: '+v.event.name;
+  closeAllSheets(); go('s-venue','Discover');
+}
+
+function checkout(){
+  checkedIn=null;
+  document.getElementById('ci-banner').style.display='none';
+  const badge=document.getElementById('vd-badge');
+  badge.className='vd-badge green';
+  document.getElementById('vd-badge-txt').textContent='Checked in';
+}
+
+/* ── EVENT SHEET ── */
+function openEventSheet(){
+  closeAllSheets();
+  document.getElementById('event-sheet').classList.add('open');
+  document.getElementById('overlay').classList.add('on');
+}
+function createEvent(){
+  const name=document.getElementById('event-name').value.trim()||'My Event 🎉';
+  const b=document.getElementById('ci-banner');
+  b.className='ci-banner event'; b.style.display='flex';
+  document.getElementById('ci-banner-text').textContent='Event live: '+name;
+  closeAllSheets();
+}
+
+/* ── EDIT PROFILE ── */
+function openEditScreen(){document.getElementById('edit-screen').classList.add('open')}
+function closeEditScreen(){document.getElementById('edit-screen').classList.remove('open')}
+function setPreset(el,g){
+  document.querySelectorAll('.preset').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('main-banner').style.background=g;
+}
+
+/* ── NOTIFICATIONS ── */
+function toggleMaster(btn){
+  btn.classList.toggle('on');
+  const on=btn.classList.contains('on');
+  const list=document.getElementById('notif-list');
+  list.style.opacity=on?'1':'.35';
+  list.style.pointerEvents=on?'auto':'none';
+}
+
+/* ── PRIVACY ── */
+function selectFilter(type){
+  document.getElementById('opt-everyone').classList.toggle('active',type==='everyone');
+  document.getElementById('opt-vibe').classList.toggle('active',type==='vibe');
+  document.getElementById('vibe-filter-wrap').classList.toggle('active',type==='vibe');
+}
+
+/* ── HELPERS ── */
+function selVibe(el,gid){document.querySelectorAll('#'+gid+' .vtag').forEach(v=>v.classList.remove('sel'));el.classList.add('sel');}
+function selDur(el){el.closest('.dur-row').querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function selVis(el){el.closest('.vis-row').querySelectorAll('.vis-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function selVT(el,type){
+  el.closest('.vt-row').querySelectorAll('.vtb').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');
+  document.getElementById('yes-sec').style.display=type==='yes'?'block':'none';
+  document.getElementById('no-sec').style.display=type==='no'?'block':'none';
+}
+function selWhere(el,type){
+  el.closest('#where-toggle').querySelectorAll('.wt-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');
+  document.getElementById('where-ip').style.display=type==='ip'?'block':'none';
+  document.getElementById('where-vt').style.display=type==='vt'?'block':'none';
+}
+function selCallType(el){el.closest('div').querySelectorAll('.wt-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function cycleTime(el){
+  const t=['12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM'];
+  const i=t.indexOf(el.textContent); el.textContent=t[(i+1)%t.length];
+}
+function sendMsg(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsgBtn();}}
+function sendMsgBtn(){
+  const inp=document.getElementById('cinp'), txt=inp.value.trim(); if(!txt)return;
+  const msgs=document.getElementById('chat-msgs');
+  const d=document.createElement('div'); d.className='msg me';
+  const now=new Date();
+  d.innerHTML=`<div class="mbub">${txt}</div><div class="mtime">${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}</div>`;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; inp.value='';
+}
+</script>
+</body>
+</html>
