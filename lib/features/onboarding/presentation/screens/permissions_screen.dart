@@ -59,6 +59,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     await HapticFeedback.lightImpact();
     AppLogger.info('Requesting location permission', tag: 'Onboarding');
 
+    final status = await Permission.locationWhenInUse.status;
+    if (status.isPermanentlyDenied) {
+      if (mounted) await _showSettingsDialog('Location');
+      return;
+    }
+
     await cubit.requestLocationPermission();
 
     if (mounted) {
@@ -73,12 +79,55 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     await HapticFeedback.lightImpact();
     AppLogger.info('Requesting notification permission', tag: 'Onboarding');
 
+    final status = await Permission.notification.status;
+    if (status.isPermanentlyDenied) {
+      if (mounted) await _showSettingsDialog('Notifications');
+      return;
+    }
+
     await cubit.requestNotificationPermission();
 
     if (mounted) {
       setState(() {
         _notificationsGranted = cubit.notificationsGranted;
       });
+    }
+  }
+
+  Future<void> _showSettingsDialog(String permission) async {
+    final opened = await showDialog<bool?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: ColorTokens.inkSurface,
+        title: Text(
+          '$permission Denied',
+          style: const TextStyle(
+            fontFamily: 'Syne',
+            fontWeight: FontWeight.w600,
+            color: ColorTokens.cloudWhite,
+          ),
+        ),
+        content: Text(
+          '$permission was previously denied. Please enable it in Settings.',
+          style: const TextStyle(
+            fontFamily: 'DMSans',
+            color: ColorTokens.silver,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+    if (opened ?? false) {
+      await openAppSettings();
     }
   }
 

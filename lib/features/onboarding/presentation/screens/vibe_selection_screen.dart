@@ -61,11 +61,7 @@ class _VibeSelectionScreenState extends State<VibeSelectionScreen> {
       tag: 'Onboarding',
     );
 
-    for (final vibe in _selectedVibes) {
-      if (!cubit.selectedVibes.contains(vibe)) {
-        cubit.toggleVibe(vibe);
-      }
-    }
+    cubit.setVibes(_selectedVibes);
 
     if (mounted) {
       router.go('/onboarding/permissions');

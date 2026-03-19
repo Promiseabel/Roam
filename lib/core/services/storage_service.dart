@@ -15,16 +15,26 @@ class StorageService {
 
   FirebaseStorage get _storage => _firebaseService.storage;
 
-  /// Uploads a profile photo for the given [uid].
+  /// Uploads a profile photo for the given `uid`.
   ///
   /// Stores the file at `users/{uid}/profile/photo.jpg` and returns the
   /// public download URL.
   ///
   /// Throws [AppException] on failure.
+  // Maximum allowed file size for profile photos (5 MB).
+  static const int _maxPhotoBytes = 5 * 1024 * 1024;
+
   Future<String> uploadProfilePhoto(String uid, File file) async {
     try {
+      final fileSize = file.lengthSync();
+      if (fileSize > _maxPhotoBytes) {
+        throw const AppException.validation(
+          message: 'Photo is too large. Please choose a smaller image.',
+        );
+      }
+
       AppLogger.info(
-        'Uploading profile photo for user: $uid',
+        'Uploading profile photo for user: $uid (${fileSize ~/ 1024} KB)',
         tag: 'StorageService',
       );
 

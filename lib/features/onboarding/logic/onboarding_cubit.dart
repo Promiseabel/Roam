@@ -95,6 +95,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
+  /// Atomically replaces the entire vibe selection set.
+  ///
+  /// Use this instead of multiple [toggleVibe] calls when syncing from a
+  /// screen that manages its own local selection state.
+  void setVibes(Set<VibeType> vibes) {
+    _selectedVibes
+      ..clear()
+      ..addAll(vibes.take(AppConstants.maxVibes));
+  }
+
   /// Requests location permission via [PermissionService].
   Future<void> requestLocationPermission() async {
     final status = await _permissionService.requestLocationPermission();
