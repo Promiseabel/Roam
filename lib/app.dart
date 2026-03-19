@@ -1,9 +1,373 @@
-import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:roam/features/chat/presentation/screens/chat_screen.dart';
+import 'package:roam/features/collabs/presentation/screens/collab_confirmed_screen.dart';
+import 'package:roam/features/collabs/presentation/screens/collab_incoming_screen.dart';
+import 'package:roam/features/collabs/presentation/screens/collab_propose_screen.dart';
+import 'package:roam/features/collabs/presentation/screens/collabs_list_screen.dart';
+import 'package:roam/features/discover/presentation/screens/discover_screen.dart';
+import 'package:roam/features/events/presentation/screens/event_detail_screen.dart';
+import 'package:roam/features/notifications/presentation/screens/notification_settings_screen.dart';
+import 'package:roam/features/onboarding/presentation/screens/name_photo_screen.dart';
+import 'package:roam/features/onboarding/presentation/screens/permissions_screen.dart';
+import 'package:roam/features/onboarding/presentation/screens/phone_auth_screen.dart';
+import 'package:roam/features/onboarding/presentation/screens/vibe_selection_screen.dart';
+import 'package:roam/features/privacy/presentation/screens/blocked_users_screen.dart';
+import 'package:roam/features/privacy/presentation/screens/privacy_screen.dart';
+import 'package:roam/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:roam/features/profile/presentation/screens/profile_screen.dart';
+import 'package:roam/features/venue/presentation/screens/venue_detail_screen.dart';
+import 'package:roam/features/waves/presentation/screens/mutual_wave_screen.dart';
+import 'package:roam/features/waves/presentation/screens/wave_sent_screen.dart';
+import 'package:roam/features/waves/presentation/screens/waves_list_screen.dart';
 import 'package:roam/shared/theme/app_theme.dart';
-import 'package:roam/shared/theme/brand_gradient.dart';
-import 'package:roam/shared/theme/color_tokens.dart';
+import 'package:roam/shared/widgets/app_shell.dart';
+
+// ── Navigator keys ──────────────────────────────────────────────────────────
+
+/// Root navigator key — accessible from main.dart for MCP tools.
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+// ── Router ──────────────────────────────────────────────────────────────────
+
+/// The application [GoRouter] instance.
+///
+/// Accessible from main.dart for MCP navigation tools.
+final GoRouter router = GoRouter(
+  navigatorKey: rootNavigatorKey,
+  initialLocation: '/discover',
+  redirect: _authGuard,
+  routes: [
+    // ── Onboarding (outside shell — no bottom nav) ────────────────────────
+    GoRoute(
+      path: '/onboarding/phone',
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => _buildFullScreenModal(
+        state,
+        const PhoneAuthScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/onboarding/profile',
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => _buildFullScreenModal(
+        state,
+        const NamePhotoScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/onboarding/vibes',
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => _buildFullScreenModal(
+        state,
+        const VibeSelectionScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/onboarding/permissions',
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => _buildFullScreenModal(
+        state,
+        const PermissionsScreen(),
+      ),
+    ),
+
+    // ── Shell: 4-tab bottom navigation ────────────────────────────────────
+    StatefulShellRoute.indexedStack(
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (context, state, navigationShell) => AppShell(
+        navigationShell: navigationShell,
+      ),
+      branches: [
+        // ── Branch 0: Discover ──────────────────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/discover',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: DiscoverScreen(),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'venue/:venueId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    VenueDetailScreen(
+                      venueId: state.pathParameters['venueId']!,
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'event/:eventId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    EventDetailScreen(
+                      eventId: state.pathParameters['eventId']!,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        // ── Branch 1: Waves ─────────────────────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/waves',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: WavesListScreen(),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'sent/:waveId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    WaveSentScreen(
+                      waveId: state.pathParameters['waveId']!,
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'mutual/:waveId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    MutualWaveScreen(
+                      waveId: state.pathParameters['waveId']!,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        // ── Branch 2: Collabs ───────────────────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/collabs',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: CollabsListScreen(),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'propose/:waveId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    CollabProposeScreen(
+                      waveId: state.pathParameters['waveId']!,
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'incoming/:collabId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    CollabIncomingScreen(
+                      collabId: state.pathParameters['collabId']!,
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'confirmed/:collabId',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    CollabConfirmedScreen(
+                      collabId: state.pathParameters['collabId']!,
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: ':collabId/chat',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    ChatScreen(
+                      collabId: state.pathParameters['collabId']!,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        // ── Branch 3: Profile ───────────────────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/profile',
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: ProfileScreen(),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    const EditProfileScreen(),
+                  ),
+                ),
+                GoRoute(
+                  path: 'notifications',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    const NotificationSettingsScreen(),
+                  ),
+                ),
+                GoRoute(
+                  path: 'privacy',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    const PrivacyScreen(),
+                  ),
+                ),
+                GoRoute(
+                  path: 'blocked',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildSlideTransition(
+                    state,
+                    const BlockedUsersScreen(),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+// ── Auth Guard ──────────────────────────────────────────────────────────────
+
+/// Route redirect for authentication gating.
+///
+/// TODO(auth): Wire to AuthCubit once implemented. Replace the early return
+/// with the full guard logic from SDD Section 4.2:
+/// ```dart
+/// final authState = context.read<AuthCubit>().state;
+/// final isOnboarding = state.matchedLocation.startsWith('/onboarding');
+/// if (authState is! Authenticated && !isOnboarding) return '/onboarding/phone';
+/// if (authState is Authenticated && !authState.profileComplete && !isOnboarding) {
+///   return '/onboarding/profile';
+/// }
+/// if (authState is Authenticated && authState.profileComplete && isOnboarding) {
+///   return '/discover';
+/// }
+/// ```
+String? _authGuard(BuildContext context, GoRouterState state) {
+  // No redirect until AuthCubit is wired.
+  return null;
+}
+
+// ── Transitions ─────────────────────────────────────────────────────────────
+
+/// Horizontal slide with spring physics for detail/push routes.
+///
+/// Spring: stiffness 280, damping 24 per brand motion spec.
+CustomTransitionPage<void> _buildSlideTransition(
+  GoRouterState state,
+  Widget child,
+) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final springAnimation = CurvedAnimation(
+        parent: animation,
+        curve: _SpringCurve(),
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(springAnimation),
+        child: child,
+      );
+    },
+  );
+}
+
+/// Vertical slide up for full-screen modals (onboarding).
+///
+/// 300ms ease-out per brand motion spec.
+CustomTransitionPage<void> _buildFullScreenModal(
+  GoRouterState state,
+  Widget child,
+) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOut,
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      );
+    },
+  );
+}
+
+/// Custom spring curve matching brand spec: stiffness 280, damping 24.
+class _SpringCurve extends Curve {
+  @override
+  double transformInternal(double t) {
+    // Overdamped spring approximation: 1 - (1 + ωt) * e^(-ωt)
+    // stiffness: 280, damping: 24, mass: 1 → ω = stiffness / damping ≈ 11.67
+    const omega = 280.0 / 24.0;
+    return 1 - (1 + omega * t) * math.exp(-omega * t);
+  }
+}
+
+// ── All route paths (for MCP list_routes tool) ──────────────────────────────
+
+/// Complete list of all registered route paths.
+const allRoutePaths = [
+  '/discover',
+  '/discover/venue/:venueId',
+  '/discover/event/:eventId',
+  '/waves',
+  '/waves/sent/:waveId',
+  '/waves/mutual/:waveId',
+  '/collabs',
+  '/collabs/propose/:waveId',
+  '/collabs/incoming/:collabId',
+  '/collabs/confirmed/:collabId',
+  '/collabs/:collabId/chat',
+  '/profile',
+  '/profile/edit',
+  '/profile/notifications',
+  '/profile/privacy',
+  '/profile/blocked',
+  '/onboarding/phone',
+  '/onboarding/profile',
+  '/onboarding/vibes',
+  '/onboarding/permissions',
+];
+
+// ── App Widget ──────────────────────────────────────────────────────────────
 
 /// Root widget for the Roam application.
 class RoamApp extends StatelessWidget {
@@ -11,133 +375,13 @@ class RoamApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(setup): Replace with MaterialApp.router + GoRouter.
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Roam',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(),
       darkTheme: AppTheme.darkTheme(),
       themeMode: ThemeMode.dark,
-      home: const _ThemePreview(),
-    );
-  }
-}
-
-/// Temporary preview screen to visually verify the Roam theme.
-class _ThemePreview extends StatelessWidget {
-  const _ThemePreview();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Gap(48),
-              // Brand gradient text
-              BrandGradient.gradientText(
-                child: Text('Roam', style: textTheme.displayLarge),
-              ),
-              const Gap(8),
-              Text(
-                'for all the people within reach',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: ColorTokens.silver,
-                ),
-              ),
-              const Gap(32),
-
-              // Buttons
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('Elevated Button'),
-                ),
-              ),
-              const Gap(12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {},
-                  child: const Text('Outlined Button'),
-                ),
-              ),
-              const Gap(12),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () {},
-                  child: const Text('Ghost Button'),
-                ),
-              ),
-              const Gap(32),
-
-              // Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Card Title', style: textTheme.titleLarge),
-                      const Gap(8),
-                      Text(
-                        'This is a sample card with the Ink Surface '
-                        'background and rounded corners.',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: ColorTokens.silver,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Gap(32),
-
-              // Chips
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Chip(
-                    label: Text('Chill', style: textTheme.labelLarge),
-                  ),
-                  Chip(
-                    label: Text('Social', style: textTheme.labelLarge),
-                    backgroundColor:
-                        ColorTokens.roamViolet.withValues(alpha: 0.1),
-                    side: const BorderSide(
-                      color: ColorTokens.roamViolet,
-                      width: 1.5,
-                    ),
-                  ),
-                  Chip(
-                    label: Text('Working', style: textTheme.labelLarge),
-                  ),
-                ],
-              ),
-              const Gap(32),
-
-              // Typography sample
-              Text(
-                'METADATA LABEL',
-                style: textTheme.labelSmall?.copyWith(
-                  color: ColorTokens.silver,
-                ),
-              ),
-              const Gap(4),
-              Text('Headline Medium', style: textTheme.headlineMedium),
-            ],
-          ),
-        ),
-      ),
+      routerConfig: router,
     );
   }
 }

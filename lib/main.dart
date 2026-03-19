@@ -71,16 +71,24 @@ Future<void> main() async {
 
 /// Registers custom MCP debug tools for the Roam app.
 void _registerMcpTools() {
-  // Navigation tool
+  // Navigation tool — uses the live GoRouter instance.
   addMcpTool(
     MCPCallEntry.tool(
       handler: (params) {
-        final route = params['route'] ?? '/';
-        // TODO(mcp): Implement GoRouter navigation once router is set up.
-        return MCPCallResult(
-          message: 'Navigation to $route — GoRouter not yet configured.',
-          parameters: {'route': route},
-        );
+        final dynamic rawRoute = params['route'] ?? '/';
+        final route = rawRoute.toString();
+        try {
+          router.go(route);
+          return MCPCallResult(
+            message: 'Navigated to $route',
+            parameters: {'route': route},
+          );
+        } on Exception catch (e) {
+          return MCPCallResult(
+            message: 'Navigation failed: $e',
+            parameters: {'route': route, 'error': '$e'},
+          );
+        }
       },
       definition: MCPToolDefinition(
         name: 'navigate_to_route',
@@ -97,22 +105,13 @@ void _registerMcpTools() {
     ),
   );
 
-  // List routes tool
+  // List routes tool — returns actual registered route paths.
   addMcpTool(
     MCPCallEntry.tool(
       handler: (params) {
         return MCPCallResult(
-          message: 'Available routes (GoRouter not yet configured).',
-          parameters: {
-            'routes': [
-              '/auth',
-              '/onboarding',
-              '/discover',
-              '/waves',
-              '/collabs',
-              '/profile',
-            ],
-          },
+          message: 'All registered GoRouter route paths.',
+          parameters: {'routes': allRoutePaths},
         );
       },
       definition: MCPToolDefinition(

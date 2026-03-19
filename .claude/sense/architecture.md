@@ -79,35 +79,101 @@ BlocProvider(
 
 ## Navigation
 
-**GoRouter** with `StatefulShellRoute.indexedStack` for 4 tabs:
+**Source**: `lib/app.dart` (router, transitions, auth guard), `lib/shared/widgets/app_shell.dart` (bottom nav shell)
 
-| Index | Tab | Screen | Purpose |
-|---|---|---|---|
-| 0 | Discover | `DiscoverScreen` | Map with venue/event pins, search, FAB |
-| 1 | Waves | `WavesListScreen` | Incoming and sent waves |
-| 2 | Collabs | `CollabsListScreen` | Active, pending, past collabs |
-| 3 | Profile | `ProfileScreen` | Photo, banner, name, vibes, settings |
+### Router Structure
 
-### All Routes
+`GoRouter` with a `StatefulShellRoute.indexedStack` for the 4 main tabs. Each tab branch preserves its own navigation stack independently. The shell is wrapped by `AppShell`, which provides the persistent `BottomNavigationBar`.
 
+- **Root navigator key**: `rootNavigatorKey` (global, accessible from `main.dart` for MCP tools)
+- **Initial location**: `/discover`
+- **Auth guard**: `_authGuard` redirect -- currently a no-op stub returning `null`, with TODO to wire `AuthCubit` (see SDD 4.2 for full logic)
+
+### Tab Branches (StatefulShellRoute.indexedStack)
+
+| Index | Tab | Root Route | Screen | Icon |
+|---|---|---|---|---|
+| 0 | Discover | `/discover` | `DiscoverScreen` | `LucideIcons.compass` |
+| 1 | Waves | `/waves` | `WavesListScreen` | `LucideIcons.activity` |
+| 2 | Collabs | `/collabs` | `CollabsListScreen` | `LucideIcons.users` |
+| 3 | Profile | `/profile` | `ProfileScreen` | `LucideIcons.user` |
+
+Tab root pages use `NoTransitionPage` (no animation on tab switch). Bottom nav: Ink bg, Coral selected, Silver unselected.
+
+### AppShell (`lib/shared/widgets/app_shell.dart`)
+
+Wraps `StatefulNavigationShell` in a `Scaffold` with `BottomNavigationBar`. Re-tapping the active tab resets it to the branch root (`initialLocation: index == navigationShell.currentIndex`). ValueKey: `bottom_nav`.
+
+### All Registered Routes (from `allRoutePaths` in `app.dart`)
+
+**Onboarding** (outside shell -- no bottom nav, full-screen modal transition):
 ```
-/auth                           Phone verification
-/onboarding                     Name, photo, vibes, permissions
-/discover                       Tab 1: Map (default/home)
-/discover/venue/:venueId        Venue detail
-/discover/event/:eventId        Event detail
-/waves                          Tab 2: Waves list
-/waves/mutual/:waveId           Mutual wave celebration
-/collabs                        Tab 3: Collabs list
-/collabs/:collabId              Collab detail
-/collabs/:collabId/chat         Chat (locked until confirmed)
-/collabs/propose/:waveId        Propose a Collab
-/profile                        Tab 4: Profile
-/profile/edit                   Edit profile
-/profile/privacy                Privacy settings
-/profile/notifications          Notification settings
-/profile/blocked                Blocked users
+/onboarding/phone         PhoneAuthScreen
+/onboarding/profile       NamePhotoScreen
+/onboarding/vibes         VibeSelectionScreen
+/onboarding/permissions   PermissionsScreen
 ```
+
+**Branch 0 -- Discover**:
+```
+/discover                       DiscoverScreen (tab root, NoTransitionPage)
+/discover/venue/:venueId        VenueDetailScreen (slide transition, root navigator)
+/discover/event/:eventId        EventDetailScreen (slide transition, root navigator)
+```
+
+**Branch 1 -- Waves**:
+```
+/waves                          WavesListScreen (tab root, NoTransitionPage)
+/waves/sent/:waveId             WaveSentScreen (slide transition, root navigator)
+/waves/mutual/:waveId           MutualWaveScreen (slide transition, root navigator)
+```
+
+**Branch 2 -- Collabs**:
+```
+/collabs                        CollabsListScreen (tab root, NoTransitionPage)
+/collabs/propose/:waveId        CollabProposeScreen (slide transition, root navigator)
+/collabs/incoming/:collabId     CollabIncomingScreen (slide transition, root navigator)
+/collabs/confirmed/:collabId    CollabConfirmedScreen (slide transition, root navigator)
+/collabs/:collabId/chat         ChatScreen (slide transition, root navigator)
+```
+
+**Branch 3 -- Profile**:
+```
+/profile                        ProfileScreen (tab root, NoTransitionPage)
+/profile/edit                   EditProfileScreen (slide transition, root navigator)
+/profile/notifications          NotificationSettingsScreen (slide transition, root navigator)
+/profile/privacy                PrivacyScreen (slide transition, root navigator)
+/profile/blocked                BlockedUsersScreen (slide transition, root navigator)
+```
+
+### Transition Types
+
+| Transition | Used For | Spec |
+|---|---|---|
+| `NoTransitionPage` | Tab root screens | No animation on tab switch |
+| `_buildSlideTransition` | Detail/push routes | Horizontal slide-in from right, spring physics (stiffness 280, damping 24) via `_SpringCurve` |
+| `_buildFullScreenModal` | Onboarding screens | Vertical slide-up from bottom, 300ms `Curves.easeOut` |
+
+All detail routes use `parentNavigatorKey: rootNavigatorKey` so they render full-screen above the shell (hiding the bottom nav).
+
+### Auth Guard (Stub)
+
+`_authGuard` is defined but returns `null` (no redirect). The intended logic (from SDD 4.2):
+1. Not authenticated and not on `/onboarding/*` -> redirect to `/onboarding/phone`
+2. Authenticated but profile incomplete and not on `/onboarding/*` -> redirect to `/onboarding/profile`
+3. Authenticated with complete profile and on `/onboarding/*` -> redirect to `/discover`
+
+### Placeholder Screens
+
+All screens are implemented in their respective feature `presentation/screens/` directories. Current placeholders to watch for during implementation:
+- `lib/features/discover/presentation/screens/discover_screen.dart`
+- `lib/features/waves/presentation/screens/waves_list_screen.dart`
+- `lib/features/collabs/presentation/screens/collabs_list_screen.dart`
+- `lib/features/profile/presentation/screens/profile_screen.dart`
+
+### MCP Navigation
+
+The MCP `navigate_to_route` tool uses the `router` instance (exported from `app.dart`) to call `router.go(path)`. The `list_routes` tool returns `allRoutePaths` (also from `app.dart`). Both require the app running in debug mode with `--dart-define=ENABLE_MCP_TOOLS=true`.
 
 ## Theme Files (`lib/shared/theme/`)
 

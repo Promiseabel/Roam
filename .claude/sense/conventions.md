@@ -280,6 +280,66 @@ The initialization sequence in `main()` must follow this exact order:
 - **Android emulator**: `10.0.2.2` (maps to host machine's localhost)
 - **iOS simulator / desktop**: `localhost`
 
+## GoRouter Conventions
+
+### Source File
+
+All routing lives in `lib/app.dart`. The `AppShell` widget is in `lib/shared/widgets/app_shell.dart`.
+
+### Adding a New Route
+
+1. **Tab root screen**: Add a new `StatefulShellBranch` inside `StatefulShellRoute.indexedStack`. Use `NoTransitionPage` for the root. Add a matching `BottomNavigationBarItem` in `AppShell`.
+
+2. **Detail screen under a tab**: Add as a nested `GoRoute` inside the branch's root route's `routes:` list. Use `parentNavigatorKey: rootNavigatorKey` and `_buildSlideTransition` so it renders full-screen above the shell.
+
+3. **Full-screen modal (no bottom nav)**: Add as a top-level `GoRoute` with `parentNavigatorKey: rootNavigatorKey` and `_buildFullScreenModal`.
+
+4. **Update `allRoutePaths`**: Always add the new path to the `allRoutePaths` const list at the bottom of `app.dart` so MCP `list_routes` reports it.
+
+5. **Import the screen**: Add the import at the top of `app.dart`.
+
+### Transition Types
+
+| Helper | Animation | When to Use |
+|---|---|---|
+| `NoTransitionPage` | None | Tab root screens only (inside `StatefulShellBranch`) |
+| `_buildSlideTransition` | Horizontal slide from right, spring (stiffness 280, damping 24) | Detail/push routes (venue, wave, collab, profile sub-pages) |
+| `_buildFullScreenModal` | Vertical slide up, 300ms ease-out | Onboarding screens, future modals |
+
+### parentNavigatorKey Pattern
+
+All non-tab-root routes set `parentNavigatorKey: rootNavigatorKey`. This pushes them onto the root navigator, rendering full-screen and hiding the bottom nav. Without this, detail screens render inside the tab branch (with bottom nav visible).
+
+### Path Parameters
+
+Extract via `state.pathParameters['paramName']!`. Pass to the screen's constructor:
+
+```dart
+GoRoute(
+  path: 'venue/:venueId',
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => _buildSlideTransition(
+    state,
+    VenueDetailScreen(venueId: state.pathParameters['venueId']!),
+  ),
+),
+```
+
+### Auth Guard
+
+Defined as `_authGuard` (passed to `GoRouter.redirect`). Currently a no-op stub returning `null`. When wired to `AuthCubit`, it will redirect unauthenticated users to `/onboarding/phone` and completed users away from `/onboarding/*` to `/discover`.
+
+### MCP Navigation Integration
+
+- `navigate_to_route` calls `router.go(path)` on the global `router` instance
+- `list_routes` returns the `allRoutePaths` constant
+- Both require `--dart-define=ENABLE_MCP_TOOLS=true` in debug mode
+- The `rootNavigatorKey` and `router` are top-level in `app.dart` so `main.dart` can access them for MCP tool registration
+
+### Tab Re-tap Behavior
+
+In `AppShell`, tapping the already-active tab calls `navigationShell.goBranch(index, initialLocation: true)`, which resets that branch to its root route (e.g., tapping Discover while on a venue detail pops back to the map).
+
 ## Key Rules (Non-Negotiable)
 
 - No Firebase imports in logic layer
