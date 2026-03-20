@@ -403,6 +403,29 @@ Holds `GoogleMapController` reference. Provides `animateToPosition()`, `animateT
 
 Custom JSON in `assets/map_style_dark.json` — Ink geometry, Ink Surface water/parks, Ink 3 roads, Silver labels, hidden POIs/transit. Loaded via `rootBundle.loadString()`.
 
+## Venue Feature (Session 2.3)
+
+### VenueBloc
+
+`Bloc<VenueEvent, VenueState>` with sealed state variants (initial/loading/loaded/error). Uses `emit.forEach()` on Firestore stream for real-time check-in updates.
+
+**Key files:**
+- `lib/features/venue/logic/venue_bloc.dart` — @injectable, injects VenueRepository + CheckInRepository
+- `lib/features/venue/logic/venue_state.dart` — Sealed: initial, loading, loaded(venue, activeCheckIns, activeEvents), error
+- `lib/features/venue/logic/vibe_picker_cubit.dart` — @injectable, Cubit<VibeType?>, optimistic UI with Firestore persistence
+- `lib/features/venue/presentation/sheets/venue_preview_sheet.dart` — DraggableScrollableSheet with static `show()` method
+- `lib/features/venue/presentation/screens/venue_detail_screen.dart` — CustomScrollView, SliverAppBar hero, vibe picker, people list
+
+### CheckIn Data Layer
+
+- `lib/features/check_in/data/models/check_in_model.dart` — @freezed with extension Firestore converters
+- `lib/features/check_in/data/repositories/check_in_repository_impl.dart` — @LazySingleton, transaction-based check-in enforcing one active per user
+- Real-time stream: `getActiveCheckInsStream(venueId)` — Firestore snapshots filtered by status=='active'
+
+### Venue Preview → Discover Wiring
+
+Discover screen's BlocListener watches `selectedVenueId` changes → opens `VenuePreviewSheet.show(context, venueId)` as modal bottom sheet.
+
 ## Performance Targets
 
 | Metric | Target |
