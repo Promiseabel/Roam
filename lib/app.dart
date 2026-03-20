@@ -147,6 +147,10 @@ final GoRouter router = GoRouter(
                     state,
                     WaveSentScreen(
                       waveId: state.pathParameters['waveId']!,
+                      recipientName:
+                          state.uri.queryParameters['name'],
+                      recipientPhotoUrl:
+                          state.uri.queryParameters['photoUrl'],
                     ),
                   ),
                 ),
@@ -157,6 +161,12 @@ final GoRouter router = GoRouter(
                     state,
                     MutualWaveScreen(
                       waveId: state.pathParameters['waveId']!,
+                      otherUserName:
+                          state.uri.queryParameters['name'] ?? 'them',
+                      otherUserPhotoUrl:
+                          state.uri.queryParameters['photoUrl'],
+                      currentUserPhotoUrl:
+                          state.uri.queryParameters['currentPhotoUrl'],
                     ),
                   ),
                 ),

@@ -1030,7 +1030,7 @@ Implement waves bottom-up:
 
 ---
 
-### Session 3.2 -- Waves List Screen and Wave Screens [NEXT]
+### Session 3.2 -- Waves List Screen and Wave Screens - DONE
 
 | Field | Value |
 |---|---|
@@ -1108,7 +1108,7 @@ Implement all three screens:
 
 ---
 
-### Session 3.3 -- Wave and Check-In Cloud Functions
+### Session 3.3 -- Wave and Check-In Cloud Functions [NEXT]
 
 | Field | Value |
 |---|---|

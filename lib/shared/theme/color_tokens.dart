@@ -16,6 +16,12 @@ abstract final class ColorTokens {
   /// Collabs accent color, success states.
   static const jade = Color(0xFF00C896);
 
+  /// Wave accent — received/sent waves, emphasis.
+  static const roamCoral = Color(0xFFFF5C5C);
+
+  /// Wave accent — mutual waves, success, confirmations.
+  static const roamMint = Color(0xFF3EFFD0);
+
   // ── Container variants ────────────────────────────────────────────────────
 
   static const tangerineContainer = Color(0xFFCC4A2A);
