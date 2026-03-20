@@ -41,6 +41,16 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Roam uses your location to find venues and people near you.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Roam uses your location to find venues and people near you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Roam uses your camera to take a profile photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Roam needs access to your photo library to choose a profile photo.</string>
+	<key>GMSApiKey</key>
+	<string>AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

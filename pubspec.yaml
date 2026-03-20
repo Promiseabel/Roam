@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   bloc: any
+  bloc_concurrency: any
   cached_network_image: any
   cloud_firestore: any
   cloud_functions: any
@@ -63,6 +64,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/map_style_dark.json
 
   fonts:
     - family: Syne

@@ -33,7 +33,7 @@ flutter test                                       # Run tests
 
 # Run in debug mode with MCP inspector (USE THIS for development)
 # Always target the iOS Simulator -- never a physical device
-flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d iPhone -v > flutter_logs.txt 2>&1
+flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API_KEY=AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0 --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d iPhone -v > flutter_logs.txt 2>&1
 
 flutter run --release                              # Release build
 firebase deploy --only firestore:rules             # Deploy security rules
@@ -387,7 +387,7 @@ All project documentation lives in `Documentation/`:
 When developing UI, **always run the app with the MCP debug flags**:
 
 ```bash
-flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d iPhone -v > flutter_logs.txt 2>&1
+flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API_KEY=AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0 --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d iPhone -v > flutter_logs.txt 2>&1
 ```
 
 **Log monitoring**: After any code change or hot reload, tail `flutter_logs.txt` and check for errors. Fix all errors before moving on -- zero errors required.

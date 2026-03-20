@@ -21,6 +21,8 @@ import 'core/services/storage_service.dart' as _i243;
 import 'features/discover/data/repositories/venue_repository.dart' as _i502;
 import 'features/discover/data/repositories/venue_repository_impl.dart'
     as _i312;
+import 'features/discover/logic/discover_bloc.dart' as _i1018;
+import 'features/discover/logic/map_controller_cubit.dart' as _i403;
 import 'features/onboarding/data/repositories/auth_repository.dart' as _i874;
 import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
@@ -38,6 +40,7 @@ extension GetItInjectableX on _i174.GetIt {
       environment,
       environmentFilter,
     );
+    gh.factory<_i403.MapControllerCubit>(() => _i403.MapControllerCubit());
     gh.lazySingleton<_i448.ApiClient>(() => _i448.ApiClient());
     gh.lazySingleton<_i891.FirebaseService>(() => _i891.FirebaseService());
     gh.lazySingleton<_i65.LocationService>(() => _i65.LocationService());
@@ -50,6 +53,10 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i630.AuthService(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i243.StorageService>(
         () => _i243.StorageService(gh<_i891.FirebaseService>()));
+    gh.factory<_i1018.DiscoverBloc>(() => _i1018.DiscoverBloc(
+          gh<_i502.VenueRepository>(),
+          gh<_i65.LocationService>(),
+        ));
     gh.lazySingleton<_i874.AuthRepository>(() => _i100.AuthRepositoryImpl(
           gh<_i630.AuthService>(),
           gh<_i891.FirebaseService>(),

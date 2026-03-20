@@ -370,6 +370,39 @@ extension VenueModelFirestore on VenueModel {
 - Used only for: nearby search parameters, distance calculations, proximity checks
 - Venue `location` (GeoPoint) is the only location stored in Firestore
 
+## Discover Map Screen (Session 2.2)
+
+### DiscoverBloc (Bloc, not Cubit)
+
+Uses `Bloc<DiscoverEvent, DiscoverState>` with Freezed events. Registered as `@injectable` (factory).
+
+**Events**: `started`, `mapMoved(LatLngBounds)`, `venueSelected(String)`, `searchQueryChanged(String)`
+
+**State**: Single Freezed class (NOT sealed variants) — venues, pins, autocompleteResults, isLoading, error, userLat, userLng, selectedVenueId. This flat structure keeps the map rendered while sub-operations happen in the background.
+
+**Transformers**: `restartable()` from `bloc_concurrency` for `mapMoved` and `searchQueryChanged` — cancels previous handler when a new event arrives. Search also has explicit 300ms debounce delay.
+
+### MapControllerCubit
+
+Holds `GoogleMapController` reference. Provides `animateToPosition()`, `animateToBounds()`, `getVisibleRegion()`. Disposes controller in `close()`.
+
+### Key Files
+
+- `lib/features/discover/logic/discover_bloc.dart`
+- `lib/features/discover/logic/discover_event.dart`
+- `lib/features/discover/logic/discover_state.dart`
+- `lib/features/discover/logic/map_controller_cubit.dart`
+- `lib/features/discover/presentation/screens/discover_screen.dart`
+- `lib/features/discover/presentation/widgets/search_bar_widget.dart`
+- `lib/features/discover/presentation/widgets/map_legend.dart`
+- `lib/features/discover/presentation/widgets/create_event_fab.dart`
+- `lib/shared/skeleton_layouts/discover_skeleton.dart`
+- `assets/map_style_dark.json`
+
+### Dark Map Style
+
+Custom JSON in `assets/map_style_dark.json` — Ink geometry, Ink Surface water/parks, Ink 3 roads, Silver labels, hidden POIs/transit. Loaded via `rootBundle.loadString()`.
+
 ## Performance Targets
 
 | Metric | Target |

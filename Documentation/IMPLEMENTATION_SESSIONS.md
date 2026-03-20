@@ -672,7 +672,7 @@ Implement the venue data layer bottom-up:
 
 ---
 
-### Session 2.2 -- Discover Map Screen [NEXT]
+### Session 2.2 -- Discover Map Screen - DONE
 
 | Field | Value |
 |---|---|
@@ -764,7 +764,7 @@ Implement the Discover Map screen bottom-up:
 
 ---
 
-### Session 2.3 -- Venue Preview Sheet and Venue Detail Screen
+### Session 2.3 -- Venue Preview Sheet and Venue Detail Screen [NEXT]
 
 | Field | Value |
 |---|---|

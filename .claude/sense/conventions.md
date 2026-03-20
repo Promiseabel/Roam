@@ -482,6 +482,46 @@ All reusable widgets live in `lib/shared/widgets/`. Use these instead of buildin
 |---|---|---|
 | `WidgetShowcaseScreen` | `widget_showcase_screen.dart` | Visual showcase of all widgets, route: `/showcase` |
 
+## Flat State Pattern (for Map/Dashboard Screens)
+
+When a screen needs to stay rendered during sub-operations (e.g., map stays visible during search), use a flat Freezed class instead of sealed variants:
+
+```dart
+@freezed
+abstract class DiscoverState with _$DiscoverState {
+  const factory DiscoverState({
+    required List<VenueModel> venues,
+    required List<MapPinData> pins,
+    @Default([]) List<PlacePrediction> autocompleteResults,
+    @Default(false) bool isLoading,
+    String? error,
+    double? userLat,
+    double? userLng,
+    String? selectedVenueId,
+  }) = _DiscoverState;
+
+  factory DiscoverState.initial() => const DiscoverState(venues: [], pins: []);
+}
+```
+
+Use sealed variants (`initial/loading/loaded/error`) for list screens. Use flat state for screens where the main view (map, dashboard) must remain visible.
+
+## Debounce with restartable() + delay
+
+For search/autocomplete with `bloc_concurrency`:
+
+```dart
+on<SearchEvent>(_onSearch, transformer: restartable());
+
+Future<void> _onSearch(SearchEvent event, Emitter emit) async {
+  // restartable() cancels this future on new events
+  await Future<void>.delayed(ApiConstants.autocompleteDebounce);
+  // API call only fires if delay completes (no new event)
+  final results = await _repo.autocomplete(query: event.query);
+  emit(state.copyWith(autocompleteResults: results));
+}
+```
+
 ## Key Rules (Non-Negotiable)
 
 - No Firebase imports in logic layer
