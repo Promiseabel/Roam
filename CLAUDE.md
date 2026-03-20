@@ -23,6 +23,13 @@ A Flutter real-world social discovery app that helps people connect with others 
 - **Logging**: AppLogger (never `print()`)
 - **NOT using**: Riverpod, Redux, Provider (for state), equatable (use Freezed sealed classes instead), raw CircularProgressIndicator on main feeds (use Skeletonizer)
 
+## Port Allocation (Multi-Project)
+
+| Project | VM Service Port | DDS Port | Simulator | Emulator UI | Firestore | Auth | Storage | Functions |
+|---|---|---|---|---|---|---|---|---|
+| **Roam** | 8184 | 8183 | iPhone 16 Pro | 4002 | 8082 | 9098 | 9198 | 5002 |
+| **Orbit** | 8182 | 8181 | iPhone 16e | 4000 | 8080 | 9099 | 9199 | 5001 |
+
 ## Commands
 
 ```bash
@@ -33,7 +40,7 @@ flutter test                                       # Run tests
 
 # Run in debug mode with MCP inspector (USE THIS for development)
 # Always target the iOS Simulator -- never a physical device
-flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API_KEY=AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0 --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d "iPhone 16e" -v > flutter_logs.txt 2>&1
+flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API_KEY=AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0 --host-vmservice-port=8184 --dds-port=8183 --disable-service-auth-codes -d "iPhone 16 Pro" -v > flutter_logs.txt 2>&1
 
 flutter run --release                              # Release build
 firebase deploy --only firestore:rules             # Deploy security rules
@@ -56,17 +63,17 @@ firebase emulators:start --project roam-68cc8
 flutter run --debug \
   --dart-define=ENABLE_MCP_TOOLS=true \
   --dart-define=USE_EMULATORS=true \
-  --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes \
-  -d "iPhone 16e" -v > flutter_logs.txt 2>&1
+  --host-vmservice-port=8184 --dds-port=8183 --disable-service-auth-codes \
+  -d "iPhone 16 Pro" -v > flutter_logs.txt 2>&1
 ```
 
 | Emulator | Port | URL |
 |---|---|---|
-| **Emulator UI** | 4000 | http://localhost:4000 |
-| **Firestore** | 8080 | localhost:8080 |
-| **Auth** | 9099 | localhost:9099 |
-| **Storage** | 9199 | localhost:9199 |
-| **Functions** | 5001 | localhost:5001 |
+| **Emulator UI** | 4002 | http://localhost:4002 |
+| **Firestore** | 8082 | localhost:8082 |
+| **Auth** | 9098 | localhost:9098 |
+| **Storage** | 9198 | localhost:9198 |
+| **Functions** | 5002 | localhost:5002 |
 
 **Phone auth in emulator mode**: Any phone number works, any 6-digit OTP code is accepted. No real SMS is sent.
 
@@ -80,8 +87,8 @@ Use the real Firebase project (`roam-68cc8`) when testing against production-lik
 # Run the app against live Firebase (no USE_EMULATORS flag)
 flutter run --debug \
   --dart-define=ENABLE_MCP_TOOLS=true \
-  --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes \
-  -d "iPhone 16e" -v > flutter_logs.txt 2>&1
+  --host-vmservice-port=8184 --dds-port=8183 --disable-service-auth-codes \
+  -d "iPhone 16 Pro" -v > flutter_logs.txt 2>&1
 
 # Deploy rules/indexes/functions to live Firebase
 firebase deploy --only firestore:rules --project roam-68cc8

@@ -1,6 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 import 'package:roam/core/errors/app_exception.dart';
+import 'package:roam/core/services/emulator_service.dart';
 import 'package:roam/core/utils/app_logger.dart';
 
 /// Provides device location access and distance calculations.
@@ -72,6 +73,9 @@ class LocationService {
   }
 
   /// Ensures location services are enabled and permissions are granted.
+  ///
+  /// In emulator mode, skips the permission request to avoid the native iOS
+  /// dialog that can't be dismissed programmatically in automated testing.
   Future<LocationPermission> _ensurePermission() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
@@ -82,6 +86,16 @@ class LocationService {
 
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
+      if (EmulatorService.isEnabled) {
+        // In emulator mode, permissions are granted via `simctl privacy`.
+        // Calling requestPermission() triggers an iOS system dialog that
+        // can't be dismissed in automated testing.
+        AppLogger.info(
+          'Emulator mode: skipping Geolocator.requestPermission()',
+          tag: _tag,
+        );
+        return LocationPermission.whileInUse;
+      }
       permission = await Geolocator.requestPermission();
     }
     return permission;

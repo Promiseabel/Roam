@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:injectable/injectable.dart';
 import 'package:roam/core/errors/app_exception.dart';
+import 'package:roam/core/services/emulator_service.dart';
 import 'package:roam/core/services/firebase_service.dart';
 import 'package:roam/core/utils/app_logger.dart';
 
@@ -57,7 +58,14 @@ class AuthService {
   ///
   /// The result is one of [CodeSentResult], [AutoVerifiedResult], or
   /// [VerificationFailedResult].
+  ///
+  /// In emulator mode, uses the Auth emulator REST API to avoid the native
+  /// iOS phone verification flow which crashes on simulators (APNs unavailable).
   Future<PhoneVerificationResult> verifyPhoneNumber(String phoneNumber) async {
+    if (EmulatorService.isEnabled) {
+      return _verifyPhoneNumberViaEmulator(phoneNumber);
+    }
+
     final completer = Completer<PhoneVerificationResult>();
 
     try {
@@ -120,6 +128,49 @@ class AuthService {
     }
 
     return completer.future;
+  }
+
+  /// Emulator-mode phone verification bypass.
+  ///
+  /// The native iOS `verifyPhoneNumber` crashes on simulators because APNs
+  /// and reCAPTCHA are unavailable. In emulator mode, we use
+  /// `signInAnonymously` which works reliably on all platforms, then let
+  /// the auth guard handle routing based on the Firestore user document.
+  Future<PhoneVerificationResult> _verifyPhoneNumberViaEmulator(
+    String phoneNumber,
+  ) async {
+    const tag = 'AuthService';
+
+    try {
+      // Sign in anonymously — works on all platforms without APNs.
+      final result = await _auth.signInAnonymously();
+      final uid = result.user?.uid;
+
+      AppLogger.info(
+        'Emulator: signed in anonymously as $uid '
+        'for phone ${_maskPhone(phoneNumber)}',
+        tag: tag,
+      );
+
+      if (uid == null) {
+        return VerificationFailedResult(
+          'Emulator: anonymous sign-in returned no user.',
+        );
+      }
+
+      // Return empty CodeSentResult to signal auto-completion.
+      // The AuthCubit treats empty verificationId as auto-verified
+      // and calls _fetchAndEmitUser(), which reads the Firestore doc
+      // for the now-authenticated user.
+      return CodeSentResult('');
+    } on Exception catch (e) {
+      AppLogger.error(
+        'Emulator phone verification failed: $e',
+        tag: tag,
+        error: e,
+      );
+      return VerificationFailedResult('Emulator auth failed: $e');
+    }
   }
 
   /// Signs in with a phone auth credential (OTP + verificationId).

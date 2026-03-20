@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 
+import 'package:roam/core/services/emulator_service.dart';
 import 'package:roam/core/utils/app_logger.dart';
 import 'package:roam/core/utils/validators.dart';
 import 'package:roam/features/onboarding/logic/auth_cubit.dart';
@@ -144,6 +146,38 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                             : null,
                       ),
                     ),
+
+                    // Debug auto-login for emulator mode (iOS simulator
+                    // can't use native phone auth due to missing APNs).
+                    if (kDebugMode && EmulatorService.isEnabled) ...[
+                      const Gap(16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          key: const ValueKey('emulator_auto_login'),
+                          onPressed: !isVerifying
+                              ? () async {
+                                  AppLogger.info(
+                                    'Emulator auto-login triggered',
+                                    tag: 'PhoneAuth',
+                                  );
+                                  if (!mounted) return;
+                                  await context
+                                      .read<AuthCubit>()
+                                      .sendVerificationCode('+15551234567');
+                                }
+                              : null,
+                          child: Text(
+                            '[Debug] Auto-login (emulator)',
+                            style: TextStyle(
+                              fontFamily: 'DMSans',
+                              fontSize: 14,
+                              color: ColorTokens.jade.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
 
                     // OTP section — appears after code sent
                     if (isCodeSent) ...[

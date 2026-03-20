@@ -26,7 +26,14 @@ class AuthRepositoryImpl implements AuthRepository {
     final result = await _authService.verifyPhoneNumber(phoneNumber);
 
     return switch (result) {
-      CodeSentResult(:final verificationId) => verificationId,
+      CodeSentResult(:final verificationId) => () async {
+          if (verificationId.isEmpty) {
+            // Emulator mode: user is already signed in (e.g., anonymously).
+            // Ensure the Firestore user document exists.
+            await _ensureUserDocument(_authService.currentUser);
+          }
+          return verificationId;
+        }(),
       AutoVerifiedResult(:final credential) => () async {
           // Auto-verified — sign in immediately and return empty string
           // to signal that OTP entry is not needed.
