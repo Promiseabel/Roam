@@ -2,8 +2,10 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:roam/core/utils/app_logger.dart';
 import 'package:roam/features/discover/data/models/map_pin_data.dart';
 import 'package:roam/features/discover/logic/discover_bloc.dart';
 import 'package:roam/features/discover/logic/discover_event.dart';
@@ -54,7 +56,8 @@ class _DiscoverView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: BlocConsumer<DiscoverBloc, DiscoverState>(
-        listenWhen: (prev, curr) => prev.error != curr.error && curr.error != null,
+        listenWhen: (prev, curr) =>
+            prev.error != curr.error && curr.error != null,
         listener: (context, state) {
           if (state.error != null) {
             ErrorSnackbar.show(
@@ -64,8 +67,18 @@ class _DiscoverView extends StatelessWidget {
                   .read<DiscoverBloc>()
                   .add(const DiscoverEvent.started()),
             );
+            // Clear the error so it doesn't re-fire on tab reopen.
+            context
+                .read<DiscoverBloc>()
+                .add(const DiscoverEvent.errorCleared());
           }
         },
+        // Only rebuild for map-relevant changes, not autocomplete.
+        buildWhen: (prev, curr) =>
+            prev.isLoading != curr.isLoading ||
+            prev.pins != curr.pins ||
+            prev.userLat != curr.userLat ||
+            prev.userLng != curr.userLng,
         builder: (context, state) {
           if (state.isLoading && state.venues.isEmpty) {
             return const DiscoverSkeleton();
@@ -124,7 +137,7 @@ class _DiscoverView extends StatelessWidget {
           child: CreateEventFab(),
         ),
       ],
-    );
+    ).animate().fadeIn(duration: 300.ms);
   }
 
   Set<Marker> _buildMarkers(BuildContext context, List<MapPinData> pins) {
@@ -136,6 +149,7 @@ class _DiscoverView extends StatelessWidget {
         icon: BitmapDescriptor.defaultMarkerWithHue(hue),
         infoWindow: InfoWindow(title: pin.name),
         onTap: () {
+          if (!context.mounted) return;
           context
               .read<DiscoverBloc>()
               .add(DiscoverEvent.venueSelected(pin.placeId));
@@ -169,9 +183,16 @@ class _DiscoverMapState extends State<_DiscoverMap> {
   }
 
   Future<void> _loadMapStyle() async {
-    final style = await rootBundle.loadString('assets/map_style_dark.json');
-    if (mounted) {
-      setState(() => _mapStyle = style);
+    try {
+      final style = await rootBundle.loadString('assets/map_style_dark.json');
+      if (mounted) {
+        setState(() => _mapStyle = style);
+      }
+    } on Exception catch (e) {
+      AppLogger.warning(
+        'Failed to load map style, using default: $e',
+        tag: 'DiscoverMap',
+      );
     }
   }
 
@@ -195,12 +216,15 @@ class _DiscoverMapState extends State<_DiscoverMap> {
         context.read<MapControllerCubit>().onCameraMove(position);
       },
       onCameraIdle: () async {
+        if (!context.mounted) return;
+        // Skip bounds query if user location hasn't loaded yet.
+        final bloc = context.read<DiscoverBloc>();
+        if (bloc.state.userLat == null) return;
+
         final cubit = context.read<MapControllerCubit>();
         final bounds = await cubit.getVisibleRegion();
         if (bounds != null && context.mounted) {
-          context
-              .read<DiscoverBloc>()
-              .add(DiscoverEvent.mapMoved(bounds: bounds));
+          bloc.add(DiscoverEvent.mapMoved(bounds: bounds));
         }
       },
     );

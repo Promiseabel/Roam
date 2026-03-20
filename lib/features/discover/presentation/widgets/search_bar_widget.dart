@@ -149,8 +149,10 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
             .add(DiscoverEvent.venueSelected(prediction.placeId));
         _clearSearch();
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
             const Icon(
@@ -192,6 +194,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

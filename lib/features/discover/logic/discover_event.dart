@@ -13,4 +13,5 @@ sealed class DiscoverEvent with _$DiscoverEvent {
       DiscoverVenueSelected;
   const factory DiscoverEvent.searchQueryChanged(String query) =
       DiscoverSearchQueryChanged;
+  const factory DiscoverEvent.errorCleared() = DiscoverErrorCleared;
 }

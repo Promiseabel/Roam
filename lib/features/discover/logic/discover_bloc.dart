@@ -23,6 +23,7 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
       _onSearchQueryChanged,
       transformer: restartable(),
     );
+    on<DiscoverErrorCleared>(_onErrorCleared);
   }
 
   final VenueRepository _venueRepository;
@@ -99,11 +100,19 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     }
   }
 
-  void _onVenueSelected(
+  Future<void> _onVenueSelected(
     DiscoverVenueSelected event,
     Emitter<DiscoverState> emit,
-  ) {
+  ) async {
+    _venueRepository.resetSessionToken();
     emit(state.copyWith(selectedVenueId: event.venueId));
+  }
+
+  void _onErrorCleared(
+    DiscoverErrorCleared event,
+    Emitter<DiscoverState> emit,
+  ) {
+    emit(state.copyWith(error: null));
   }
 
   Future<void> _onSearchQueryChanged(

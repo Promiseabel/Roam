@@ -10,7 +10,7 @@ class MapLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Map legend: dark dot for venues, pink dot for events',
+      label: 'Map legend: orange dot for venues, pink dot for events',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(

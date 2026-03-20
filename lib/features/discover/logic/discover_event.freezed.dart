@@ -54,6 +54,7 @@ extension DiscoverEventPatterns on DiscoverEvent {
     TResult Function(DiscoverMapMoved value)? mapMoved,
     TResult Function(DiscoverVenueSelected value)? venueSelected,
     TResult Function(DiscoverSearchQueryChanged value)? searchQueryChanged,
+    TResult Function(DiscoverErrorCleared value)? errorCleared,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -66,6 +67,8 @@ extension DiscoverEventPatterns on DiscoverEvent {
         return venueSelected(_that);
       case DiscoverSearchQueryChanged() when searchQueryChanged != null:
         return searchQueryChanged(_that);
+      case DiscoverErrorCleared() when errorCleared != null:
+        return errorCleared(_that);
       case _:
         return orElse();
     }
@@ -91,6 +94,7 @@ extension DiscoverEventPatterns on DiscoverEvent {
     required TResult Function(DiscoverVenueSelected value) venueSelected,
     required TResult Function(DiscoverSearchQueryChanged value)
         searchQueryChanged,
+    required TResult Function(DiscoverErrorCleared value) errorCleared,
   }) {
     final _that = this;
     switch (_that) {
@@ -102,6 +106,8 @@ extension DiscoverEventPatterns on DiscoverEvent {
         return venueSelected(_that);
       case DiscoverSearchQueryChanged():
         return searchQueryChanged(_that);
+      case DiscoverErrorCleared():
+        return errorCleared(_that);
     }
   }
 
@@ -123,6 +129,7 @@ extension DiscoverEventPatterns on DiscoverEvent {
     TResult? Function(DiscoverMapMoved value)? mapMoved,
     TResult? Function(DiscoverVenueSelected value)? venueSelected,
     TResult? Function(DiscoverSearchQueryChanged value)? searchQueryChanged,
+    TResult? Function(DiscoverErrorCleared value)? errorCleared,
   }) {
     final _that = this;
     switch (_that) {
@@ -134,6 +141,8 @@ extension DiscoverEventPatterns on DiscoverEvent {
         return venueSelected(_that);
       case DiscoverSearchQueryChanged() when searchQueryChanged != null:
         return searchQueryChanged(_that);
+      case DiscoverErrorCleared() when errorCleared != null:
+        return errorCleared(_that);
       case _:
         return null;
     }
@@ -157,6 +166,7 @@ extension DiscoverEventPatterns on DiscoverEvent {
     TResult Function(LatLngBounds bounds)? mapMoved,
     TResult Function(String venueId)? venueSelected,
     TResult Function(String query)? searchQueryChanged,
+    TResult Function()? errorCleared,
     required TResult orElse(),
   }) {
     final _that = this;
@@ -169,6 +179,8 @@ extension DiscoverEventPatterns on DiscoverEvent {
         return venueSelected(_that.venueId);
       case DiscoverSearchQueryChanged() when searchQueryChanged != null:
         return searchQueryChanged(_that.query);
+      case DiscoverErrorCleared() when errorCleared != null:
+        return errorCleared();
       case _:
         return orElse();
     }
@@ -193,6 +205,7 @@ extension DiscoverEventPatterns on DiscoverEvent {
     required TResult Function(LatLngBounds bounds) mapMoved,
     required TResult Function(String venueId) venueSelected,
     required TResult Function(String query) searchQueryChanged,
+    required TResult Function() errorCleared,
   }) {
     final _that = this;
     switch (_that) {
@@ -204,6 +217,8 @@ extension DiscoverEventPatterns on DiscoverEvent {
         return venueSelected(_that.venueId);
       case DiscoverSearchQueryChanged():
         return searchQueryChanged(_that.query);
+      case DiscoverErrorCleared():
+        return errorCleared();
     }
   }
 
@@ -225,6 +240,7 @@ extension DiscoverEventPatterns on DiscoverEvent {
     TResult? Function(LatLngBounds bounds)? mapMoved,
     TResult? Function(String venueId)? venueSelected,
     TResult? Function(String query)? searchQueryChanged,
+    TResult? Function()? errorCleared,
   }) {
     final _that = this;
     switch (_that) {
@@ -236,6 +252,8 @@ extension DiscoverEventPatterns on DiscoverEvent {
         return venueSelected(_that.venueId);
       case DiscoverSearchQueryChanged() when searchQueryChanged != null:
         return searchQueryChanged(_that.query);
+      case DiscoverErrorCleared() when errorCleared != null:
+        return errorCleared();
       case _:
         return null;
     }
@@ -454,6 +472,26 @@ class _$DiscoverSearchQueryChangedCopyWithImpl<$Res>
           : query // ignore: cast_nullable_to_non_nullable
               as String,
     ));
+  }
+}
+
+/// @nodoc
+
+class DiscoverErrorCleared implements DiscoverEvent {
+  const DiscoverErrorCleared();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is DiscoverErrorCleared);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() {
+    return 'DiscoverEvent.errorCleared()';
   }
 }
 
