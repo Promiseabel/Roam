@@ -764,7 +764,7 @@ Implement the Discover Map screen bottom-up:
 
 ---
 
-### Session 2.3 -- Venue Preview Sheet and Venue Detail Screen [NEXT]
+### Session 2.3 -- Venue Preview Sheet and Venue Detail Screen [DOING]
 
 | Field | Value |
 |---|---|
@@ -856,7 +856,7 @@ Implement bottom-up:
 
 ---
 
-### Session 2.4 -- Check-In System
+### Session 2.4 -- Check-In System [NEXT]
 
 | Field | Value |
 |---|---|

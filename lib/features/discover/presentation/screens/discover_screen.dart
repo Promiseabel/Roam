@@ -14,6 +14,7 @@ import 'package:roam/features/discover/logic/map_controller_cubit.dart';
 import 'package:roam/features/discover/presentation/widgets/create_event_fab.dart';
 import 'package:roam/features/discover/presentation/widgets/map_legend.dart';
 import 'package:roam/features/discover/presentation/widgets/search_bar_widget.dart';
+import 'package:roam/features/venue/presentation/sheets/venue_preview_sheet.dart';
 import 'package:roam/injection.dart';
 import 'package:roam/shared/skeleton_layouts/discover_skeleton.dart';
 import 'package:roam/shared/widgets/error_snackbar.dart';
@@ -57,7 +58,9 @@ class _DiscoverView extends StatelessWidget {
     return Scaffold(
       body: BlocConsumer<DiscoverBloc, DiscoverState>(
         listenWhen: (prev, curr) =>
-            prev.error != curr.error && curr.error != null,
+            (prev.error != curr.error && curr.error != null) ||
+            (prev.selectedVenueId != curr.selectedVenueId &&
+                curr.selectedVenueId != null),
         listener: (context, state) {
           if (state.error != null) {
             ErrorSnackbar.show(
@@ -71,6 +74,9 @@ class _DiscoverView extends StatelessWidget {
             context
                 .read<DiscoverBloc>()
                 .add(const DiscoverEvent.errorCleared());
+          }
+          if (state.selectedVenueId != null) {
+            unawaited(VenuePreviewSheet.show(context, state.selectedVenueId!));
           }
         },
         // Only rebuild for map-relevant changes, not autocomplete.

@@ -18,6 +18,9 @@ import 'core/services/firebase_service.dart' as _i891;
 import 'core/services/location_service.dart' as _i65;
 import 'core/services/permission_service.dart' as _i114;
 import 'core/services/storage_service.dart' as _i243;
+import 'features/check_in/data/repositories/check_in_repository.dart' as _i22;
+import 'features/check_in/data/repositories/check_in_repository_impl.dart'
+    as _i294;
 import 'features/discover/data/repositories/venue_repository.dart' as _i502;
 import 'features/discover/data/repositories/venue_repository_impl.dart'
     as _i312;
@@ -28,6 +31,8 @@ import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
 import 'features/onboarding/logic/auth_cubit.dart' as _i216;
 import 'features/onboarding/logic/onboarding_cubit.dart' as _i325;
+import 'features/venue/logic/venue_bloc.dart' as _i156;
+import 'features/venue/logic/vibe_picker_cubit.dart' as _i73;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -49,6 +54,8 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i891.FirebaseService>(),
           gh<_i448.ApiClient>(),
         ));
+    gh.lazySingleton<_i22.CheckInRepository>(
+        () => _i294.CheckInRepositoryImpl(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i630.AuthService>(
         () => _i630.AuthService(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i243.StorageService>(
@@ -60,6 +67,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i874.AuthRepository>(() => _i100.AuthRepositoryImpl(
           gh<_i630.AuthService>(),
           gh<_i891.FirebaseService>(),
+        ));
+    gh.factory<_i73.VibePickerCubit>(
+        () => _i73.VibePickerCubit(gh<_i22.CheckInRepository>()));
+    gh.factory<_i156.VenueBloc>(() => _i156.VenueBloc(
+          gh<_i502.VenueRepository>(),
+          gh<_i22.CheckInRepository>(),
         ));
     gh.lazySingleton<_i216.AuthCubit>(
         () => _i216.AuthCubit(gh<_i874.AuthRepository>()));
