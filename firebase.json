@@ -34,6 +34,22 @@
   "storage": {
     "rules": "firebase/storage.rules"
   },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ],
   "emulators": {
     "auth": {
       "port": 9098
@@ -43,6 +59,9 @@
     },
     "storage": {
       "port": 9198
+    },
+    "functions": {
+      "port": 5002
     },
     "ui": {
       "enabled": true,

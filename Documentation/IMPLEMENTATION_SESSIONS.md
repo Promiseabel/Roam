@@ -1108,7 +1108,7 @@ Implement all three screens:
 
 ---
 
-### Session 3.3 -- Wave and Check-In Cloud Functions [NEXT]
+### Session 3.3 -- Wave and Check-In Cloud Functions - DONE
 
 | Field | Value |
 |---|---|
@@ -1185,7 +1185,7 @@ Do NOT deploy yet — just create and compile the functions.
 
 ## Phase 4: Collab and Chat
 
-### Session 4.1 -- Collab System Data and Logic
+### Session 4.1 -- Collab System Data and Logic [NEXT]
 
 | Field | Value |
 |---|---|
