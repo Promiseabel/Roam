@@ -946,7 +946,7 @@ Implement check-in bottom-up:
 
 ## Phase 3: Connection Loop
 
-### Session 3.1 -- Wave System Data and Logic [NEXT]
+### Session 3.1 -- Wave System Data and Logic - DONE
 
 | Field | Value |
 |---|---|
@@ -1030,7 +1030,7 @@ Implement waves bottom-up:
 
 ---
 
-### Session 3.2 -- Waves List Screen and Wave Screens
+### Session 3.2 -- Waves List Screen and Wave Screens [NEXT]
 
 | Field | Value |
 |---|---|

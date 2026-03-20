@@ -34,6 +34,10 @@ import 'features/onboarding/logic/auth_cubit.dart' as _i216;
 import 'features/onboarding/logic/onboarding_cubit.dart' as _i325;
 import 'features/venue/logic/venue_bloc.dart' as _i156;
 import 'features/venue/logic/vibe_picker_cubit.dart' as _i73;
+import 'features/waves/data/repositories/wave_repository.dart' as _i1009;
+import 'features/waves/data/repositories/wave_repository_impl.dart' as _i680;
+import 'features/waves/logic/wave_action_cubit.dart' as _i698;
+import 'features/waves/logic/waves_bloc.dart' as _i936;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -51,6 +55,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i891.FirebaseService>(() => _i891.FirebaseService());
     gh.lazySingleton<_i65.LocationService>(() => _i65.LocationService());
     gh.lazySingleton<_i114.PermissionService>(() => _i114.PermissionService());
+    gh.lazySingleton<_i1009.WaveRepository>(
+        () => _i680.WaveRepositoryImpl(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i502.VenueRepository>(() => _i312.VenueRepositoryImpl(
           gh<_i891.FirebaseService>(),
           gh<_i448.ApiClient>(),
@@ -63,6 +69,10 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i630.AuthService(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i243.StorageService>(
         () => _i243.StorageService(gh<_i891.FirebaseService>()));
+    gh.factory<_i698.WaveActionCubit>(
+        () => _i698.WaveActionCubit(gh<_i1009.WaveRepository>()));
+    gh.factory<_i936.WavesBloc>(
+        () => _i936.WavesBloc(gh<_i1009.WaveRepository>()));
     gh.factory<_i1018.DiscoverBloc>(() => _i1018.DiscoverBloc(
           gh<_i502.VenueRepository>(),
           gh<_i65.LocationService>(),

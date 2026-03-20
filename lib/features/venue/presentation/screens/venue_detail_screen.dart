@@ -20,6 +20,8 @@ import 'package:roam/features/venue/presentation/widgets/event_banner_card.dart'
 import 'package:roam/features/venue/presentation/widgets/people_list.dart';
 import 'package:roam/features/venue/presentation/widgets/proximity_badge.dart';
 import 'package:roam/features/venue/presentation/widgets/venue_hero_image.dart';
+import 'package:roam/features/waves/logic/wave_action_cubit.dart';
+import 'package:roam/features/waves/logic/wave_action_state.dart';
 import 'package:roam/injection.dart';
 import 'package:roam/shared/skeleton_layouts/venue_detail_skeleton.dart';
 import 'package:roam/shared/theme/color_tokens.dart';
@@ -55,6 +57,9 @@ class VenueDetailScreen extends StatelessWidget {
             return cubit;
           },
         ),
+        BlocProvider<WaveActionCubit>(
+          create: (_) => getIt<WaveActionCubit>(),
+        ),
       ],
       child: const _VenueDetailView(),
     );
@@ -68,25 +73,46 @@ class _VenueDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const ValueKey('venue_detail_screen'),
-      body: BlocConsumer<VenueBloc, VenueState>(
-        listener: (context, state) {
-          if (state is VenueError) {
-            ErrorSnackbar.show(
-              context,
-              state.message,
-              onRetry: () => context
-                  .read<VenueBloc>()
-                  .add(const VenueEvent.refreshRequested()),
-            );
-          }
-        },
-        builder: (context, state) {
-          return switch (state) {
-            VenueInitial() || VenueLoading() => const VenueDetailSkeleton(),
-            VenueLoaded() => _buildLoadedContent(context, state),
-            VenueError() => const VenueDetailSkeleton(),
-          };
-        },
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<VenueBloc, VenueState>(
+            listener: (context, state) {
+              if (state is VenueError) {
+                ErrorSnackbar.show(
+                  context,
+                  state.message,
+                  onRetry: () => context
+                      .read<VenueBloc>()
+                      .add(const VenueEvent.refreshRequested()),
+                );
+              }
+            },
+          ),
+          BlocListener<WaveActionCubit, WaveActionState>(
+            listener: (context, waveState) {
+              if (waveState is WaveActionSent) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Wave sent!'),
+                    backgroundColor: ColorTokens.jade,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              } else if (waveState is WaveActionError) {
+                ErrorSnackbar.show(context, waveState.message);
+              }
+            },
+          ),
+        ],
+        child: BlocBuilder<VenueBloc, VenueState>(
+          builder: (context, state) {
+            return switch (state) {
+              VenueInitial() || VenueLoading() => const VenueDetailSkeleton(),
+              VenueLoaded() => _buildLoadedContent(context, state),
+              VenueError() => const VenueDetailSkeleton(),
+            };
+          },
+        ),
       ),
     );
   }
@@ -252,10 +278,41 @@ class _VenueDetailView extends StatelessWidget {
                     message: 'No one here yet. Check in to be the first!',
                   )
                 else
-                  PeopleList(
-                    checkIns: checkIns,
-                    onWaveTap: (checkIn) {
-                      // Placeholder — will be wired to wave flow.
+                  BlocBuilder<CheckInCubit, CheckInState>(
+                    builder: (context, checkInState) {
+                      final currentUserId =
+                          getIt<AuthService>().currentUser?.uid;
+                      // Filter out the current user from the people list.
+                      final otherCheckIns = checkIns
+                          .where((c) => c.userId != currentUserId)
+                          .toList();
+                      final myCheckIn =
+                          checkInState is CheckInCheckedIn &&
+                                  checkInState.checkIn.venueId == venue.placeId
+                              ? checkInState.checkIn
+                              : null;
+                      return PeopleList(
+                        checkIns: otherCheckIns,
+                        onWaveTap: myCheckIn != null
+                            ? (checkIn) {
+                                unawaited(
+                                  context
+                                      .read<WaveActionCubit>()
+                                      .sendWave(
+                                        fromUserId: myCheckIn.userId,
+                                        toUserId: checkIn.userId,
+                                        venueId: venue.placeId,
+                                        fromUserName: myCheckIn.userName,
+                                        toUserName: checkIn.userName,
+                                        venueName: venue.name,
+                                        fromUserPhotoUrl:
+                                            myCheckIn.userPhotoUrl,
+                                        toUserPhotoUrl: checkIn.userPhotoUrl,
+                                      ),
+                                );
+                              }
+                            : null,
+                      );
                     },
                   ),
                 const Gap(32),

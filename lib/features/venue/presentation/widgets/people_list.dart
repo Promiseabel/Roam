@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:gap/gap.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:roam/features/check_in/data/models/check_in_model.dart';
@@ -33,9 +34,12 @@ class PeopleList extends StatelessWidget {
           name: checkIn.userName,
           subtitle: checkIn.vibe,
           photoUrl: checkIn.userPhotoUrl,
-          trailing: _WaveButton(
-            onTap: () => onWaveTap?.call(checkIn),
-          ),
+          trailing: onWaveTap != null
+              ? _WaveButton(
+                  key: ValueKey('wave_button_${checkIn.userId}'),
+                  onTap: () => onWaveTap?.call(checkIn),
+                )
+              : null,
         )
             .animate()
             .fadeIn(
@@ -54,7 +58,7 @@ class PeopleList extends StatelessWidget {
 }
 
 class _WaveButton extends StatefulWidget {
-  const _WaveButton({required this.onTap});
+  const _WaveButton({required this.onTap, super.key});
 
   final VoidCallback onTap;
 
@@ -96,7 +100,7 @@ class _WaveButtonState extends State<_WaveButton> {
                 size: 16,
                 color: ColorTokens.tangerine,
               ),
-              SizedBox(width: 6),
+              Gap(6),
               Text(
                 'Wave',
                 style: TextStyle(

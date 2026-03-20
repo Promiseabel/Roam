@@ -43,6 +43,7 @@ dependencies:
   permission_handler: any
   retrofit: any
   rive: any
+  rxdart: any
   shadcn_ui: any
   shared_preferences: any
   skeletonizer: any

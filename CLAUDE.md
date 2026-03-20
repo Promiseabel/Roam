@@ -33,7 +33,7 @@ flutter test                                       # Run tests
 
 # Run in debug mode with MCP inspector (USE THIS for development)
 # Always target the iOS Simulator -- never a physical device
-flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API_KEY=AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0 --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d iPhone -v > flutter_logs.txt 2>&1
+flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API_KEY=AIzaSyBDDnOAvyYy4dtgMwqFeb-BTAw8RGgeBU0 --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes -d "iPhone 16e" -v > flutter_logs.txt 2>&1
 
 flutter run --release                              # Release build
 firebase deploy --only firestore:rules             # Deploy security rules
@@ -57,7 +57,7 @@ flutter run --debug \
   --dart-define=ENABLE_MCP_TOOLS=true \
   --dart-define=USE_EMULATORS=true \
   --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes \
-  -d iPhone -v > flutter_logs.txt 2>&1
+  -d "iPhone 16e" -v > flutter_logs.txt 2>&1
 ```
 
 | Emulator | Port | URL |
@@ -81,7 +81,7 @@ Use the real Firebase project (`roam-68cc8`) when testing against production-lik
 flutter run --debug \
   --dart-define=ENABLE_MCP_TOOLS=true \
   --host-vmservice-port=8182 --dds-port=8181 --disable-service-auth-codes \
-  -d iPhone -v > flutter_logs.txt 2>&1
+  -d "iPhone 16e" -v > flutter_logs.txt 2>&1
 
 # Deploy rules/indexes/functions to live Firebase
 firebase deploy --only firestore:rules --project roam-68cc8
