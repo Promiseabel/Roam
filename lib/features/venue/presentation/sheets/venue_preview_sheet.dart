@@ -1,9 +1,15 @@
+import 'dart:async' show unawaited;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:roam/core/services/auth_service.dart';
+import 'package:roam/features/check_in/logic/check_in_cubit.dart';
+import 'package:roam/features/check_in/logic/check_in_state.dart';
+import 'package:roam/features/check_in/presentation/widgets/check_in_button.dart';
 import 'package:roam/features/discover/data/models/venue_model.dart';
 import 'package:roam/features/venue/logic/venue_bloc.dart';
 import 'package:roam/features/venue/logic/venue_event.dart';
@@ -11,14 +17,14 @@ import 'package:roam/features/venue/logic/venue_state.dart';
 import 'package:roam/features/venue/presentation/widgets/event_banner_card.dart';
 import 'package:roam/injection.dart';
 import 'package:roam/shared/theme/color_tokens.dart';
-import 'package:roam/shared/widgets/brand_gradient_button.dart';
+import 'package:roam/shared/widgets/error_snackbar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// A draggable bottom sheet previewing a venue from the Discover map.
 ///
-/// Wraps a [BlocProvider<VenueBloc>] that fires [VenueStarted] on creation.
+/// Wraps [VenueBloc] and [CheckInCubit] providers.
 /// Shows venue photo, name, people count, optional event banner, and a
-/// check-in CTA.
+/// contextual check-in CTA.
 class VenuePreviewSheet extends StatelessWidget {
   const VenuePreviewSheet({
     required this.venueId,
@@ -39,8 +45,46 @@ class VenuePreviewSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<VenueBloc>(
-      create: (_) => getIt<VenueBloc>()..add(VenueEvent.started(venueId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<VenueBloc>(
+          create: (_) => getIt<VenueBloc>()..add(VenueEvent.started(venueId)),
+        ),
+        BlocProvider<CheckInCubit>(
+          create: (_) {
+            final cubit = getIt<CheckInCubit>();
+            final userId = getIt<AuthService>().currentUser?.uid;
+            if (userId != null) {
+              unawaited(cubit.loadActiveCheckIn(userId));
+            }
+            return cubit;
+          },
+        ),
+      ],
+      child: _VenuePreviewContent(venueId: venueId),
+    );
+  }
+}
+
+class _VenuePreviewContent extends StatelessWidget {
+  const _VenuePreviewContent({required this.venueId});
+
+  final String venueId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<CheckInCubit, CheckInState>(
+      listener: (context, checkInState) {
+        // On successful check-in, close the sheet and navigate to venue detail.
+        if (checkInState is CheckInCheckedIn) {
+          Navigator.of(context).pop();
+          unawaited(context.push('/discover/venue/$venueId'));
+        }
+        // On check-in error, show snackbar.
+        if (checkInState is CheckInError) {
+          ErrorSnackbar.show(context, checkInState.message);
+        }
+      },
       child: DraggableScrollableSheet(
         key: const ValueKey('venue_preview_sheet'),
         initialChildSize: 0.42,
@@ -204,16 +248,16 @@ class VenuePreviewSheet extends StatelessWidget {
           ),
         ],
         const Gap(24),
-        // Check-in CTA
+        // Check-in CTA — contextual based on CheckInCubit state
         SizedBox(
           width: double.infinity,
-          child: BrandGradientButton(
-            key: const ValueKey('check_in_button'),
-            label: 'Check in here',
-            icon: LucideIcons.mapPin,
-            onTap: () async {
-              await HapticFeedback.lightImpact();
-              // Placeholder — will navigate to check-in flow.
+          child: CheckInButton(
+            venueId: venue.placeId,
+            isWithinProximity: true, // Simplified for preview; full proximity in detail
+            onCheckInTap: () {
+              unawaited(
+                context.read<CheckInCubit>().initiateCheckIn(venue),
+              );
             },
           ),
         ),

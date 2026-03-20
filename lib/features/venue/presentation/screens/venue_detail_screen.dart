@@ -8,6 +8,10 @@ import 'package:gap/gap.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:roam/core/enums/vibe_type.dart';
+import 'package:roam/core/services/auth_service.dart';
+import 'package:roam/features/check_in/logic/check_in_cubit.dart';
+import 'package:roam/features/check_in/logic/check_in_state.dart';
+import 'package:roam/features/check_in/presentation/widgets/check_in_button.dart';
 import 'package:roam/features/venue/logic/venue_bloc.dart';
 import 'package:roam/features/venue/logic/venue_event.dart';
 import 'package:roam/features/venue/logic/venue_state.dart';
@@ -40,6 +44,16 @@ class VenueDetailScreen extends StatelessWidget {
         ),
         BlocProvider<VibePickerCubit>(
           create: (_) => getIt<VibePickerCubit>(),
+        ),
+        BlocProvider<CheckInCubit>(
+          create: (_) {
+            final cubit = getIt<CheckInCubit>();
+            final userId = getIt<AuthService>().currentUser?.uid;
+            if (userId != null) {
+              unawaited(cubit.loadActiveCheckIn(userId));
+            }
+            return cubit;
+          },
         ),
       ],
       child: const _VenueDetailView(),
@@ -114,11 +128,15 @@ class _VenueDetailView extends StatelessWidget {
               ),
             ),
           ),
-          actions: const [
+          actions: [
             Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: ProximityBadge(
-                isCheckedIn: false, // TODO: wire to actual check-in state
+              padding: const EdgeInsets.only(right: 8),
+              child: BlocBuilder<CheckInCubit, CheckInState>(
+                builder: (context, checkInState) {
+                  final isCheckedIn = checkInState is CheckInCheckedIn &&
+                      checkInState.checkIn.venueId == venue.placeId;
+                  return ProximityBadge(isCheckedIn: isCheckedIn);
+                },
               ),
             ),
           ],
@@ -162,6 +180,29 @@ class _VenueDetailView extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
 
+                // Check-in button (when not already checked in at this venue)
+                BlocBuilder<CheckInCubit, CheckInState>(
+                  builder: (context, checkInState) {
+                    final isCheckedInHere = checkInState is CheckInCheckedIn &&
+                        checkInState.checkIn.venueId == venue.placeId;
+                    if (isCheckedInHere) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: CheckInButton(
+                        venueId: venue.placeId,
+                        isWithinProximity: true,
+                        onCheckInTap: () {
+                          unawaited(
+                            context
+                                .read<CheckInCubit>()
+                                .initiateCheckIn(venue),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+
                 // Event banner
                 if (activeEvents.isNotEmpty) ...[
                   const Gap(16),
@@ -176,11 +217,27 @@ class _VenueDetailView extends StatelessWidget {
                       ),
                 ],
 
-                // Vibe picker section
-                const Gap(24),
-                const SectionHeader(label: 'Your vibe right now'),
-                const Gap(12),
-                _buildVibePicker(context),
+                // Vibe picker section (only visible when checked in at this venue)
+                BlocBuilder<CheckInCubit, CheckInState>(
+                  builder: (context, checkInState) {
+                    if (checkInState is! CheckInCheckedIn ||
+                        checkInState.checkIn.venueId != venue.placeId) {
+                      return const SizedBox.shrink();
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Gap(24),
+                        const SectionHeader(label: 'Your vibe right now'),
+                        const Gap(12),
+                        _buildVibePicker(
+                          context,
+                          checkInId: checkInState.checkIn.id,
+                        ),
+                      ],
+                    );
+                  },
+                ),
 
                 // People section
                 const Gap(24),
@@ -210,7 +267,7 @@ class _VenueDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildVibePicker(BuildContext context) {
+  Widget _buildVibePicker(BuildContext context, {required String checkInId}) {
     return BlocBuilder<VibePickerCubit, VibeType?>(
       builder: (context, selectedVibe) {
         return Wrap(
@@ -225,7 +282,12 @@ class _VenueDetailView extends StatelessWidget {
               vibe: vibe,
               isSelected: isSelected,
               onTap: () {
-                unawaited(context.read<VibePickerCubit>().selectVibe(vibe));
+                unawaited(
+                  context.read<VibePickerCubit>().selectVibe(
+                        vibe,
+                        checkInId: checkInId,
+                      ),
+                );
               },
             )
                 .animate()

@@ -21,6 +21,7 @@ import 'core/services/storage_service.dart' as _i243;
 import 'features/check_in/data/repositories/check_in_repository.dart' as _i22;
 import 'features/check_in/data/repositories/check_in_repository_impl.dart'
     as _i294;
+import 'features/check_in/logic/check_in_cubit.dart' as _i261;
 import 'features/discover/data/repositories/venue_repository.dart' as _i502;
 import 'features/discover/data/repositories/venue_repository_impl.dart'
     as _i312;
@@ -54,8 +55,10 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i891.FirebaseService>(),
           gh<_i448.ApiClient>(),
         ));
-    gh.lazySingleton<_i22.CheckInRepository>(
-        () => _i294.CheckInRepositoryImpl(gh<_i891.FirebaseService>()));
+    gh.lazySingleton<_i22.CheckInRepository>(() => _i294.CheckInRepositoryImpl(
+          gh<_i891.FirebaseService>(),
+          gh<_i65.LocationService>(),
+        ));
     gh.lazySingleton<_i630.AuthService>(
         () => _i630.AuthService(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i243.StorageService>(
@@ -70,6 +73,10 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i73.VibePickerCubit>(
         () => _i73.VibePickerCubit(gh<_i22.CheckInRepository>()));
+    gh.factory<_i261.CheckInCubit>(() => _i261.CheckInCubit(
+          gh<_i22.CheckInRepository>(),
+          gh<_i65.LocationService>(),
+        ));
     gh.factory<_i156.VenueBloc>(() => _i156.VenueBloc(
           gh<_i502.VenueRepository>(),
           gh<_i22.CheckInRepository>(),

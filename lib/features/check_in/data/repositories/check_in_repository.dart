@@ -32,4 +32,10 @@ abstract class CheckInRepository {
 
   /// Updates the vibe on an active check-in.
   Future<void> updateVibe(String checkInId, String vibe);
+
+  /// Returns `true` if the user is within check-in proximity of the venue.
+  ///
+  /// Uses a 100m radius with 10m buffer. Throws `AppException.location`
+  /// if GPS accuracy exceeds 65m.
+  Future<bool> isWithinProximity(double venueLat, double venueLng);
 }

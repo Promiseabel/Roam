@@ -416,11 +416,22 @@ Custom JSON in `assets/map_style_dark.json` — Ink geometry, Ink Surface water/
 - `lib/features/venue/presentation/sheets/venue_preview_sheet.dart` — DraggableScrollableSheet with static `show()` method
 - `lib/features/venue/presentation/screens/venue_detail_screen.dart` — CustomScrollView, SliverAppBar hero, vibe picker, people list
 
-### CheckIn Data Layer
+### CheckIn Data Layer (Session 2.4)
 
 - `lib/features/check_in/data/models/check_in_model.dart` — @freezed with extension Firestore converters
-- `lib/features/check_in/data/repositories/check_in_repository_impl.dart` — @LazySingleton, transaction-based check-in enforcing one active per user
-- Real-time stream: `getActiveCheckInsStream(venueId)` — Firestore snapshots filtered by status=='active'
+- `lib/features/check_in/data/repositories/check_in_repository.dart` — Abstract interface with `checkIn`, `checkOut`, `updateVibe`, `getUserActiveCheckIn`, `getActiveCheckInsStream`, `isWithinProximity`
+- `lib/features/check_in/data/repositories/check_in_repository_impl.dart` — @LazySingleton, injects FirebaseService + LocationService
+  - **checkIn()**: proximity validation (100m + 10m buffer, 65m GPS accuracy gate), Firestore transaction: soft-delete previous check-in, create new, increment venue count, update user's activeCheckInId
+  - **checkOut()**: Firestore transaction: set status='checkedOut', decrement venue count, clear user's activeCheckInId
+  - Real-time stream: `getActiveCheckInsStream(venueId)` — Firestore snapshots filtered by status=='active'
+
+### CheckInCubit (Session 2.4)
+
+- `lib/features/check_in/logic/check_in_cubit.dart` — @injectable Cubit<CheckInState>
+- **States**: initial, selectingVibe(venue), checkingIn, checkedIn(checkIn), error(message)
+- **Flow**: initiateCheckIn(venue) → proximity check → selectVibeAndCheckIn() → repo.checkIn() → checkedIn
+- **Background re-validation**: Timer.periodic(15min), auto-checkout after 2 consecutive proximity failures (30min)
+- **Widgets**: CheckInButton (contextual: gradient/disabled/jade outline), ProximityIndicator (distance + color)
 
 ### Venue Preview → Discover Wiring
 

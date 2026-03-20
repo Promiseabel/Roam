@@ -856,7 +856,7 @@ Implement bottom-up:
 
 ---
 
-### Session 2.4 -- Check-In System [NEXT]
+### Session 2.4 -- Check-In System - DONE
 
 | Field | Value |
 |---|---|
@@ -946,7 +946,7 @@ Implement check-in bottom-up:
 
 ## Phase 3: Connection Loop
 
-### Session 3.1 -- Wave System Data and Logic
+### Session 3.1 -- Wave System Data and Logic [NEXT]
 
 | Field | Value |
 |---|---|
