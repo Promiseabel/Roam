@@ -1185,7 +1185,7 @@ Do NOT deploy yet — just create and compile the functions.
 
 ## Phase 4: Collab and Chat
 
-### Session 4.1 -- Collab System Data and Logic [NEXT]
+### Session 4.1 -- Collab System Data and Logic - DONE
 
 | Field | Value |
 |---|---|
@@ -1272,7 +1272,7 @@ Implement collabs bottom-up:
 
 ---
 
-### Session 4.2 -- Collab Screens
+### Session 4.2 -- Collab Screens [NEXT]
 
 | Field | Value |
 |---|---|

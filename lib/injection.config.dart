@@ -22,6 +22,12 @@ import 'features/check_in/data/repositories/check_in_repository.dart' as _i22;
 import 'features/check_in/data/repositories/check_in_repository_impl.dart'
     as _i294;
 import 'features/check_in/logic/check_in_cubit.dart' as _i261;
+import 'features/collabs/data/repositories/collab_repository.dart' as _i404;
+import 'features/collabs/data/repositories/collab_repository_impl.dart'
+    as _i829;
+import 'features/collabs/logic/collab_detail_cubit.dart' as _i634;
+import 'features/collabs/logic/collab_propose_cubit.dart' as _i314;
+import 'features/collabs/logic/collabs_list_cubit.dart' as _i10;
 import 'features/discover/data/repositories/venue_repository.dart' as _i502;
 import 'features/discover/data/repositories/venue_repository_impl.dart'
     as _i312;
@@ -57,6 +63,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i114.PermissionService>(() => _i114.PermissionService());
     gh.lazySingleton<_i1009.WaveRepository>(
         () => _i680.WaveRepositoryImpl(gh<_i891.FirebaseService>()));
+    gh.lazySingleton<_i404.CollabRepository>(
+        () => _i829.CollabRepositoryImpl(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i502.VenueRepository>(() => _i312.VenueRepositoryImpl(
           gh<_i891.FirebaseService>(),
           gh<_i448.ApiClient>(),
@@ -91,6 +99,12 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i502.VenueRepository>(),
           gh<_i22.CheckInRepository>(),
         ));
+    gh.factory<_i634.CollabDetailCubit>(
+        () => _i634.CollabDetailCubit(gh<_i404.CollabRepository>()));
+    gh.factory<_i314.CollabProposeCubit>(
+        () => _i314.CollabProposeCubit(gh<_i404.CollabRepository>()));
+    gh.factory<_i10.CollabsListCubit>(
+        () => _i10.CollabsListCubit(gh<_i404.CollabRepository>()));
     gh.lazySingleton<_i216.AuthCubit>(
         () => _i216.AuthCubit(gh<_i874.AuthRepository>()));
     gh.factory<_i325.OnboardingCubit>(() => _i325.OnboardingCubit(
