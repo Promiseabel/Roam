@@ -270,6 +270,71 @@ The onboarding flow uses a multi-step pattern across separate GoRouter routes:
 | `PermissionService` | `@lazySingleton` | Wraps permission_handler — location, notification, camera |
 | `StorageService` | `@lazySingleton` | Wraps Firebase Storage — photo upload, returns download URL |
 
+## Venue Data Layer Conventions
+
+### Dio API Client Pattern
+
+```dart
+@lazySingleton
+class ApiClient {
+  ApiClient() : _dio = Dio(baseOptions) {
+    _dio.interceptors.add(LoggingInterceptor());
+  }
+  Dio get dio => _dio;
+}
+```
+
+- Registered as `@lazySingleton` via injectable
+- Logging interceptor uses `AppLogger` (never `print()`)
+- Timeouts in `ApiConstants` (10s connect, 10s receive)
+
+### Repository Caching Pattern
+
+```dart
+// Cache-first pattern for reads:
+1. Check Firestore cache
+2. If fresh (< 7 days), return cached
+3. If stale/missing, call API
+4. Cache result in Firestore (batch for lists, single for details)
+5. Return to caller
+6. On API failure with stale cache, return stale cache (graceful degradation)
+```
+
+- Batch cache: `WriteBatch` with `set(merge: true)` for upsert
+- Single cache: `docRef.update()` if exists, `docRef.set()` if new
+- Cache failures are non-fatal (log warning, continue)
+
+### VenueModel Extension Pattern
+
+VenueModel uses extension methods for Firestore conversion (not factory constructors on the freezed class). This keeps the freezed class clean and allows static methods:
+
+```dart
+extension VenueModelFirestore on VenueModel {
+  static VenueModel fromFirestore(DocumentSnapshot doc) { ... }
+  Map<String, dynamic> toCreateMap() { ... }
+  Map<String, dynamic> toUpdateMap() { ... }
+  double distanceFrom(double lat, double lng) { ... }
+}
+```
+
+### API Key via Dart-Define
+
+```dart
+static const String _apiKey = String.fromEnvironment('PLACES_API_KEY');
+```
+
+Add warning in constructor if empty. Build command: `--dart-define=PLACES_API_KEY=<key>`
+
+### Services Table (Updated)
+
+| Service | DI | Purpose |
+|---|---|---|
+| `FirebaseService` | `@lazySingleton` | Typed access to Firestore, Auth, Storage, Messaging |
+| `PermissionService` | `@lazySingleton` | Wraps permission_handler — location, notification, camera |
+| `StorageService` | `@lazySingleton` | Wraps Firebase Storage — photo upload |
+| `ApiClient` | `@lazySingleton` | Configured Dio client for Google Places API |
+| `LocationService` | `@lazySingleton` | Device position, distance calculations, proximity checks |
+
 ## Firebase Conventions
 
 ### main.dart Init Order

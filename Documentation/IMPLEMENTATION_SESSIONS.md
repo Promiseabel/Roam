@@ -585,7 +585,7 @@ Implement the onboarding flow bottom-up:
 
 ## Phase 2: Core Discovery Loop
 
-### Session 2.1 -- Google Places API Integration and Venue Data Layer [NEXT]
+### Session 2.1 -- Google Places API Integration and Venue Data Layer - DONE
 
 | Field | Value |
 |---|---|
@@ -672,7 +672,7 @@ Implement the venue data layer bottom-up:
 
 ---
 
-### Session 2.2 -- Discover Map Screen
+### Session 2.2 -- Discover Map Screen [NEXT]
 
 | Field | Value |
 |---|---|

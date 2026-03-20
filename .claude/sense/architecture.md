@@ -310,6 +310,66 @@ firebase deploy --only functions          # Cloud Functions
 firebase deploy --only storage            # Storage rules
 ```
 
+## Venue Data Layer (Session 2.1)
+
+### Google Places API Integration
+
+The venue data layer uses a **Firestore-first caching strategy** with Google Places API as the data source:
+
+```
+Request Flow:
+1. UI requests venue search
+2. Repository checks Firestore cache (venues collection)
+3. If hit and lastRefreshedAt < 7 days: return cached data
+4. If miss or stale: call Google Places API, cache result in Firestore
+5. Return data to UI
+```
+
+**Key files:**
+- `lib/core/constants/api_constants.dart` — Places API URL, search radius, place types, timeouts
+- `lib/core/services/api_client.dart` — `@lazySingleton` Dio client with logging interceptor
+- `lib/core/services/location_service.dart` — `@lazySingleton` device location + distance calculations
+- `lib/features/discover/data/models/venue_model.dart` — `@freezed` VenueModel with Firestore converters + Haversine
+- `lib/features/discover/data/models/map_pin_data.dart` — Lightweight pin data for map rendering
+- `lib/features/discover/data/models/venue_preview.dart` — Bottom sheet preview data
+- `lib/features/discover/data/models/place_prediction.dart` — Autocomplete predictions
+- `lib/features/discover/data/repositories/venue_repository.dart` — Abstract interface
+- `lib/features/discover/data/repositories/venue_repository_impl.dart` — `@LazySingleton(as: VenueRepository)` implementation
+
+### API Key Configuration
+
+Google Places API key loaded via dart-define (never hardcoded):
+```bash
+--dart-define=PLACES_API_KEY=<key>
+```
+
+### VenueModel Firestore Pattern
+
+Uses extension methods for Firestore conversion (not factory constructors):
+```dart
+extension VenueModelFirestore on VenueModel {
+  static VenueModel fromFirestore(DocumentSnapshot doc) { ... }
+  Map<String, dynamic> toCreateMap() { ... }  // serverTimestamp for all timestamps
+  Map<String, dynamic> toUpdateMap() { ... }  // updates name/address/types/photo, refreshes timestamps
+  double distanceFrom(double lat, double lng) { ... }  // Haversine formula
+}
+```
+
+### Caching Details
+
+- `searchNearby()` — checks cache first (radius-based bounds query), falls back to API, batch-caches results
+- `getVenueDetail()` — checks cache first, falls back to API, caches single venue
+- `autocomplete()` — always calls API (no caching), uses session tokens for billing
+- `getVenuesInBounds()` — Firestore only, latitude range query + in-memory longitude filter
+- `cacheVenue()` — set with merge (upsert pattern)
+- Cache freshness: 7-day window (`ApiConstants.venueRefreshInterval`)
+
+### Privacy: User Location
+
+- User lat/lng is **device-only** — NEVER written to Firestore
+- Used only for: nearby search parameters, distance calculations, proximity checks
+- Venue `location` (GeoPoint) is the only location stored in Firestore
+
 ## Performance Targets
 
 | Metric | Target |

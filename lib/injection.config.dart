@@ -12,10 +12,15 @@
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
+import 'core/services/api_client.dart' as _i448;
 import 'core/services/auth_service.dart' as _i630;
 import 'core/services/firebase_service.dart' as _i891;
+import 'core/services/location_service.dart' as _i65;
 import 'core/services/permission_service.dart' as _i114;
 import 'core/services/storage_service.dart' as _i243;
+import 'features/discover/data/repositories/venue_repository.dart' as _i502;
+import 'features/discover/data/repositories/venue_repository_impl.dart'
+    as _i312;
 import 'features/onboarding/data/repositories/auth_repository.dart' as _i874;
 import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
@@ -33,8 +38,14 @@ extension GetItInjectableX on _i174.GetIt {
       environment,
       environmentFilter,
     );
+    gh.lazySingleton<_i448.ApiClient>(() => _i448.ApiClient());
     gh.lazySingleton<_i891.FirebaseService>(() => _i891.FirebaseService());
+    gh.lazySingleton<_i65.LocationService>(() => _i65.LocationService());
     gh.lazySingleton<_i114.PermissionService>(() => _i114.PermissionService());
+    gh.lazySingleton<_i502.VenueRepository>(() => _i312.VenueRepositoryImpl(
+          gh<_i891.FirebaseService>(),
+          gh<_i448.ApiClient>(),
+        ));
     gh.lazySingleton<_i630.AuthService>(
         () => _i630.AuthService(gh<_i891.FirebaseService>()));
     gh.lazySingleton<_i243.StorageService>(
