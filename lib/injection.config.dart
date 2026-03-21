@@ -46,6 +46,11 @@ import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
 import 'features/onboarding/logic/auth_cubit.dart' as _i216;
 import 'features/onboarding/logic/onboarding_cubit.dart' as _i325;
+import 'features/profile/data/repositories/profile_repository.dart' as _i363;
+import 'features/profile/data/repositories/profile_repository_impl.dart'
+    as _i277;
+import 'features/profile/logic/edit_profile_cubit.dart' as _i1068;
+import 'features/profile/logic/profile_cubit.dart' as _i626;
 import 'features/venue/logic/venue_bloc.dart' as _i156;
 import 'features/venue/logic/vibe_picker_cubit.dart' as _i73;
 import 'features/waves/data/repositories/wave_repository.dart' as _i1009;
@@ -95,6 +100,8 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i488.ChatRepository>(),
           gh<_i404.CollabRepository>(),
         ));
+    gh.lazySingleton<_i363.ProfileRepository>(
+        () => _i277.ProfileRepositoryImpl(gh<_i891.FirebaseService>()));
     gh.factory<_i698.WaveActionCubit>(
         () => _i698.WaveActionCubit(gh<_i1009.WaveRepository>()));
     gh.factory<_i936.WavesBloc>(
@@ -118,6 +125,10 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i481.EventCreateCubit>(
         () => _i481.EventCreateCubit(gh<_i422.EventRepository>()));
+    gh.factory<_i1068.EditProfileCubit>(
+        () => _i1068.EditProfileCubit(gh<_i363.ProfileRepository>()));
+    gh.factory<_i626.ProfileCubit>(
+        () => _i626.ProfileCubit(gh<_i363.ProfileRepository>()));
     gh.factory<_i156.VenueBloc>(() => _i156.VenueBloc(
           gh<_i502.VenueRepository>(),
           gh<_i22.CheckInRepository>(),

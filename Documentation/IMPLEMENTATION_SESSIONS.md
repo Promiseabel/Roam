@@ -1772,7 +1772,7 @@ Implement events bottom-up:
 
 ## Phase 6: Profile and Settings
 
-### Session 6.1 -- Profile and Edit Profile Screens [NEXT]
+### Session 6.1 -- Profile and Edit Profile Screens [DONE]
 
 | Field | Value |
 |---|---|
@@ -1859,7 +1859,7 @@ Implement bottom-up:
 
 ---
 
-### Session 6.2 -- Privacy, Notification Settings, and Block/Report
+### Session 6.2 -- Privacy, Notification Settings, and Block/Report [NEXT]
 
 | Field | Value |
 |---|---|
