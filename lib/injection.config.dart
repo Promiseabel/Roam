@@ -17,6 +17,7 @@ import 'core/services/auth_service.dart' as _i630;
 import 'core/services/call_service.dart' as _i784;
 import 'core/services/firebase_service.dart' as _i891;
 import 'core/services/location_service.dart' as _i65;
+import 'core/services/notification_service.dart' as _i1011;
 import 'core/services/permission_service.dart' as _i114;
 import 'core/services/storage_service.dart' as _i243;
 import 'features/chat/data/repositories/chat_repository.dart' as _i488;
@@ -30,6 +31,7 @@ import 'features/collabs/data/repositories/collab_repository.dart' as _i404;
 import 'features/collabs/data/repositories/collab_repository_impl.dart'
     as _i829;
 import 'features/collabs/logic/call_cubit.dart' as _i761;
+import 'features/collabs/logic/collab_badge_cubit.dart' as _i33;
 import 'features/collabs/logic/collab_detail_cubit.dart' as _i634;
 import 'features/collabs/logic/collab_propose_cubit.dart' as _i314;
 import 'features/collabs/logic/collabs_list_cubit.dart' as _i10;
@@ -61,6 +63,7 @@ import 'features/venue/logic/vibe_picker_cubit.dart' as _i73;
 import 'features/waves/data/repositories/wave_repository.dart' as _i1009;
 import 'features/waves/data/repositories/wave_repository_impl.dart' as _i680;
 import 'features/waves/logic/wave_action_cubit.dart' as _i698;
+import 'features/waves/logic/wave_badge_cubit.dart' as _i135;
 import 'features/waves/logic/waves_bloc.dart' as _i936;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -150,6 +153,19 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i314.CollabProposeCubit(gh<_i404.CollabRepository>()));
     gh.factory<_i10.CollabsListCubit>(
         () => _i10.CollabsListCubit(gh<_i404.CollabRepository>()));
+    gh.lazySingleton<_i1011.NotificationService>(
+        () => _i1011.NotificationService(
+              gh<_i891.FirebaseService>(),
+              gh<_i630.AuthService>(),
+            ));
+    gh.factory<_i33.CollabBadgeCubit>(() => _i33.CollabBadgeCubit(
+          gh<_i891.FirebaseService>(),
+          gh<_i630.AuthService>(),
+        ));
+    gh.factory<_i135.WaveBadgeCubit>(() => _i135.WaveBadgeCubit(
+          gh<_i891.FirebaseService>(),
+          gh<_i630.AuthService>(),
+        ));
     gh.factory<_i902.PrivacyCubit>(
         () => _i902.PrivacyCubit(gh<_i874.AuthRepository>()));
     gh.lazySingleton<_i216.AuthCubit>(

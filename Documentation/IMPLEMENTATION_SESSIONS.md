@@ -1943,7 +1943,7 @@ Implement all settings features:
 
 ## Phase 7: Notifications
 
-### Session 7.1 -- FCM Setup and Notification Routing [NEXT]
+### Session 7.1 -- FCM Setup and Notification Routing [DONE]
 
 | Field | Value |
 |---|---|
@@ -2026,7 +2026,7 @@ Implement push notifications:
 
 ---
 
-### Session 7.2 -- Remaining Cloud Functions
+### Session 7.2 -- Remaining Cloud Functions [NEXT]
 
 | Field | Value |
 |---|---|
