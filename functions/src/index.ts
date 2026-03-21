@@ -28,6 +28,13 @@ export { onEventReminder } from "./events/on-event-reminder";
 // ── User Functions ─────────────────────────────────────────────────────────
 export { onUserBlocked } from "./users/on-user-blocked";
 export { onAccountDeletion } from "./users/on-account-deletion";
+export { onUserProfileUpdated } from "./users/on-user-profile-updated";
+
+// ── Venue Functions ─────────────────────────────────────────────────────────
+export { onVenueRefresh } from "./venues/on-venue-refresh";
+
+// ── Cleanup Functions ───────────────────────────────────────────────────────
+export { onHardDeleteCleanup } from "./cleanup/on-hard-delete-cleanup";
 
 // ── Notification Functions ──────────────────────────────────────────────────
 export { onNotificationCreated } from "./notifications/on-notification-created";

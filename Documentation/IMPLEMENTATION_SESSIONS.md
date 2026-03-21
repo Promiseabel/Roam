@@ -2026,7 +2026,7 @@ Implement push notifications:
 
 ---
 
-### Session 7.2 -- Remaining Cloud Functions [NEXT]
+### Session 7.2 -- Remaining Cloud Functions - DONE
 
 | Field | Value |
 |---|---|
@@ -2101,7 +2101,7 @@ Create these Cloud Functions if not already implemented:
 
 ## Phase 8: Polish and QA
 
-### Session 8.1 -- UI Polish Pass
+### Session 8.1 -- UI Polish Pass [NEXT]
 
 | Field | Value |
 |---|---|
