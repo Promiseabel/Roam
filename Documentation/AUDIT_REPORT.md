@@ -164,7 +164,7 @@ The PRD specifies automatic status transitions: Pending -> Confirmed -> Active (
 
 **Recommended Fix:** Add a scheduled Cloud Function `onCollabStatusTransition` that checks for collabs where `status == 'confirmed'` and scheduled time has arrived (-> Active), and where `status == 'active'` and 24 hours have elapsed (-> Done).
 
-**Status:** PARTIALLY ADDRESSED -- SDD Section 5.4b adds `onSpontaneousCollabLifecycle` for spontaneous collab transitions (active -> inactive -> completed). The `onCollabStatusTransition` function for planned collabs (confirmed -> active -> completed) is specified in Session 4.4 of IMPLEMENTATION_SESSIONS.md.
+**Status:** ADDRESSED -- Spontaneous collabs add an `active -> inactive` transition lifecycle handled by the new `onSpontaneousCollabLifecycle` scheduled Cloud Function (every 5min). Planned collab transitions (`confirmed -> active -> completed`) are handled by `onCollabStatusTransition`. See SDD Section 5.4b for the spontaneous lifecycle function specification.
 
 ### W8. [TSD] Event Create Sheet Missing `startsAt` Field
 
