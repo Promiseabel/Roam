@@ -25,5 +25,9 @@ export { generateAgoraToken } from "./calls/generate-agora-token";
 export { onEventExpiry } from "./events/on-event-expiry";
 export { onEventReminder } from "./events/on-event-reminder";
 
+// ── User Functions ─────────────────────────────────────────────────────────
+export { onUserBlocked } from "./users/on-user-blocked";
+export { onAccountDeletion } from "./users/on-account-deletion";
+
 // ── Notification Functions ──────────────────────────────────────────────────
 export { onNotificationCreated } from "./notifications/on-notification-created";

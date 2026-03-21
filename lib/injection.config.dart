@@ -41,11 +41,16 @@ import 'features/discover/logic/map_controller_cubit.dart' as _i403;
 import 'features/events/data/repositories/event_repository.dart' as _i422;
 import 'features/events/data/repositories/event_repository_impl.dart' as _i359;
 import 'features/events/logic/event_create_cubit.dart' as _i481;
+import 'features/notifications/logic/notification_settings_cubit.dart' as _i363;
 import 'features/onboarding/data/repositories/auth_repository.dart' as _i874;
 import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
 import 'features/onboarding/logic/auth_cubit.dart' as _i216;
 import 'features/onboarding/logic/onboarding_cubit.dart' as _i325;
+import 'features/privacy/data/repositories/block_repository.dart' as _i695;
+import 'features/privacy/data/repositories/block_repository_impl.dart' as _i406;
+import 'features/privacy/logic/blocked_users_cubit.dart' as _i93;
+import 'features/privacy/logic/privacy_cubit.dart' as _i902;
 import 'features/profile/data/repositories/profile_repository.dart' as _i363;
 import 'features/profile/data/repositories/profile_repository_impl.dart'
     as _i277;
@@ -70,6 +75,8 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     gh.factory<_i403.MapControllerCubit>(() => _i403.MapControllerCubit());
+    gh.factory<_i363.NotificationSettingsCubit>(
+        () => _i363.NotificationSettingsCubit());
     gh.lazySingleton<_i448.ApiClient>(() => _i448.ApiClient());
     gh.lazySingleton<_i784.CallService>(
       () => _i784.CallService(),
@@ -133,14 +140,22 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i502.VenueRepository>(),
           gh<_i22.CheckInRepository>(),
         ));
+    gh.lazySingleton<_i695.BlockRepository>(() => _i406.BlockRepositoryImpl(
+          gh<_i891.FirebaseService>(),
+          gh<_i630.AuthService>(),
+        ));
     gh.factory<_i634.CollabDetailCubit>(
         () => _i634.CollabDetailCubit(gh<_i404.CollabRepository>()));
     gh.factory<_i314.CollabProposeCubit>(
         () => _i314.CollabProposeCubit(gh<_i404.CollabRepository>()));
     gh.factory<_i10.CollabsListCubit>(
         () => _i10.CollabsListCubit(gh<_i404.CollabRepository>()));
+    gh.factory<_i902.PrivacyCubit>(
+        () => _i902.PrivacyCubit(gh<_i874.AuthRepository>()));
     gh.lazySingleton<_i216.AuthCubit>(
         () => _i216.AuthCubit(gh<_i874.AuthRepository>()));
+    gh.factory<_i93.BlockedUsersCubit>(
+        () => _i93.BlockedUsersCubit(gh<_i695.BlockRepository>()));
     gh.factory<_i325.OnboardingCubit>(() => _i325.OnboardingCubit(
           gh<_i874.AuthRepository>(),
           gh<_i114.PermissionService>(),

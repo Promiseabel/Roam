@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,6 +9,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:roam/core/utils/app_logger.dart';
 import 'package:roam/features/onboarding/logic/auth_cubit.dart';
 import 'package:roam/features/onboarding/logic/auth_state.dart';
 import 'package:roam/features/profile/logic/profile_cubit.dart';
@@ -223,6 +225,14 @@ class _ProfileContent extends StatelessWidget {
                       .animate()
                       .fadeIn(duration: 300.ms, delay: 180.ms)
                       .slideY(begin: 0.03),
+                  const Gap(8),
+
+                  _DeleteAccountTile(
+                    onTap: () => _confirmDeleteAccount(context),
+                  )
+                      .animate()
+                      .fadeIn(duration: 300.ms, delay: 240.ms)
+                      .slideY(begin: 0.03),
 
                   const Gap(48),
                 ],
@@ -232,6 +242,76 @@ class _ProfileContent extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+Future<void> _confirmDeleteAccount(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: ColorTokens.ink3,
+      title: const Text(
+        'Delete your account?',
+        style: TextStyle(
+          fontFamily: 'Syne',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: ColorTokens.cloudWhite,
+        ),
+      ),
+      content: const Text(
+        'This will permanently delete your account, check-ins, waves, and collabs. This action cannot be undone.',
+        style: TextStyle(
+          fontFamily: 'DMSans',
+          fontSize: 14,
+          color: ColorTokens.silver,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(
+              fontFamily: 'DMSans',
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: ColorTokens.silver,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text(
+            'Delete Account',
+            style: TextStyle(
+              fontFamily: 'DMSans',
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: ColorTokens.hotPink,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true || !context.mounted) return;
+
+  try {
+    await HapticFeedback.lightImpact();
+    final callable =
+        FirebaseFunctions.instance.httpsCallable('onAccountDeletion');
+    await callable.call<dynamic>();
+
+    if (context.mounted) {
+      await context.read<AuthCubit>().signOut();
+    }
+  } on Exception catch (e) {
+    AppLogger.error('Delete account failed: $e', tag: 'ProfileScreen');
+    if (context.mounted) {
+      ErrorSnackbar.show(context, 'Failed to delete account. Please try again.');
+    }
   }
 }
 
@@ -258,6 +338,43 @@ class _LogOutTile extends StatelessWidget {
             Gap(12),
             Text(
               'Log out',
+              style: TextStyle(
+                fontFamily: 'DMSans',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: ColorTokens.hotPink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DeleteAccountTile extends StatelessWidget {
+  const _DeleteAccountTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: ColorTokens.inkSurface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Row(
+          children: [
+            Icon(LucideIcons.trash2, size: 20, color: ColorTokens.hotPink),
+            Gap(12),
+            Text(
+              'Delete account',
               style: TextStyle(
                 fontFamily: 'DMSans',
                 fontSize: 14,

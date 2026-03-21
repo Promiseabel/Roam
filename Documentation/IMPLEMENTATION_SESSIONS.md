@@ -1859,7 +1859,7 @@ Implement bottom-up:
 
 ---
 
-### Session 6.2 -- Privacy, Notification Settings, and Block/Report [NEXT]
+### Session 6.2 -- Privacy, Notification Settings, and Block/Report [DONE]
 
 | Field | Value |
 |---|---|
@@ -1943,7 +1943,7 @@ Implement all settings features:
 
 ## Phase 7: Notifications
 
-### Session 7.1 -- FCM Setup and Notification Routing
+### Session 7.1 -- FCM Setup and Notification Routing [NEXT]
 
 | Field | Value |
 |---|---|
