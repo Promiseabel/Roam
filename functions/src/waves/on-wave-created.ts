@@ -94,6 +94,68 @@ export const onWaveCreated = onDocumentCreated(
         }
       });
 
+      // Auto-create spontaneous collab
+      const userIds = [fromUserId, toUserId].sort();
+      const collabRef = db.collection("collabs").doc();
+      const collabId = collabRef.id;
+
+      const now = admin.firestore.Timestamp.now();
+      const twoHoursMs = 2 * 60 * 60 * 1000;
+      const expiresAt = admin.firestore.Timestamp.fromMillis(
+        now.toMillis() + twoHoursMs
+      );
+
+      // Get user photos from wave data
+      const fromUserPhotoUrl =
+        (newWave.fromUserPhotoUrl as string) ?? null;
+      const toUserPhotoUrl =
+        (reciprocalData.fromUserPhotoUrl as string) ?? null;
+      const toUserName = reciprocalFromUserName;
+
+      await collabRef.set({
+        userIds,
+        proposerId: fromUserId,
+        waveId: newWaveId,
+        where: venueName,
+        when: "Now",
+        format: "other",
+        status: "active",
+        origin: "spontaneous",
+        proposerName: fromUserName,
+        recipientName: toUserName,
+        proposerPhotoUrl: fromUserPhotoUrl,
+        recipientPhotoUrl: toUserPhotoUrl,
+        chatId: collabId,
+        note: null,
+        parentCollabId: null,
+        lastMessageText: null,
+        lastMessageAt: null,
+        confirmedAt: null,
+        inactiveAt: null,
+        expiresAt,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        deletedAt: null,
+      });
+
+      // Create system_welcome message
+      await db.collection("messages").add({
+        collabId,
+        senderId: "system",
+        senderName: "Roam",
+        senderPhotoUrl: null,
+        text: `You're both at ${venueName} right now. Say hey!`,
+        type: "system_welcome",
+        imageUrl: null,
+        readAt: null,
+        deletedAt: null,
+        sentAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      logger.info(
+        `Spontaneous collab created: ${collabId} for wave ${newWaveId}`
+      );
+
       // Notify both users about the mutual wave
       await Promise.allSettled([
         createNotification({
@@ -104,6 +166,7 @@ export const onWaveCreated = onDocumentCreated(
           payload: {
             waveId: newWaveId,
             venueId,
+            collabId,
           },
         }),
         createNotification({
@@ -114,6 +177,7 @@ export const onWaveCreated = onDocumentCreated(
           payload: {
             waveId: reciprocalWaveId,
             venueId,
+            collabId,
           },
         }),
       ]);

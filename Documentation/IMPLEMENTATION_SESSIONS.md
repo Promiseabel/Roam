@@ -1513,7 +1513,7 @@ Implement chat bottom-up:
 
 ---
 
-### Session 4.4 -- Collab and Message Cloud Functions [NEXT]
+### Session 4.4 -- Collab and Message Cloud Functions [DONE]
 
 | Field | Value |
 |---|---|
@@ -1609,7 +1609,7 @@ Create and update these Cloud Functions in functions/src/:
 
 ---
 
-### Session 4.5 -- Call and Video Integration
+### Session 4.5 -- Call and Video Integration [NEXT]
 
 | Field | Value |
 |---|---|
