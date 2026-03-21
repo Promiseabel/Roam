@@ -24,6 +24,8 @@ _CollabModel _$CollabModelFromJson(Map<String, dynamic> json) => _CollabModel(
       note: json['note'] as String?,
       proposerPhotoUrl: json['proposerPhotoUrl'] as String?,
       recipientPhotoUrl: json['recipientPhotoUrl'] as String?,
+      origin: json['origin'] as String?,
+      parentCollabId: json['parentCollabId'] as String?,
       lastMessageText: json['lastMessageText'] as String?,
       lastMessageAt: json['lastMessageAt'] == null
           ? null
@@ -31,6 +33,12 @@ _CollabModel _$CollabModelFromJson(Map<String, dynamic> json) => _CollabModel(
       confirmedAt: json['confirmedAt'] == null
           ? null
           : DateTime.parse(json['confirmedAt'] as String),
+      inactiveAt: json['inactiveAt'] == null
+          ? null
+          : DateTime.parse(json['inactiveAt'] as String),
+      expiresAt: json['expiresAt'] == null
+          ? null
+          : DateTime.parse(json['expiresAt'] as String),
       deletedAt: json['deletedAt'] == null
           ? null
           : DateTime.parse(json['deletedAt'] as String),
@@ -54,8 +62,12 @@ Map<String, dynamic> _$CollabModelToJson(_CollabModel instance) =>
       'note': instance.note,
       'proposerPhotoUrl': instance.proposerPhotoUrl,
       'recipientPhotoUrl': instance.recipientPhotoUrl,
+      'origin': instance.origin,
+      'parentCollabId': instance.parentCollabId,
       'lastMessageText': instance.lastMessageText,
       'lastMessageAt': instance.lastMessageAt?.toIso8601String(),
       'confirmedAt': instance.confirmedAt?.toIso8601String(),
+      'inactiveAt': instance.inactiveAt?.toIso8601String(),
+      'expiresAt': instance.expiresAt?.toIso8601String(),
       'deletedAt': instance.deletedAt?.toIso8601String(),
     };

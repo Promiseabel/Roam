@@ -29,4 +29,21 @@ abstract class CollabRepository {
 
   /// Check if an active (non-terminal) collab exists between two users.
   Future<CollabModel?> getActiveCollabBetween(String userId1, String userId2);
+
+  /// Transition a collab to inactive status (e.g. spontaneous collab timed out).
+  Future<void> transitionToInactive(String collabId);
+
+  /// Get the active (non-terminal) collab associated with a specific wave.
+  Future<CollabModel?> getActiveCollabForWave(String waveId);
+
+  /// Create a spontaneous collab from a mutual wave.
+  Future<CollabModel> createSpontaneousCollab({
+    required String waveId,
+    required List<String> userIds,
+    required String user1Name,
+    required String user2Name,
+    required String venueName,
+    String? user1PhotoUrl,
+    String? user2PhotoUrl,
+  });
 }

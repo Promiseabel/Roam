@@ -3,6 +3,7 @@ enum CollabStatus {
   pending('Pending'),
   confirmed('Confirmed'),
   active('Active'),
+  inactive('Inactive'),
   completed('Completed'),
   declined('Declined'),
   cancelled('Cancelled');

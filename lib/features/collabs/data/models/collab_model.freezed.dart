@@ -30,9 +30,13 @@ mixin _$CollabModel {
   String? get note;
   String? get proposerPhotoUrl;
   String? get recipientPhotoUrl;
+  String? get origin;
+  String? get parentCollabId;
   String? get lastMessageText;
   DateTime? get lastMessageAt;
   DateTime? get confirmedAt;
+  DateTime? get inactiveAt;
+  DateTime? get expiresAt;
   DateTime? get deletedAt;
 
   /// Create a copy of CollabModel
@@ -73,12 +77,19 @@ mixin _$CollabModel {
                 other.proposerPhotoUrl == proposerPhotoUrl) &&
             (identical(other.recipientPhotoUrl, recipientPhotoUrl) ||
                 other.recipientPhotoUrl == recipientPhotoUrl) &&
+            (identical(other.origin, origin) || other.origin == origin) &&
+            (identical(other.parentCollabId, parentCollabId) ||
+                other.parentCollabId == parentCollabId) &&
             (identical(other.lastMessageText, lastMessageText) ||
                 other.lastMessageText == lastMessageText) &&
             (identical(other.lastMessageAt, lastMessageAt) ||
                 other.lastMessageAt == lastMessageAt) &&
             (identical(other.confirmedAt, confirmedAt) ||
                 other.confirmedAt == confirmedAt) &&
+            (identical(other.inactiveAt, inactiveAt) ||
+                other.inactiveAt == inactiveAt) &&
+            (identical(other.expiresAt, expiresAt) ||
+                other.expiresAt == expiresAt) &&
             (identical(other.deletedAt, deletedAt) ||
                 other.deletedAt == deletedAt));
   }
@@ -103,15 +114,19 @@ mixin _$CollabModel {
         note,
         proposerPhotoUrl,
         recipientPhotoUrl,
+        origin,
+        parentCollabId,
         lastMessageText,
         lastMessageAt,
         confirmedAt,
+        inactiveAt,
+        expiresAt,
         deletedAt
       ]);
 
   @override
   String toString() {
-    return 'CollabModel(id: $id, userIds: $userIds, proposerId: $proposerId, waveId: $waveId, where: $where, when: $when, format: $format, status: $status, proposerName: $proposerName, recipientName: $recipientName, chatId: $chatId, createdAt: $createdAt, updatedAt: $updatedAt, note: $note, proposerPhotoUrl: $proposerPhotoUrl, recipientPhotoUrl: $recipientPhotoUrl, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, confirmedAt: $confirmedAt, deletedAt: $deletedAt)';
+    return 'CollabModel(id: $id, userIds: $userIds, proposerId: $proposerId, waveId: $waveId, where: $where, when: $when, format: $format, status: $status, proposerName: $proposerName, recipientName: $recipientName, chatId: $chatId, createdAt: $createdAt, updatedAt: $updatedAt, note: $note, proposerPhotoUrl: $proposerPhotoUrl, recipientPhotoUrl: $recipientPhotoUrl, origin: $origin, parentCollabId: $parentCollabId, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, confirmedAt: $confirmedAt, inactiveAt: $inactiveAt, expiresAt: $expiresAt, deletedAt: $deletedAt)';
   }
 }
 
@@ -138,9 +153,13 @@ abstract mixin class $CollabModelCopyWith<$Res> {
       String? note,
       String? proposerPhotoUrl,
       String? recipientPhotoUrl,
+      String? origin,
+      String? parentCollabId,
       String? lastMessageText,
       DateTime? lastMessageAt,
       DateTime? confirmedAt,
+      DateTime? inactiveAt,
+      DateTime? expiresAt,
       DateTime? deletedAt});
 }
 
@@ -172,9 +191,13 @@ class _$CollabModelCopyWithImpl<$Res> implements $CollabModelCopyWith<$Res> {
     Object? note = freezed,
     Object? proposerPhotoUrl = freezed,
     Object? recipientPhotoUrl = freezed,
+    Object? origin = freezed,
+    Object? parentCollabId = freezed,
     Object? lastMessageText = freezed,
     Object? lastMessageAt = freezed,
     Object? confirmedAt = freezed,
+    Object? inactiveAt = freezed,
+    Object? expiresAt = freezed,
     Object? deletedAt = freezed,
   }) {
     return _then(_self.copyWith(
@@ -242,6 +265,14 @@ class _$CollabModelCopyWithImpl<$Res> implements $CollabModelCopyWith<$Res> {
           ? _self.recipientPhotoUrl
           : recipientPhotoUrl // ignore: cast_nullable_to_non_nullable
               as String?,
+      origin: freezed == origin
+          ? _self.origin
+          : origin // ignore: cast_nullable_to_non_nullable
+              as String?,
+      parentCollabId: freezed == parentCollabId
+          ? _self.parentCollabId
+          : parentCollabId // ignore: cast_nullable_to_non_nullable
+              as String?,
       lastMessageText: freezed == lastMessageText
           ? _self.lastMessageText
           : lastMessageText // ignore: cast_nullable_to_non_nullable
@@ -253,6 +284,14 @@ class _$CollabModelCopyWithImpl<$Res> implements $CollabModelCopyWith<$Res> {
       confirmedAt: freezed == confirmedAt
           ? _self.confirmedAt
           : confirmedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      inactiveAt: freezed == inactiveAt
+          ? _self.inactiveAt
+          : inactiveAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      expiresAt: freezed == expiresAt
+          ? _self.expiresAt
+          : expiresAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       deletedAt: freezed == deletedAt
           ? _self.deletedAt
@@ -372,9 +411,13 @@ extension CollabModelPatterns on CollabModel {
             String? note,
             String? proposerPhotoUrl,
             String? recipientPhotoUrl,
+            String? origin,
+            String? parentCollabId,
             String? lastMessageText,
             DateTime? lastMessageAt,
             DateTime? confirmedAt,
+            DateTime? inactiveAt,
+            DateTime? expiresAt,
             DateTime? deletedAt)?
         $default, {
     required TResult orElse(),
@@ -399,9 +442,13 @@ extension CollabModelPatterns on CollabModel {
             _that.note,
             _that.proposerPhotoUrl,
             _that.recipientPhotoUrl,
+            _that.origin,
+            _that.parentCollabId,
             _that.lastMessageText,
             _that.lastMessageAt,
             _that.confirmedAt,
+            _that.inactiveAt,
+            _that.expiresAt,
             _that.deletedAt);
       case _:
         return orElse();
@@ -440,9 +487,13 @@ extension CollabModelPatterns on CollabModel {
             String? note,
             String? proposerPhotoUrl,
             String? recipientPhotoUrl,
+            String? origin,
+            String? parentCollabId,
             String? lastMessageText,
             DateTime? lastMessageAt,
             DateTime? confirmedAt,
+            DateTime? inactiveAt,
+            DateTime? expiresAt,
             DateTime? deletedAt)
         $default,
   ) {
@@ -466,9 +517,13 @@ extension CollabModelPatterns on CollabModel {
             _that.note,
             _that.proposerPhotoUrl,
             _that.recipientPhotoUrl,
+            _that.origin,
+            _that.parentCollabId,
             _that.lastMessageText,
             _that.lastMessageAt,
             _that.confirmedAt,
+            _that.inactiveAt,
+            _that.expiresAt,
             _that.deletedAt);
       case _:
         throw StateError('Unexpected subclass');
@@ -506,9 +561,13 @@ extension CollabModelPatterns on CollabModel {
             String? note,
             String? proposerPhotoUrl,
             String? recipientPhotoUrl,
+            String? origin,
+            String? parentCollabId,
             String? lastMessageText,
             DateTime? lastMessageAt,
             DateTime? confirmedAt,
+            DateTime? inactiveAt,
+            DateTime? expiresAt,
             DateTime? deletedAt)?
         $default,
   ) {
@@ -532,9 +591,13 @@ extension CollabModelPatterns on CollabModel {
             _that.note,
             _that.proposerPhotoUrl,
             _that.recipientPhotoUrl,
+            _that.origin,
+            _that.parentCollabId,
             _that.lastMessageText,
             _that.lastMessageAt,
             _that.confirmedAt,
+            _that.inactiveAt,
+            _that.expiresAt,
             _that.deletedAt);
       case _:
         return null;
@@ -562,9 +625,13 @@ class _CollabModel implements CollabModel {
       this.note,
       this.proposerPhotoUrl,
       this.recipientPhotoUrl,
+      this.origin,
+      this.parentCollabId,
       this.lastMessageText,
       this.lastMessageAt,
       this.confirmedAt,
+      this.inactiveAt,
+      this.expiresAt,
       this.deletedAt})
       : _userIds = userIds;
   factory _CollabModel.fromJson(Map<String, dynamic> json) =>
@@ -609,11 +676,19 @@ class _CollabModel implements CollabModel {
   @override
   final String? recipientPhotoUrl;
   @override
+  final String? origin;
+  @override
+  final String? parentCollabId;
+  @override
   final String? lastMessageText;
   @override
   final DateTime? lastMessageAt;
   @override
   final DateTime? confirmedAt;
+  @override
+  final DateTime? inactiveAt;
+  @override
+  final DateTime? expiresAt;
   @override
   final DateTime? deletedAt;
 
@@ -660,12 +735,19 @@ class _CollabModel implements CollabModel {
                 other.proposerPhotoUrl == proposerPhotoUrl) &&
             (identical(other.recipientPhotoUrl, recipientPhotoUrl) ||
                 other.recipientPhotoUrl == recipientPhotoUrl) &&
+            (identical(other.origin, origin) || other.origin == origin) &&
+            (identical(other.parentCollabId, parentCollabId) ||
+                other.parentCollabId == parentCollabId) &&
             (identical(other.lastMessageText, lastMessageText) ||
                 other.lastMessageText == lastMessageText) &&
             (identical(other.lastMessageAt, lastMessageAt) ||
                 other.lastMessageAt == lastMessageAt) &&
             (identical(other.confirmedAt, confirmedAt) ||
                 other.confirmedAt == confirmedAt) &&
+            (identical(other.inactiveAt, inactiveAt) ||
+                other.inactiveAt == inactiveAt) &&
+            (identical(other.expiresAt, expiresAt) ||
+                other.expiresAt == expiresAt) &&
             (identical(other.deletedAt, deletedAt) ||
                 other.deletedAt == deletedAt));
   }
@@ -690,15 +772,19 @@ class _CollabModel implements CollabModel {
         note,
         proposerPhotoUrl,
         recipientPhotoUrl,
+        origin,
+        parentCollabId,
         lastMessageText,
         lastMessageAt,
         confirmedAt,
+        inactiveAt,
+        expiresAt,
         deletedAt
       ]);
 
   @override
   String toString() {
-    return 'CollabModel(id: $id, userIds: $userIds, proposerId: $proposerId, waveId: $waveId, where: $where, when: $when, format: $format, status: $status, proposerName: $proposerName, recipientName: $recipientName, chatId: $chatId, createdAt: $createdAt, updatedAt: $updatedAt, note: $note, proposerPhotoUrl: $proposerPhotoUrl, recipientPhotoUrl: $recipientPhotoUrl, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, confirmedAt: $confirmedAt, deletedAt: $deletedAt)';
+    return 'CollabModel(id: $id, userIds: $userIds, proposerId: $proposerId, waveId: $waveId, where: $where, when: $when, format: $format, status: $status, proposerName: $proposerName, recipientName: $recipientName, chatId: $chatId, createdAt: $createdAt, updatedAt: $updatedAt, note: $note, proposerPhotoUrl: $proposerPhotoUrl, recipientPhotoUrl: $recipientPhotoUrl, origin: $origin, parentCollabId: $parentCollabId, lastMessageText: $lastMessageText, lastMessageAt: $lastMessageAt, confirmedAt: $confirmedAt, inactiveAt: $inactiveAt, expiresAt: $expiresAt, deletedAt: $deletedAt)';
   }
 }
 
@@ -727,9 +813,13 @@ abstract mixin class _$CollabModelCopyWith<$Res>
       String? note,
       String? proposerPhotoUrl,
       String? recipientPhotoUrl,
+      String? origin,
+      String? parentCollabId,
       String? lastMessageText,
       DateTime? lastMessageAt,
       DateTime? confirmedAt,
+      DateTime? inactiveAt,
+      DateTime? expiresAt,
       DateTime? deletedAt});
 }
 
@@ -761,9 +851,13 @@ class __$CollabModelCopyWithImpl<$Res> implements _$CollabModelCopyWith<$Res> {
     Object? note = freezed,
     Object? proposerPhotoUrl = freezed,
     Object? recipientPhotoUrl = freezed,
+    Object? origin = freezed,
+    Object? parentCollabId = freezed,
     Object? lastMessageText = freezed,
     Object? lastMessageAt = freezed,
     Object? confirmedAt = freezed,
+    Object? inactiveAt = freezed,
+    Object? expiresAt = freezed,
     Object? deletedAt = freezed,
   }) {
     return _then(_CollabModel(
@@ -831,6 +925,14 @@ class __$CollabModelCopyWithImpl<$Res> implements _$CollabModelCopyWith<$Res> {
           ? _self.recipientPhotoUrl
           : recipientPhotoUrl // ignore: cast_nullable_to_non_nullable
               as String?,
+      origin: freezed == origin
+          ? _self.origin
+          : origin // ignore: cast_nullable_to_non_nullable
+              as String?,
+      parentCollabId: freezed == parentCollabId
+          ? _self.parentCollabId
+          : parentCollabId // ignore: cast_nullable_to_non_nullable
+              as String?,
       lastMessageText: freezed == lastMessageText
           ? _self.lastMessageText
           : lastMessageText // ignore: cast_nullable_to_non_nullable
@@ -842,6 +944,14 @@ class __$CollabModelCopyWithImpl<$Res> implements _$CollabModelCopyWith<$Res> {
       confirmedAt: freezed == confirmedAt
           ? _self.confirmedAt
           : confirmedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      inactiveAt: freezed == inactiveAt
+          ? _self.inactiveAt
+          : inactiveAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      expiresAt: freezed == expiresAt
+          ? _self.expiresAt
+          : expiresAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       deletedAt: freezed == deletedAt
           ? _self.deletedAt

@@ -13,6 +13,7 @@ abstract class CollabProposal with _$CollabProposal {
     required String when,
     required String format,
     String? note,
+    String? parentCollabId,
   }) = _CollabProposal;
 
   factory CollabProposal.fromJson(Map<String, dynamic> json) =>

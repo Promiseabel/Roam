@@ -31,15 +31,21 @@ class CollabsListCubit extends HydratedCubit<CollabsListState> {
     unawaited(_subscription?.cancel());
     _subscription = _collabRepository.getCollabsForUser(userId).listen(
       (collabs) {
-        final pending = collabs.where((c) => c.isPending).toList();
-        final active = collabs
-            .where((c) => c.isConfirmed || c.isActive)
+        final now = collabs
+            .where((c) => c.isSpontaneous && c.isActive)
             .toList();
+        final planned = collabs
+            .where((c) =>
+                c.isPlanned &&
+                (c.isPending || c.isConfirmed || c.isActive),)
+            .toList();
+        final recent = collabs.where((c) => c.isInactive).toList();
         final past = collabs.where((c) => c.isDone).toList();
 
         emit(CollabsListState.loaded(
-          pending: pending,
-          active: active,
+          now: now,
+          planned: planned,
+          recent: recent,
           past: past,
         ),);
       },
@@ -60,12 +66,14 @@ class CollabsListCubit extends HydratedCubit<CollabsListState> {
     try {
       final type = json['type'] as String?;
       if (type == 'loaded') {
-        final pending = _deserializeList(json['pending'] as String?);
-        final active = _deserializeList(json['active'] as String?);
+        final now = _deserializeList(json['now'] as String?);
+        final planned = _deserializeList(json['planned'] as String?);
+        final recent = _deserializeList(json['recent'] as String?);
         final past = _deserializeList(json['past'] as String?);
         return CollabsListState.loaded(
-          pending: pending,
-          active: active,
+          now: now,
+          planned: planned,
+          recent: recent,
           past: past,
         );
       }
@@ -82,10 +90,11 @@ class CollabsListCubit extends HydratedCubit<CollabsListState> {
   @override
   Map<String, dynamic>? toJson(CollabsListState state) {
     return state.maybeWhen(
-      loaded: (pending, active, past) => {
+      loaded: (now, planned, recent, past) => {
             'type': 'loaded',
-            'pending': jsonEncode(pending.map((c) => c.toJson()).toList()),
-            'active': jsonEncode(active.map((c) => c.toJson()).toList()),
+            'now': jsonEncode(now.map((c) => c.toJson()).toList()),
+            'planned': jsonEncode(planned.map((c) => c.toJson()).toList()),
+            'recent': jsonEncode(recent.map((c) => c.toJson()).toList()),
             'past': jsonEncode(past.map((c) => c.toJson()).toList()),
           },
       orElse: () => null,

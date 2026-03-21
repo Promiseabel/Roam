@@ -20,6 +20,7 @@ mixin _$CollabProposal {
   String get when;
   String get format;
   String? get note;
+  String? get parentCollabId;
 
   /// Create a copy of CollabProposal
   /// with the given fields replaced by the non-null parameter values.
@@ -43,17 +44,19 @@ mixin _$CollabProposal {
             (identical(other.where, where) || other.where == where) &&
             (identical(other.when, when) || other.when == when) &&
             (identical(other.format, format) || other.format == format) &&
-            (identical(other.note, note) || other.note == note));
+            (identical(other.note, note) || other.note == note) &&
+            (identical(other.parentCollabId, parentCollabId) ||
+                other.parentCollabId == parentCollabId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, toUserId, waveId, where, when, format, note);
+  int get hashCode => Object.hash(
+      runtimeType, toUserId, waveId, where, when, format, note, parentCollabId);
 
   @override
   String toString() {
-    return 'CollabProposal(toUserId: $toUserId, waveId: $waveId, where: $where, when: $when, format: $format, note: $note)';
+    return 'CollabProposal(toUserId: $toUserId, waveId: $waveId, where: $where, when: $when, format: $format, note: $note, parentCollabId: $parentCollabId)';
   }
 }
 
@@ -69,7 +72,8 @@ abstract mixin class $CollabProposalCopyWith<$Res> {
       String where,
       String when,
       String format,
-      String? note});
+      String? note,
+      String? parentCollabId});
 }
 
 /// @nodoc
@@ -91,6 +95,7 @@ class _$CollabProposalCopyWithImpl<$Res>
     Object? when = null,
     Object? format = null,
     Object? note = freezed,
+    Object? parentCollabId = freezed,
   }) {
     return _then(_self.copyWith(
       toUserId: null == toUserId
@@ -116,6 +121,10 @@ class _$CollabProposalCopyWithImpl<$Res>
       note: freezed == note
           ? _self.note
           : note // ignore: cast_nullable_to_non_nullable
+              as String?,
+      parentCollabId: freezed == parentCollabId
+          ? _self.parentCollabId
+          : parentCollabId // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
@@ -215,7 +224,7 @@ extension CollabProposalPatterns on CollabProposal {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
     TResult Function(String toUserId, String waveId, String where, String when,
-            String format, String? note)?
+            String format, String? note, String? parentCollabId)?
         $default, {
     required TResult orElse(),
   }) {
@@ -223,7 +232,7 @@ extension CollabProposalPatterns on CollabProposal {
     switch (_that) {
       case _CollabProposal() when $default != null:
         return $default(_that.toUserId, _that.waveId, _that.where, _that.when,
-            _that.format, _that.note);
+            _that.format, _that.note, _that.parentCollabId);
       case _:
         return orElse();
     }
@@ -245,14 +254,14 @@ extension CollabProposalPatterns on CollabProposal {
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
     TResult Function(String toUserId, String waveId, String where, String when,
-            String format, String? note)
+            String format, String? note, String? parentCollabId)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _CollabProposal():
         return $default(_that.toUserId, _that.waveId, _that.where, _that.when,
-            _that.format, _that.note);
+            _that.format, _that.note, _that.parentCollabId);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -273,14 +282,14 @@ extension CollabProposalPatterns on CollabProposal {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
     TResult? Function(String toUserId, String waveId, String where, String when,
-            String format, String? note)?
+            String format, String? note, String? parentCollabId)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _CollabProposal() when $default != null:
         return $default(_that.toUserId, _that.waveId, _that.where, _that.when,
-            _that.format, _that.note);
+            _that.format, _that.note, _that.parentCollabId);
       case _:
         return null;
     }
@@ -296,7 +305,8 @@ class _CollabProposal implements CollabProposal {
       required this.where,
       required this.when,
       required this.format,
-      this.note});
+      this.note,
+      this.parentCollabId});
   factory _CollabProposal.fromJson(Map<String, dynamic> json) =>
       _$CollabProposalFromJson(json);
 
@@ -312,6 +322,8 @@ class _CollabProposal implements CollabProposal {
   final String format;
   @override
   final String? note;
+  @override
+  final String? parentCollabId;
 
   /// Create a copy of CollabProposal
   /// with the given fields replaced by the non-null parameter values.
@@ -339,17 +351,19 @@ class _CollabProposal implements CollabProposal {
             (identical(other.where, where) || other.where == where) &&
             (identical(other.when, when) || other.when == when) &&
             (identical(other.format, format) || other.format == format) &&
-            (identical(other.note, note) || other.note == note));
+            (identical(other.note, note) || other.note == note) &&
+            (identical(other.parentCollabId, parentCollabId) ||
+                other.parentCollabId == parentCollabId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, toUserId, waveId, where, when, format, note);
+  int get hashCode => Object.hash(
+      runtimeType, toUserId, waveId, where, when, format, note, parentCollabId);
 
   @override
   String toString() {
-    return 'CollabProposal(toUserId: $toUserId, waveId: $waveId, where: $where, when: $when, format: $format, note: $note)';
+    return 'CollabProposal(toUserId: $toUserId, waveId: $waveId, where: $where, when: $when, format: $format, note: $note, parentCollabId: $parentCollabId)';
   }
 }
 
@@ -367,7 +381,8 @@ abstract mixin class _$CollabProposalCopyWith<$Res>
       String where,
       String when,
       String format,
-      String? note});
+      String? note,
+      String? parentCollabId});
 }
 
 /// @nodoc
@@ -389,6 +404,7 @@ class __$CollabProposalCopyWithImpl<$Res>
     Object? when = null,
     Object? format = null,
     Object? note = freezed,
+    Object? parentCollabId = freezed,
   }) {
     return _then(_CollabProposal(
       toUserId: null == toUserId
@@ -414,6 +430,10 @@ class __$CollabProposalCopyWithImpl<$Res>
       note: freezed == note
           ? _self.note
           : note // ignore: cast_nullable_to_non_nullable
+              as String?,
+      parentCollabId: freezed == parentCollabId
+          ? _self.parentCollabId
+          : parentCollabId // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }

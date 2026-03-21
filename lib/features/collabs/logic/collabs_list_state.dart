@@ -9,8 +9,9 @@ sealed class CollabsListState with _$CollabsListState {
   const factory CollabsListState.initial() = CollabsListInitial;
   const factory CollabsListState.loading() = CollabsListLoading;
   const factory CollabsListState.loaded({
-    required List<CollabModel> pending,
-    required List<CollabModel> active,
+    required List<CollabModel> now,
+    required List<CollabModel> planned,
+    required List<CollabModel> recent,
     required List<CollabModel> past,
   }) = CollabsListLoaded;
   const factory CollabsListState.error(String message) = CollabsListError;

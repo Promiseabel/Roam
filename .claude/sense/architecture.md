@@ -131,7 +131,7 @@ Wraps `StatefulNavigationShell` in a `Scaffold` with `BottomNavigationBar`. Re-t
 **Branch 2 -- Collabs**:
 ```
 /collabs                        CollabsListScreen (tab root, NoTransitionPage)
-/collabs/propose/:waveId        CollabProposeScreen (slide transition, root navigator)
+/collabs/plan/:context          PlanSomethingScreen (slide transition, root navigator)
 /collabs/incoming/:collabId     CollabIncomingScreen (slide transition, root navigator)
 /collabs/confirmed/:collabId    CollabConfirmedScreen (slide transition, root navigator)
 /collabs/:collabId/chat         ChatScreen (slide transition, root navigator)

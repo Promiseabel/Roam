@@ -27,9 +27,13 @@ abstract class CollabModel with _$CollabModel {
     String? note,
     String? proposerPhotoUrl,
     String? recipientPhotoUrl,
+    String? origin,
+    String? parentCollabId,
     String? lastMessageText,
     DateTime? lastMessageAt,
     DateTime? confirmedAt,
+    DateTime? inactiveAt,
+    DateTime? expiresAt,
     DateTime? deletedAt,
   }) = _CollabModel;
 
@@ -61,11 +65,15 @@ extension CollabModelFirestore on CollabModel {
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ??
           DateTime.fromMillisecondsSinceEpoch(0),
       note: data['note'] as String?,
+      origin: data['origin'] as String?,
+      parentCollabId: data['parentCollabId'] as String?,
       proposerPhotoUrl: data['proposerPhotoUrl'] as String?,
       recipientPhotoUrl: data['recipientPhotoUrl'] as String?,
       lastMessageText: data['lastMessageText'] as String?,
       lastMessageAt: (data['lastMessageAt'] as Timestamp?)?.toDate(),
       confirmedAt: (data['confirmedAt'] as Timestamp?)?.toDate(),
+      inactiveAt: (data['inactiveAt'] as Timestamp?)?.toDate(),
+      expiresAt: (data['expiresAt'] as Timestamp?)?.toDate(),
       deletedAt: (data['deletedAt'] as Timestamp?)?.toDate(),
     );
   }
@@ -86,9 +94,13 @@ extension CollabModelFirestore on CollabModel {
       'recipientPhotoUrl': recipientPhotoUrl,
       'chatId': chatId,
       if (note != null) 'note': note,
+      if (origin != null) 'origin': origin,
+      if (parentCollabId != null) 'parentCollabId': parentCollabId,
       'lastMessageText': null,
       'lastMessageAt': null,
       'confirmedAt': null,
+      'inactiveAt': null,
+      if (expiresAt != null) 'expiresAt': Timestamp.fromDate(expiresAt!),
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
       'deletedAt': null,
@@ -111,10 +123,25 @@ extension CollabModelHelpers on CollabModel {
   /// Whether this collab is currently active (time has arrived).
   bool get isActive => status == 'active';
 
+  /// Whether this collab is inactive (spontaneous collab that timed out).
+  bool get isInactive => status == 'inactive';
+
   /// Whether this collab is in a terminal state.
   bool get isDone =>
       status == 'completed' || status == 'declined' || status == 'cancelled';
 
-  /// Whether chat is enabled (confirmed or active collabs).
+  /// Whether this collab originated from a spontaneous mutual wave.
+  bool get isSpontaneous => origin == 'spontaneous';
+
+  /// Whether this collab is a planned proposal (or legacy collab without origin).
+  bool get isPlanned => origin == 'planned' || origin == null;
+
+  /// Whether chat is enabled for read-write (confirmed or active collabs).
   bool get isChatEnabled => isConfirmed || isActive;
+
+  /// Whether chat is read-only (inactive or completed collabs).
+  bool get isChatReadOnly => isInactive || status == 'completed';
+
+  /// Whether chat is accessible at all (read-write or read-only).
+  bool get isChatAccessible => isChatEnabled || isChatReadOnly;
 }

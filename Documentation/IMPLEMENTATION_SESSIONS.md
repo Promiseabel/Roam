@@ -1185,9 +1185,9 @@ Do NOT deploy yet — just create and compile the functions.
 
 ## Phase 4: Collab and Chat
 
-### Session 4.1 -- Collab System Data and Logic - DONE -- NEEDS UPDATE
+### Session 4.1 -- Collab System Data and Logic [DONE]
 
-**Status: DONE -- NEEDS UPDATE for spontaneous collab flow**
+**Status: DONE**
 
 Required updates to existing implementation:
 - Add new fields to CollabModel: `origin` (CollabOrigin enum), `inactiveAt`, `expiresAt`, `parentCollabId`
@@ -1297,7 +1297,7 @@ Implement collabs bottom-up:
 
 ---
 
-### Session 4.2 -- Collab Screens [NEXT]
+### Session 4.2 -- Collab Screens [DONE]
 
 | Field | Value |
 |---|---|
@@ -1407,7 +1407,7 @@ Implement all screens:
 
 ---
 
-### Session 4.3 -- Chat System
+### Session 4.3 -- Chat System [NEXT]
 
 | Field | Value |
 |---|---|

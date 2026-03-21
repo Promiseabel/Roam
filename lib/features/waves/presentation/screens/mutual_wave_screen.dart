@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:roam/shared/theme/color_tokens.dart';
-import 'package:roam/shared/widgets/brand_gradient_button.dart';
 import 'package:roam/shared/widgets/user_avatar.dart';
 
-/// Mutual wave celebration screen -- unlocks the Collab CTA.
+/// Mutual wave celebration screen — auto-navigates to chat.
 ///
 /// Shown when a wave becomes mutual (both users waved at each other).
-/// Presents an animated celebration with avatars, a glow ring,
-/// and the option to propose a Collab or skip.
-class MutualWaveScreen extends StatelessWidget {
+/// Presents an animated celebration with avatars and a glow ring,
+/// then auto-navigates to the spontaneous collab chat after 2s.
+class MutualWaveScreen extends StatefulWidget {
   const MutualWaveScreen({
     required this.waveId,
+    required this.collabId,
     required this.otherUserName,
     this.otherUserPhotoUrl,
     this.currentUserPhotoUrl,
@@ -23,9 +22,29 @@ class MutualWaveScreen extends StatelessWidget {
   });
 
   final String waveId;
+  final String collabId;
   final String otherUserName;
   final String? otherUserPhotoUrl;
   final String? currentUserPhotoUrl;
+
+  @override
+  State<MutualWaveScreen> createState() => _MutualWaveScreenState();
+}
+
+class _MutualWaveScreenState extends State<MutualWaveScreen> {
+  bool _navigated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Auto-navigate to chat after 2s celebration
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      if (mounted && !_navigated) {
+        _navigated = true;
+        context.go('/collabs/${widget.collabId}/chat');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +54,13 @@ class MutualWaveScreen extends StatelessWidget {
       body: SafeArea(
         child: Semantics(
           label:
-              'Mutual wave with $otherUserName. You can now propose a collab.',
+              'Mutual wave with ${widget.otherUserName}. Chat is now open. Navigating to chat.',
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // -- Celebration container with Mint glow ring --
-                _buildGlowRing(context),
+                _buildGlowRing(),
                 const Gap(32),
 
                 // -- Title --
@@ -61,7 +80,7 @@ class MutualWaveScreen extends StatelessWidget {
 
                 // -- Description --
                 Text(
-                  'You and $otherUserName both waved.',
+                  'You and ${widget.otherUserName} both waved. Chat is now open!',
                   style: const TextStyle(
                     fontFamily: 'DMSans',
                     fontSize: 16,
@@ -70,95 +89,6 @@ class MutualWaveScreen extends StatelessWidget {
                   ),
                   textAlign: TextAlign.center,
                 ).animate().fadeIn(delay: 1000.ms, duration: 300.ms),
-                const Gap(4),
-                const Text(
-                  'Want to make it a Collab?',
-                  style: TextStyle(
-                    fontFamily: 'DMSans',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                    color: ColorTokens.silver,
-                  ),
-                  textAlign: TextAlign.center,
-                ).animate().fadeIn(delay: 1000.ms, duration: 300.ms),
-                const Gap(40),
-
-                // -- CTA button --
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Semantics(
-                      label: 'Propose a collab with $otherUserName',
-                      button: true,
-                      child: BrandGradientButton(
-                        key: const ValueKey('propose_collab_cta'),
-                        label: 'Propose a Collab',
-                        icon: LucideIcons.users,
-                        onTap: () => context.push('/collabs/propose/$waveId'),
-                      ),
-                    ),
-                  ),
-                )
-                    .animate()
-                    .fadeIn(delay: 1200.ms, duration: 400.ms)
-                    .slideY(begin: 0.1, end: 0),
-                const Gap(12),
-
-                // -- "or" divider --
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          color: ColorTokens.ink3,
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          'or',
-                          style: TextStyle(
-                            fontFamily: 'DMSans',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: ColorTokens.silver,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          color: ColorTokens.ink3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ).animate().fadeIn(delay: 1400.ms, duration: 300.ms),
-                const Gap(12),
-
-                // -- Skip button --
-                Semantics(
-                  label: 'Skip proposing a collab for now',
-                  button: true,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
-                    child: const Text(
-                      'Skip for now',
-                      style: TextStyle(
-                        fontFamily: 'DMSans',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: ColorTokens.silver,
-                      ),
-                    ),
-                  ),
-                ).animate().fadeIn(delay: 1400.ms, duration: 300.ms),
               ],
             ),
           ),
@@ -169,7 +99,7 @@ class MutualWaveScreen extends StatelessWidget {
 
   /// Builds the 160x160 celebration container with a pulsing Mint glow ring,
   /// overlapping user avatars, and an animated handshake emoji.
-  Widget _buildGlowRing(BuildContext context) {
+  Widget _buildGlowRing() {
     return SizedBox(
       width: 160,
       height: 160,
@@ -210,14 +140,17 @@ class MutualWaveScreen extends StatelessWidget {
             children: [
               // Current user avatar
               UserAvatar(
-                imageUrl: currentUserPhotoUrl,
+                imageUrl: widget.currentUserPhotoUrl,
                 radius: 24,
                 borderColor: ColorTokens.roamCoral,
                 borderWidth: 2,
               )
                   .animate()
                   .fadeIn(duration: 300.ms)
-                  .scale(begin: const Offset(0.8, 0.8), end: const Offset(1, 1)),
+                  .scale(
+                    begin: const Offset(0.8, 0.8),
+                    end: const Offset(1, 1),
+                  ),
 
               // Handshake emoji with elastic entrance
               Transform.translate(
@@ -238,14 +171,17 @@ class MutualWaveScreen extends StatelessWidget {
 
               // Other user avatar
               UserAvatar(
-                imageUrl: otherUserPhotoUrl,
+                imageUrl: widget.otherUserPhotoUrl,
                 radius: 24,
                 borderColor: ColorTokens.roamCoral,
                 borderWidth: 2,
               )
                   .animate()
                   .fadeIn(duration: 300.ms)
-                  .scale(begin: const Offset(0.8, 0.8), end: const Offset(1, 1)),
+                  .scale(
+                    begin: const Offset(0.8, 0.8),
+                    end: const Offset(1, 1),
+                  ),
             ],
           ),
         ],

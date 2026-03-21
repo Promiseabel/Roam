@@ -85,6 +85,8 @@ class CollabRepositoryImpl implements CollabRepository {
         when: proposal.when,
         format: proposal.format,
         status: 'pending',
+        origin: 'planned',
+        parentCollabId: proposal.parentCollabId,
         proposerName: currentUser.firstName,
         proposerPhotoUrl: currentUser.photoUrl,
         recipientName: recipientName,
@@ -236,5 +238,111 @@ class CollabRepositoryImpl implements CollabRepository {
         .toList();
 
     return activeCollabs.isEmpty ? null : activeCollabs.first;
+  }
+
+  @override
+  Future<void> transitionToInactive(String collabId) async {
+    try {
+      await _collabsRef.doc(collabId).update({
+        'status': 'inactive',
+        'inactiveAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      AppLogger.info('Collab transitioned to inactive: $collabId', tag: _tag);
+    } on Exception catch (e) {
+      AppLogger.error(
+        'transitionToInactive failed: $e',
+        tag: _tag,
+        error: e,
+      );
+      throw AppException.server(
+        message: 'Failed to deactivate Collab: $e',
+      );
+    }
+  }
+
+  @override
+  Future<CollabModel?> getActiveCollabForWave(String waveId) async {
+    try {
+      final query = await _collabsRef
+          .where('waveId', isEqualTo: waveId)
+          .where('deletedAt', isNull: true)
+          .get();
+
+      final activeCollabs = query.docs
+          .map(CollabModelFirestore.fromFirestore)
+          .where((c) => !c.isDone && !c.isInactive)
+          .toList();
+
+      return activeCollabs.isEmpty ? null : activeCollabs.first;
+    } on Exception catch (e) {
+      AppLogger.error(
+        'getActiveCollabForWave failed: $e',
+        tag: _tag,
+        error: e,
+      );
+      throw AppException.server(
+        message: 'Failed to find Collab for wave: $e',
+      );
+    }
+  }
+
+  @override
+  Future<CollabModel> createSpontaneousCollab({
+    required String waveId,
+    required List<String> userIds,
+    required String user1Name,
+    required String user2Name,
+    required String venueName,
+    String? user1PhotoUrl,
+    String? user2PhotoUrl,
+  }) async {
+    try {
+      final sortedUserIds = List<String>.from(userIds)..sort();
+      final newDocRef = _collabsRef.doc();
+      final collabId = newDocRef.id;
+      final expiresAt = DateTime.now().add(const Duration(hours: 2));
+
+      final newCollab = CollabModel(
+        id: collabId,
+        userIds: sortedUserIds,
+        proposerId: sortedUserIds.first,
+        waveId: waveId,
+        where: venueName,
+        when: 'Now',
+        format: 'other',
+        status: 'active',
+        origin: 'spontaneous',
+        proposerName: user1Name,
+        proposerPhotoUrl: user1PhotoUrl,
+        recipientName: user2Name,
+        recipientPhotoUrl: user2PhotoUrl,
+        chatId: collabId,
+        expiresAt: expiresAt,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      await newDocRef.set(newCollab.toCreateMap());
+
+      AppLogger.info(
+        'Spontaneous collab created: $collabId between ${sortedUserIds.join(", ")}',
+        tag: _tag,
+      );
+
+      return newCollab;
+    } on AppException {
+      rethrow;
+    } on Exception catch (e) {
+      AppLogger.error(
+        'createSpontaneousCollab failed: $e',
+        tag: _tag,
+        error: e,
+      );
+      throw AppException.server(
+        message: 'Failed to create spontaneous Collab: $e',
+      );
+    }
   }
 }

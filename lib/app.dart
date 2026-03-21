@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:roam/features/chat/presentation/screens/chat_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collab_confirmed_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collab_incoming_screen.dart';
-import 'package:roam/features/collabs/presentation/screens/collab_propose_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collabs_list_screen.dart';
+import 'package:roam/features/collabs/presentation/screens/plan_something_screen.dart';
 import 'package:roam/features/discover/presentation/screens/discover_screen.dart';
 import 'package:roam/features/events/presentation/screens/event_detail_screen.dart';
 import 'package:roam/features/notifications/presentation/screens/notification_settings_screen.dart';
@@ -161,6 +161,8 @@ final GoRouter router = GoRouter(
                     state,
                     MutualWaveScreen(
                       waveId: state.pathParameters['waveId']!,
+                      collabId:
+                          state.uri.queryParameters['collabId'] ?? '',
                       otherUserName:
                           state.uri.queryParameters['name'] ?? 'them',
                       otherUserPhotoUrl:
@@ -185,12 +187,24 @@ final GoRouter router = GoRouter(
               ),
               routes: [
                 GoRoute(
-                  path: 'propose/:waveId',
+                  path: 'plan/:context',
                   parentNavigatorKey: rootNavigatorKey,
                   pageBuilder: (context, state) => _buildSlideTransition(
                     state,
-                    CollabProposeScreen(
-                      waveId: state.pathParameters['waveId']!,
+                    PlanSomethingScreen(
+                      contextId: state.pathParameters['context']!,
+                      partnerName:
+                          state.uri.queryParameters['name'],
+                      partnerPhotoUrl:
+                          state.uri.queryParameters['photoUrl'],
+                      venueName:
+                          state.uri.queryParameters['venue'],
+                      parentCollabId:
+                          state.uri.queryParameters['parentCollabId'],
+                      waveId:
+                          state.uri.queryParameters['waveId'],
+                      toUserId:
+                          state.uri.queryParameters['toUserId'],
                     ),
                   ),
                 ),
@@ -388,7 +402,7 @@ const allRoutePaths = [
   '/waves/sent/:waveId',
   '/waves/mutual/:waveId',
   '/collabs',
-  '/collabs/propose/:waveId',
+  '/collabs/plan/:context',
   '/collabs/incoming/:collabId',
   '/collabs/confirmed/:collabId',
   '/collabs/:collabId/chat',

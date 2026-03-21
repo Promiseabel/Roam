@@ -155,8 +155,8 @@ extension CollabsListStatePatterns on CollabsListState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<CollabModel> pending, List<CollabModel> active,
-            List<CollabModel> past)?
+    TResult Function(List<CollabModel> now, List<CollabModel> planned,
+            List<CollabModel> recent, List<CollabModel> past)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -168,7 +168,7 @@ extension CollabsListStatePatterns on CollabsListState {
       case CollabsListLoading() when loading != null:
         return loading();
       case CollabsListLoaded() when loaded != null:
-        return loaded(_that.pending, _that.active, _that.past);
+        return loaded(_that.now, _that.planned, _that.recent, _that.past);
       case CollabsListError() when error != null:
         return error(_that.message);
       case _:
@@ -193,8 +193,8 @@ extension CollabsListStatePatterns on CollabsListState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<CollabModel> pending,
-            List<CollabModel> active, List<CollabModel> past)
+    required TResult Function(List<CollabModel> now, List<CollabModel> planned,
+            List<CollabModel> recent, List<CollabModel> past)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -205,7 +205,7 @@ extension CollabsListStatePatterns on CollabsListState {
       case CollabsListLoading():
         return loading();
       case CollabsListLoaded():
-        return loaded(_that.pending, _that.active, _that.past);
+        return loaded(_that.now, _that.planned, _that.recent, _that.past);
       case CollabsListError():
         return error(_that.message);
     }
@@ -227,8 +227,8 @@ extension CollabsListStatePatterns on CollabsListState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<CollabModel> pending, List<CollabModel> active,
-            List<CollabModel> past)?
+    TResult? Function(List<CollabModel> now, List<CollabModel> planned,
+            List<CollabModel> recent, List<CollabModel> past)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -239,7 +239,7 @@ extension CollabsListStatePatterns on CollabsListState {
       case CollabsListLoading() when loading != null:
         return loading();
       case CollabsListLoaded() when loaded != null:
-        return loaded(_that.pending, _that.active, _that.past);
+        return loaded(_that.now, _that.planned, _that.recent, _that.past);
       case CollabsListError() when error != null:
         return error(_that.message);
       case _:
@@ -292,25 +292,34 @@ class CollabsListLoading implements CollabsListState {
 
 class CollabsListLoaded implements CollabsListState {
   const CollabsListLoaded(
-      {required final List<CollabModel> pending,
-      required final List<CollabModel> active,
+      {required final List<CollabModel> now,
+      required final List<CollabModel> planned,
+      required final List<CollabModel> recent,
       required final List<CollabModel> past})
-      : _pending = pending,
-        _active = active,
+      : _now = now,
+        _planned = planned,
+        _recent = recent,
         _past = past;
 
-  final List<CollabModel> _pending;
-  List<CollabModel> get pending {
-    if (_pending is EqualUnmodifiableListView) return _pending;
+  final List<CollabModel> _now;
+  List<CollabModel> get now {
+    if (_now is EqualUnmodifiableListView) return _now;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_pending);
+    return EqualUnmodifiableListView(_now);
   }
 
-  final List<CollabModel> _active;
-  List<CollabModel> get active {
-    if (_active is EqualUnmodifiableListView) return _active;
+  final List<CollabModel> _planned;
+  List<CollabModel> get planned {
+    if (_planned is EqualUnmodifiableListView) return _planned;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_active);
+    return EqualUnmodifiableListView(_planned);
+  }
+
+  final List<CollabModel> _recent;
+  List<CollabModel> get recent {
+    if (_recent is EqualUnmodifiableListView) return _recent;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_recent);
   }
 
   final List<CollabModel> _past;
@@ -332,21 +341,23 @@ class CollabsListLoaded implements CollabsListState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CollabsListLoaded &&
-            const DeepCollectionEquality().equals(other._pending, _pending) &&
-            const DeepCollectionEquality().equals(other._active, _active) &&
+            const DeepCollectionEquality().equals(other._now, _now) &&
+            const DeepCollectionEquality().equals(other._planned, _planned) &&
+            const DeepCollectionEquality().equals(other._recent, _recent) &&
             const DeepCollectionEquality().equals(other._past, _past));
   }
 
   @override
   int get hashCode => Object.hash(
       runtimeType,
-      const DeepCollectionEquality().hash(_pending),
-      const DeepCollectionEquality().hash(_active),
+      const DeepCollectionEquality().hash(_now),
+      const DeepCollectionEquality().hash(_planned),
+      const DeepCollectionEquality().hash(_recent),
       const DeepCollectionEquality().hash(_past));
 
   @override
   String toString() {
-    return 'CollabsListState.loaded(pending: $pending, active: $active, past: $past)';
+    return 'CollabsListState.loaded(now: $now, planned: $planned, recent: $recent, past: $past)';
   }
 }
 
@@ -358,8 +369,9 @@ abstract mixin class $CollabsListLoadedCopyWith<$Res>
       _$CollabsListLoadedCopyWithImpl;
   @useResult
   $Res call(
-      {List<CollabModel> pending,
-      List<CollabModel> active,
+      {List<CollabModel> now,
+      List<CollabModel> planned,
+      List<CollabModel> recent,
       List<CollabModel> past});
 }
 
@@ -375,18 +387,23 @@ class _$CollabsListLoadedCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? pending = null,
-    Object? active = null,
+    Object? now = null,
+    Object? planned = null,
+    Object? recent = null,
     Object? past = null,
   }) {
     return _then(CollabsListLoaded(
-      pending: null == pending
-          ? _self._pending
-          : pending // ignore: cast_nullable_to_non_nullable
+      now: null == now
+          ? _self._now
+          : now // ignore: cast_nullable_to_non_nullable
               as List<CollabModel>,
-      active: null == active
-          ? _self._active
-          : active // ignore: cast_nullable_to_non_nullable
+      planned: null == planned
+          ? _self._planned
+          : planned // ignore: cast_nullable_to_non_nullable
+              as List<CollabModel>,
+      recent: null == recent
+          ? _self._recent
+          : recent // ignore: cast_nullable_to_non_nullable
               as List<CollabModel>,
       past: null == past
           ? _self._past

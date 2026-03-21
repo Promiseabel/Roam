@@ -14,6 +14,7 @@ _CollabProposal _$CollabProposalFromJson(Map<String, dynamic> json) =>
       when: json['when'] as String,
       format: json['format'] as String,
       note: json['note'] as String?,
+      parentCollabId: json['parentCollabId'] as String?,
     );
 
 Map<String, dynamic> _$CollabProposalToJson(_CollabProposal instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$CollabProposalToJson(_CollabProposal instance) =>
       'when': instance.when,
       'format': instance.format,
       'note': instance.note,
+      'parentCollabId': instance.parentCollabId,
     };
