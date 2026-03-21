@@ -1407,7 +1407,7 @@ Implement all screens:
 
 ---
 
-### Session 4.3 -- Chat System [NEXT]
+### Session 4.3 -- Chat System [DONE]
 
 | Field | Value |
 |---|---|
@@ -1513,7 +1513,7 @@ Implement chat bottom-up:
 
 ---
 
-### Session 4.4 -- Collab and Message Cloud Functions
+### Session 4.4 -- Collab and Message Cloud Functions [NEXT]
 
 | Field | Value |
 |---|---|
