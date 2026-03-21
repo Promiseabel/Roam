@@ -14,6 +14,7 @@ import 'package:injectable/injectable.dart' as _i526;
 
 import 'core/services/api_client.dart' as _i448;
 import 'core/services/auth_service.dart' as _i630;
+import 'core/services/call_service.dart' as _i784;
 import 'core/services/firebase_service.dart' as _i891;
 import 'core/services/location_service.dart' as _i65;
 import 'core/services/permission_service.dart' as _i114;
@@ -28,6 +29,7 @@ import 'features/check_in/logic/check_in_cubit.dart' as _i261;
 import 'features/collabs/data/repositories/collab_repository.dart' as _i404;
 import 'features/collabs/data/repositories/collab_repository_impl.dart'
     as _i829;
+import 'features/collabs/logic/call_cubit.dart' as _i761;
 import 'features/collabs/logic/collab_detail_cubit.dart' as _i634;
 import 'features/collabs/logic/collab_propose_cubit.dart' as _i314;
 import 'features/collabs/logic/collabs_list_cubit.dart' as _i10;
@@ -61,6 +63,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i403.MapControllerCubit>(() => _i403.MapControllerCubit());
     gh.lazySingleton<_i448.ApiClient>(() => _i448.ApiClient());
+    gh.lazySingleton<_i784.CallService>(
+      () => _i784.CallService(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i891.FirebaseService>(() => _i891.FirebaseService());
     gh.lazySingleton<_i65.LocationService>(() => _i65.LocationService());
     gh.lazySingleton<_i114.PermissionService>(() => _i114.PermissionService());
@@ -98,6 +104,7 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i630.AuthService>(),
           gh<_i891.FirebaseService>(),
         ));
+    gh.factory<_i761.CallCubit>(() => _i761.CallCubit(gh<_i784.CallService>()));
     gh.factory<_i73.VibePickerCubit>(
         () => _i73.VibePickerCubit(gh<_i22.CheckInRepository>()));
     gh.factory<_i261.CheckInCubit>(() => _i261.CheckInCubit(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:roam/features/chat/presentation/screens/chat_screen.dart';
+import 'package:roam/features/collabs/presentation/screens/call_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collab_confirmed_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collab_incoming_screen.dart';
 import 'package:roam/features/collabs/presentation/screens/collabs_list_screen.dart';
@@ -238,6 +239,22 @@ final GoRouter router = GoRouter(
                     ),
                   ),
                 ),
+                GoRoute(
+                  path: ':collabId/call',
+                  parentNavigatorKey: rootNavigatorKey,
+                  pageBuilder: (context, state) {
+                    final queryParams = state.uri.queryParameters;
+                    return _buildSlideTransition(
+                      state,
+                      CallScreen(
+                        collabId: state.pathParameters['collabId']!,
+                        isVideo: queryParams['isVideo'] == 'true',
+                        partnerName: queryParams['partnerName'] ?? '',
+                        partnerPhotoUrl: queryParams['partnerPhotoUrl'],
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ],
@@ -406,6 +423,7 @@ const allRoutePaths = [
   '/collabs/incoming/:collabId',
   '/collabs/confirmed/:collabId',
   '/collabs/:collabId/chat',
+  '/collabs/:collabId/call',
   '/profile',
   '/profile/edit',
   '/profile/notifications',

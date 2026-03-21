@@ -18,5 +18,8 @@ export { onSpontaneousCollabLifecycle } from "./collabs/on-spontaneous-collab-li
 export { onCollabReminder } from "./collabs/on-collab-reminder";
 export { onCollabStatusTransition } from "./collabs/on-collab-status-transition";
 
+// ── Call Functions ──────────────────────────────────────────────────────────
+export { generateAgoraToken } from "./calls/generate-agora-token";
+
 // ── Notification Functions ──────────────────────────────────────────────────
 export { onNotificationCreated } from "./notifications/on-notification-created";

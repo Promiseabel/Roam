@@ -1609,7 +1609,7 @@ Create and update these Cloud Functions in functions/src/:
 
 ---
 
-### Session 4.5 -- Call and Video Integration [NEXT]
+### Session 4.5 -- Call and Video Integration [DONE]
 
 | Field | Value |
 |---|---|
@@ -1674,7 +1674,7 @@ Implement call and video:
 
 ## Phase 5: Events
 
-### Session 5.1 -- Event System
+### Session 5.1 -- Event System [NEXT]
 
 | Field | Value |
 |---|---|

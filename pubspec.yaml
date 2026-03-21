@@ -7,6 +7,7 @@ environment:
   sdk: ^3.6.0
 
 dependencies:
+  agora_rtc_engine: ^6.3.2
   bloc: any
   bloc_concurrency: any
   cached_network_image: any

@@ -134,6 +134,7 @@ class _CollabConfirmedView extends StatelessWidget {
 
   Widget _buildContent(BuildContext context, CollabModel collab) {
     final partnerName = collab.recipientName;
+    final partnerPhotoUrl = collab.recipientPhotoUrl;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -285,7 +286,16 @@ class _CollabConfirmedView extends StatelessWidget {
             title: 'Call $partnerName',
             subtitle: 'Available anytime',
             onTap: () {
-              // Future: initiate call
+              final uri = Uri(
+                path: '/collabs/$collabId/call',
+                queryParameters: {
+                  'isVideo': 'false',
+                  'partnerName': partnerName,
+                  if (partnerPhotoUrl != null)
+                    'partnerPhotoUrl': partnerPhotoUrl,
+                },
+              );
+              unawaited(context.push(uri.toString()));
             },
           )
               .animate()
@@ -303,7 +313,16 @@ class _CollabConfirmedView extends StatelessWidget {
             title: 'Video meet',
             subtitle: 'Available anytime',
             onTap: () {
-              // Future: initiate video
+              final uri = Uri(
+                path: '/collabs/$collabId/call',
+                queryParameters: {
+                  'isVideo': 'true',
+                  'partnerName': partnerName,
+                  if (partnerPhotoUrl != null)
+                    'partnerPhotoUrl': partnerPhotoUrl,
+                },
+              );
+              unawaited(context.push(uri.toString()));
             },
           )
               .animate()
