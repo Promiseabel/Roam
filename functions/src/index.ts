@@ -21,5 +21,9 @@ export { onCollabStatusTransition } from "./collabs/on-collab-status-transition"
 // ── Call Functions ──────────────────────────────────────────────────────────
 export { generateAgoraToken } from "./calls/generate-agora-token";
 
+// ── Event Functions ────────────────────────────────────────────────────────
+export { onEventExpiry } from "./events/on-event-expiry";
+export { onEventReminder } from "./events/on-event-reminder";
+
 // ── Notification Functions ──────────────────────────────────────────────────
 export { onNotificationCreated } from "./notifications/on-notification-created";

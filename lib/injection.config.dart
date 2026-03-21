@@ -38,6 +38,9 @@ import 'features/discover/data/repositories/venue_repository_impl.dart'
     as _i312;
 import 'features/discover/logic/discover_bloc.dart' as _i1018;
 import 'features/discover/logic/map_controller_cubit.dart' as _i403;
+import 'features/events/data/repositories/event_repository.dart' as _i422;
+import 'features/events/data/repositories/event_repository_impl.dart' as _i359;
+import 'features/events/logic/event_create_cubit.dart' as _i481;
 import 'features/onboarding/data/repositories/auth_repository.dart' as _i874;
 import 'features/onboarding/data/repositories/auth_repository_impl.dart'
     as _i100;
@@ -104,6 +107,8 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i630.AuthService>(),
           gh<_i891.FirebaseService>(),
         ));
+    gh.lazySingleton<_i422.EventRepository>(
+        () => _i359.EventRepositoryImpl(gh<_i891.FirebaseService>()));
     gh.factory<_i761.CallCubit>(() => _i761.CallCubit(gh<_i784.CallService>()));
     gh.factory<_i73.VibePickerCubit>(
         () => _i73.VibePickerCubit(gh<_i22.CheckInRepository>()));
@@ -111,6 +116,8 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i22.CheckInRepository>(),
           gh<_i65.LocationService>(),
         ));
+    gh.factory<_i481.EventCreateCubit>(
+        () => _i481.EventCreateCubit(gh<_i422.EventRepository>()));
     gh.factory<_i156.VenueBloc>(() => _i156.VenueBloc(
           gh<_i502.VenueRepository>(),
           gh<_i22.CheckInRepository>(),

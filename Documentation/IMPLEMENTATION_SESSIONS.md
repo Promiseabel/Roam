@@ -1674,7 +1674,7 @@ Implement call and video:
 
 ## Phase 5: Events
 
-### Session 5.1 -- Event System [NEXT]
+### Session 5.1 -- Event System [DONE]
 
 | Field | Value |
 |---|---|
@@ -1772,7 +1772,7 @@ Implement events bottom-up:
 
 ## Phase 6: Profile and Settings
 
-### Session 6.1 -- Profile and Edit Profile Screens
+### Session 6.1 -- Profile and Edit Profile Screens [NEXT]
 
 | Field | Value |
 |---|---|
