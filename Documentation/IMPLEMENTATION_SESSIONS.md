@@ -1077,8 +1077,8 @@ Implement all three screens:
    - Two user avatars overlapping with handshake emoji between them
    - Mint glow ring animation
    - "It's a mutual wave!" title
-   - "Propose a Collab" BrandGradientButton (Mint gradient) -> navigates to collab propose
-   - "Skip for now" text button
+   - "You and $name both waved. Chat is now open!" subtitle
+   - No user interaction required — auto-navigates to `/collabs/:collabId/chat` after 2s celebration
    - Rive celebration animation (or flutter_animate fallback: Mint particles)
    - Staggered entrance animations per TSD spec
 
@@ -1093,7 +1093,7 @@ Implement all three screens:
 **Expected output:**
 - Waves list screen with Incoming/Sent sections
 - Wave sent confirmation screen with animation
-- Mutual wave celebration screen with CTA to propose collab
+- Mutual wave celebration screen with auto-navigate to chat
 - Wave card and status badge widgets
 
 **Verification checklist:**
@@ -1102,7 +1102,7 @@ Implement all three screens:
 - [ ] Mutual waves have Mint left border, received have Coral
 - [ ] Empty state shows when no waves exist
 - [ ] Wave sent screen displays expiry info (2 hours)
-- [ ] Mutual wave screen has "Propose a Collab" CTA
+- [ ] Mutual wave screen auto-navigates to chat after 2s celebration
 - [ ] All animations match TSD specs
 - [ ] All interactive elements have Semantics labels
 
@@ -1185,11 +1185,20 @@ Do NOT deploy yet — just create and compile the functions.
 
 ## Phase 4: Collab and Chat
 
-### Session 4.1 -- Collab System Data and Logic - DONE
+### Session 4.1 -- Collab System Data and Logic - DONE -- NEEDS UPDATE
+
+**Status: DONE -- NEEDS UPDATE for spontaneous collab flow**
+
+Required updates to existing implementation:
+- Add new fields to CollabModel: `origin` (CollabOrigin enum), `inactiveAt`, `expiresAt`, `parentCollabId`
+- Add `inactive` to CollabStatus enum
+- Add new repository methods: `createSpontaneousCollab(waveId, userIds)`, `transitionToInactive(collabId)`, `getActiveCollabForWave(waveId)`
+- Update CollabsListCubit partitioning: `now` (spontaneous active), `planned` (confirmed/active planned), `recent` (inactive), `past` (completed/declined/cancelled)
+- Add CollabOrigin enum to `core/enums/`
 
 | Field | Value |
 |---|---|
-| **Goal** | Implement the collab data model, repository, BLoC, and proposal/confirmation/decline logic. |
+| **Goal** | Implement the collab data model (spontaneous + planned), repository, BLoC, and proposal/confirmation/decline logic. |
 | **Pre-requisites** | Session 3.1 complete. |
 | **Agent** | `orbit-backend` |
 | **Complexity** | Complex |
@@ -1201,17 +1210,23 @@ Read Documentation/PRD.md Section 4.6 (Collabs — all business rules, acceptanc
 
 Implement collabs bottom-up:
 
-1. lib/features/collabs/data/models/collab_model.dart:
-   - @freezed CollabModel matching SDD Section 3.6 exactly: id, userIds, proposerId, waveId, where, when, note, format, status, proposerName, proposerPhotoUrl, recipientName, recipientPhotoUrl, chatId, lastMessageText, lastMessageAt, confirmedAt, createdAt, updatedAt, deletedAt
+1. lib/core/enums/collab_origin.dart:
+   - CollabOrigin enum: spontaneous, planned
+
+2. lib/features/collabs/data/models/collab_model.dart:
+   - @freezed CollabModel matching SDD Section 3.6 exactly: id, userIds, proposerId, waveId, where, when, note, format, status, origin (CollabOrigin), proposerName, proposerPhotoUrl, recipientName, recipientPhotoUrl, chatId, lastMessageText, lastMessageAt, confirmedAt, inactiveAt, expiresAt, parentCollabId, createdAt, updatedAt, deletedAt
    - fromFirestore and toMap
-   - Helpers: recipientId getter (the userId that is NOT the proposerId), isPending, isConfirmed, isActive, isDone getters
+   - Helpers: recipientId getter (the userId that is NOT the proposerId), isPending, isConfirmed, isActive, isInactive, isDone, isSpontaneous, isPlanned getters
 
-2. lib/features/collabs/data/models/collab_proposal.dart:
-   - @freezed CollabProposal: toUserId, waveId, where, when, format, note
+3. lib/features/collabs/data/models/collab_proposal.dart:
+   - @freezed CollabProposal: toUserId, waveId, where, when, format, note, parentCollabId (optional, set when planned from spontaneous)
 
-3. lib/features/collabs/data/repositories/collab_repository.dart:
+4. lib/features/collabs/data/repositories/collab_repository.dart:
    - Abstract interface:
      - proposeCollab(proposal, currentUser) -> Future<CollabModel>
+     - createSpontaneousCollab(waveId, userIds) -> Future<CollabModel>
+     - transitionToInactive(collabId) -> Future<void>
+     - getActiveCollabForWave(waveId) -> Future<CollabModel?>
      - confirmCollab(collabId) -> Future<void>
      - declineCollab(collabId) -> Future<void>
      - cancelCollab(collabId) -> Future<void>
@@ -1219,56 +1234,66 @@ Implement collabs bottom-up:
      - getCollabById(collabId) -> Future<CollabModel>
      - getActiveCollabBetween(userId1, userId2) -> Future<CollabModel?>
 
-4. lib/features/collabs/data/repositories/collab_repository_impl.dart:
+5. lib/features/collabs/data/repositories/collab_repository_impl.dart:
    - @LazySingleton(as: CollabRepository)
    - proposeCollab():
      a. Verify mutual wave exists between users (query waves collection)
      b. Check no existing non-Done collab between this pair (one active per pair rule)
-     c. Create collab document: userIds sorted alphabetically, status='pending', chatId=collabId
-     d. Create notification for recipient: type 'collab_proposed'
+     c. Create collab document: origin='planned', userIds sorted alphabetically, status='pending', chatId=collabId
+     d. Set parentCollabId if provided (when planned from a spontaneous collab)
+     e. Create notification for recipient: type 'collab_proposed'
+   - createSpontaneousCollab(): create collab with origin='spontaneous', status='active', expiresAt=createdAt+2hr (called by Cloud Function, but client needs read support)
+   - transitionToInactive(): update status='inactive', inactiveAt=serverTimestamp
    - confirmCollab(): update status='confirmed', confirmedAt=serverTimestamp, create notification type 'collab_confirmed'
    - declineCollab(): update status='declined'
-   - getCollabsForUser(): Firestore stream using userIds ARRAY_CONTAINS, partition into pending/active/past in BLoC
+   - getCollabsForUser(): Firestore stream using userIds ARRAY_CONTAINS, partition in BLoC
 
-5. lib/features/collabs/logic/collabs_list_cubit.dart:
+6. lib/features/collabs/logic/collabs_list_cubit.dart:
    - @injectable CollabsListCubit extends HydratedCubit<CollabsListState>
    - HydratedCubit: Yes (persist collab list for offline-first UX)
-   - States: initial, loading, loaded(pending, active, past), error
-   - Subscribe to collab stream, partition by status:
-     - pending: status == 'pending'
-     - active: status in ['confirmed', 'active']
+   - States: initial, loading, loaded(now, planned, recent, past), error
+   - Subscribe to collab stream, partition by origin and status:
+     - now: origin == 'spontaneous' AND status == 'active'
+     - planned: origin == 'planned' AND status in ['pending', 'confirmed', 'active']
+     - recent: status == 'inactive' (any origin)
      - past: status in ['completed', 'declined', 'cancelled']
    - Sort by updatedAt DESC within each group
 
-6. lib/features/collabs/logic/collab_propose_cubit.dart:
+7. lib/features/collabs/logic/collab_propose_cubit.dart:
    - Manages the proposal form state
    - States: initial, submitting, success(collab), error(message)
-   - Pre-fills venue from mutual wave context
+   - Pre-fills venue from mutual wave or spontaneous collab context
+   - Sets parentCollabId when launched from spontaneous collab
 
-7. lib/features/collabs/logic/collab_detail_cubit.dart:
+8. lib/features/collabs/logic/collab_detail_cubit.dart:
    - Manages single collab view (incoming request, confirmed detail)
    - States: loading, loaded(collab), confirming, confirmed, declined, error
    - Handles confirm and decline actions
 
-8. Run build_runner, then flutter analyze. Fix all issues.
+9. Run build_runner, then flutter analyze. Fix all issues.
 ```
 
 **Expected output:**
-- CollabModel and CollabProposal freezed models
-- CollabRepository with proposal, confirmation, and decline logic
-- CollabsListCubit (HydratedCubit) for the collabs list
-- CollabProposeCubit for the proposal form
+- CollabOrigin enum
+- CollabModel and CollabProposal freezed models (with spontaneous fields)
+- CollabRepository with proposal, spontaneous creation, inactivation, and confirmation logic
+- CollabsListCubit (HydratedCubit) for the collabs list (now/planned/recent/past)
+- CollabProposeCubit for the proposal form (supports parentCollabId)
 - CollabDetailCubit for incoming/detail views
 
 **Verification checklist:**
 - [ ] `flutter analyze` passes
-- [ ] CollabModel fields match SDD Section 3.6 exactly
+- [ ] CollabModel fields match SDD Section 3.6 exactly (including origin, inactiveAt, expiresAt, parentCollabId)
+- [ ] CollabOrigin enum exists in core/enums/
 - [ ] proposeCollab verifies mutual wave prerequisite
+- [ ] proposeCollab sets parentCollabId when planned from spontaneous collab
 - [ ] One active collab per pair enforced
 - [ ] userIds are sorted alphabetically
-- [ ] CollabsListCubit correctly partitions into pending/active/past
+- [ ] CollabsListCubit correctly partitions into now/planned/recent/past
 - [ ] HydratedCubit implements fromJson/toJson for offline persistence
 - [ ] Notifications created on propose and confirm
+- [ ] isSpontaneous and isPlanned helpers work correctly based on origin field
+- [ ] createSpontaneousCollab and transitionToInactive methods exist in repository
 
 ---
 
@@ -1276,7 +1301,7 @@ Implement collabs bottom-up:
 
 | Field | Value |
 |---|---|
-| **Goal** | Implement the Collab Propose, Incoming, Confirmed, and List screens. |
+| **Goal** | Implement the Mutual Wave celebration, Plan Something screen, Collab Incoming/Confirmed screens, and Collabs List with spontaneous/planned partitioning. |
 | **Pre-requisites** | Session 4.1 complete. |
 | **Agent** | `orbit-backend` |
 | **Complexity** | Complex |
@@ -1284,38 +1309,48 @@ Implement collabs bottom-up:
 **Prompt:**
 
 ```
-Read Documentation/TSD.md Sections 3.8 (Collab Propose Screen), 3.9 (Collab Incoming Screen), 3.10 (Collab Confirmed Screen), and 3.12 (Collabs List Screen) — full widget trees, states, loading, empty, animation, accessibility.
+Read Documentation/TSD.md Sections 3.7 (Mutual Wave Screen), 3.8 (Plan Something Screen), 3.9 (Collab Incoming Screen), 3.10 (Collab Confirmed Screen), and 3.12 (Collabs List Screen). Read Documentation/PRD.md Section 4.6 (Collabs — spontaneous and planned flows).
 
-Implement all four screens:
+Implement all screens:
 
-1. lib/features/collabs/presentation/screens/collab_propose_screen.dart:
-   - Per TSD Section 3.8 widget tree
-   - "Propose a Collab" title, "Both of you can vote on the details" subtitle
-   - Partner info card (avatar, name, mutual wave badge, venue)
+1. lib/features/waves/presentation/screens/mutual_wave_screen.dart (UPDATE):
+   - Remove the "Propose a Collab" CTA button
+   - After 2s celebration animation, auto-navigate to the chat screen for the spontaneous collab
+   - The spontaneous collab is created by Cloud Function (onWaveMutualDetection) on mutual wave detection
+   - Navigate to `/collabs/:collabId/chat` using the collab ID from the mutual wave event
+
+2. lib/features/collabs/presentation/screens/plan_something_screen.dart (RENAMED from collab_propose):
+   - Route: `/collabs/plan/:context` (context can be a waveId or collabId)
+   - "Plan Something" header, "Plan something for later" subtitle
+   - Partner info card (avatar, name, venue from context)
    - WHERE section: "In person" / "Virtual" toggle buttons, text field
    - WHEN section: date picker + time picker (defaults: today, nearest half hour)
    - NOTE section: optional multiline text field (max 280 chars)
-   - "Send Collab ->" BrandGradientButton (Mint gradient, 52dp)
+   - "Send Plan ->" BrandGradientButton (Mint gradient, 52dp)
    - Button disabled until Where and When are filled
-   - Pre-fill venue from mutual wave context
+   - Pre-fill venue from mutual wave or spontaneous collab context
+   - Supports both waveId context (from mutual wave) and collabId context (from spontaneous collab chat)
+   - Sets parentCollabId when launched from a spontaneous collab
    - BlocConsumer on CollabProposeCubit: success -> navigate to collabs list
 
-2. lib/features/collabs/presentation/screens/collab_incoming_screen.dart:
+3. lib/features/collabs/presentation/screens/collab_incoming_screen.dart:
    - Per TSD Section 3.9 widget tree
-   - "Collab Request" header, "$name wants to Collab with you" subtitle
+   - NOTE: Planned collabs only — spontaneous collabs skip this screen
+   - "Plan Request" header, "$name wants to plan something with you" subtitle
    - Partner card with both avatars overlapping, names, venue, "Pending" badge
    - Detail card with vote rows for Where and When:
      - Each shows proposed value + "Works" (Mint) and "Suggest different" vote buttons
    - Note section (read-only)
-   - Bottom actions: "Confirm Collab" (Mint gradient) + "I can't make it" (outline)
-   - "Confirm Collab" enabled only when all fields are accepted (voted "Works")
+   - Bottom actions: "Confirm Plan" (Mint gradient) + "I can't make it" (outline)
+   - "Confirm Plan" enabled only when all fields are accepted (voted "Works")
    - Loading: Skeletonizer per TSD spec
    - BlocConsumer on CollabDetailCubit: confirmed -> navigate to confirmed screen
 
-3. lib/features/collabs/presentation/screens/collab_confirmed_screen.dart:
+4. lib/features/collabs/presentation/screens/collab_confirmed_screen.dart:
    - Per TSD Section 3.10 widget tree
+   - NOTE: Planned collabs only — spontaneous collabs go directly to chat
    - Handshake emoji with Rive/flutter_animate celebration (confetti particles)
-   - "Collab confirmed!" title
+   - "Plan confirmed!" title
    - "Chat is now unlocked. See you at $time." subtitle
    - Detail summary: Where and When
    - Chat unlock card: "Chat unlocked with $name" + "Open ->" button -> navigates to chat
@@ -1323,40 +1358,52 @@ Implement all four screens:
    - Video card: "Video meet" with video icon
    - Staggered entrance animations per TSD
 
-4. lib/features/collabs/presentation/screens/collabs_list_screen.dart:
+5. lib/features/collabs/presentation/screens/collabs_list_screen.dart:
    - Per TSD Section 3.12 widget tree
-   - "Collabs" header + handshake emoji, "Your plans and meetups" subtitle
-   - Three sections: Active (Mint left border), Pending (Coral left border), Past (Silver, muted)
+   - "Collabs" header + handshake emoji, "Your connections and plans" subtitle
+   - Four sections: Now (spontaneous active, Mint left border), Planned (confirmed/active planned, Coral left border), Recent (inactive, Silver left border), Past (completed/declined/cancelled, Silver, muted)
    - CollabCard per item: avatar, name, venue, date/time, status badge, chat button on active
+   - Spontaneous collabs show venue and time remaining instead of where/when
+   - "Plan something" inline CTA on Now cards (navigates to Plan Something screen)
    - Empty sections are hidden
-   - Empty state: Lucide handshake + "No collabs yet. Wave at someone and propose a meetup!"
+   - Empty state: Lucide handshake + "No collabs yet. Wave at someone to start connecting!"
    - Loading: collabs_list_skeleton
-   - BlocBuilder on CollabsListCubit
+   - BlocBuilder on CollabsListCubit with loaded(now, planned, recent, past)
 
-5. lib/features/collabs/presentation/widgets/:
-   - collab_card.dart — Per TSD, with left border color by status
-   - collab_status_badge.dart — "Active" (Mint), "Pending" (Coral), "Done" (Silver)
+6. lib/features/collabs/presentation/widgets/:
+   - collab_card.dart — Per TSD, with left border color by section (Mint/Coral/Silver)
+   - collab_status_badge.dart — "Active" (Mint), "Pending" (Coral), "Inactive" (Silver), "Done" (Silver muted)
    - collab_detail_card.dart — Where/When detail card used in confirmed and incoming
    - vote_button.dart — "Works" / "Suggest different" buttons for incoming screen
+   - time_remaining_badge.dart — Shows countdown for spontaneous collabs (e.g., "1h 23m left")
 
-6. Run flutter analyze and fix all issues.
+7. Update GoRouter in app.dart:
+   - Add route `/collabs/plan/:context` for PlanSomethingScreen
+   - Keep existing routes, update collab_propose references
+
+8. Run flutter analyze and fix all issues.
 ```
 
 **Expected output:**
-- Four collab screens fully implemented
-- Collab card and supporting widgets
-- Vote buttons for incoming collab proposals
-- Navigation wiring between screens
+- Mutual wave screen auto-navigates to chat (no manual Collab CTA)
+- Plan Something screen (renamed from Collab Propose) with waveId and collabId context support
+- Collab Incoming and Confirmed screens (planned collabs only)
+- Collabs List with 4-section partitioning (Now/Planned/Recent/Past)
+- Supporting widgets including time remaining badge
 
 **Verification checklist:**
 - [ ] `flutter analyze` passes
-- [ ] Propose screen pre-fills venue from mutual wave
-- [ ] Confirm button disabled until Where and When are accepted
-- [ ] Confirmed screen shows chat unlock CTA
-- [ ] Collabs list partitions into Active/Pending/Past correctly
+- [ ] Mutual wave screen auto-navigates to chat after 2s celebration
+- [ ] Plan Something screen supports both waveId and collabId context
+- [ ] Plan Something sets parentCollabId when launched from spontaneous collab
+- [ ] Collab Incoming and Confirmed screens note they are for planned collabs only
+- [ ] Collabs list partitions into Now/Planned/Recent/Past correctly
+- [ ] Spontaneous collabs display venue and time remaining
+- [ ] "Plan something" CTA visible on Now section cards
 - [ ] Empty sections hide, empty state shows when no collabs at all
 - [ ] All animations match TSD specs
 - [ ] Call and Video cards visible on confirmed screen
+- [ ] Route `/collabs/plan/:context` registered in GoRouter
 
 ---
 
@@ -1364,7 +1411,7 @@ Implement all four screens:
 
 | Field | Value |
 |---|---|
-| **Goal** | Implement real-time chat: message model, repository, BLoC, and chat screen. |
+| **Goal** | Implement real-time chat with spontaneous collab support: message model, repository, BLoC, chat screen with system messages, read-only mode, and wind-down state. |
 | **Pre-requisites** | Session 4.1 complete. |
 | **Agent** | `orbit-backend` |
 | **Complexity** | Complex |
@@ -1377,11 +1424,12 @@ Read Documentation/TSD.md Section 3.11 (Collab Chat Screen — full widget tree,
 Implement chat bottom-up:
 
 1. lib/features/chat/data/models/message_model.dart:
-   - @freezed MessageModel matching SDD Section 3.7: id, collabId, senderId, text, type (text/image/system), imageUrl, senderName, senderPhotoUrl, sentAt, readAt, deletedAt
+   - @freezed MessageModel matching SDD Section 3.7: id, collabId, senderId, text, type, imageUrl, senderName, senderPhotoUrl, sentAt, readAt, deletedAt
+   - type enum values: text, image, system, system_welcome, system_wind_down, system_inactive, system_plan_nudge
    - fromFirestore and toMap
 
 2. lib/features/chat/data/models/chat_session.dart:
-   - @freezed ChatSession: collabId, partnerName, partnerPhotoUrl, collabStatus, collabWhere, collabWhen
+   - @freezed ChatSession: collabId, partnerName, partnerPhotoUrl, collabStatus, collabOrigin, collabWhere, collabWhen, expiresAt
 
 3. lib/features/chat/data/repositories/chat_repository.dart:
    - Abstract interface:
@@ -1395,54 +1443,73 @@ Implement chat bottom-up:
    - getMessages(): real-time Firestore stream on messages collection, filter by collabId, exclude deletedAt != null, order by sentAt DESC, limit 50 initially
    - sendMessage(): create message document with sentAt=serverTimestamp, type='text'. The onMessageCreated Cloud Function handles updating collab.lastMessageText and creating the notification.
    - markAsRead(): update readAt on message document
-   - Security: verify collab status is 'confirmed' or 'active' before allowing message creation (mirrors security rules)
+   - Security: verify collab status is 'confirmed' or 'active' before allowing message creation (mirrors security rules). Read access also allowed on 'inactive' and 'completed' (read-only).
 
 5. lib/features/chat/logic/chat_cubit.dart:
    - @injectable ChatCubit extends Cubit<ChatState> (or BLoC per SDD)
-   - States: loading, loaded(messages, chatSession), sending, error(message)
-   - On init: fetch chat session data from collab, subscribe to messages stream
+   - States: loading, loaded(messages, chatSession, isReadOnly, isWindingDown), sending, error(message)
+   - isReadOnly: true when collab status is 'inactive' or 'completed' — input field disabled
+   - isWindingDown: true when spontaneous collab is within 10 min of expiresAt — shows wind-down banner
+   - On init: fetch chat session data from collab, subscribe to messages stream, start expiry countdown timer for spontaneous collabs
    - On sendMessage: optimistic UI — add message to list immediately with pending indicator, call repository, mark as confirmed on success, show error icon on failure with retry
    - Load more: paginate older messages on scroll to top
 
 6. lib/features/chat/presentation/screens/chat_screen.dart:
    - Per TSD Section 3.11 widget tree exactly
-   - AppBar: back button, partner avatar (32px), name, collab status, "Collab" outline button (links to collab detail)
+   - AppBar: back button, partner avatar (32px), name, collab status, "Plan" outline button (links to Plan Something screen)
+   - Wind-down banner (Amber bg): shown when isWindingDown is true, "Connection winding down -- Plan something for later?"
    - Body: reversed ListView with message bubbles
-   - SystemMessage: "Collab confirmed! $venue . $date $time" (Mint bg)
+   - System messages styled by type:
+     - system_welcome: Mint bg, welcome text ("You and {name} are both at {venue}. Start chatting!")
+     - system_wind_down: Amber bg, expiry warning
+     - system_inactive: Silver bg, read-only notice
+     - system_plan_nudge: Mint outline, "Plan something for later -->" CTA that navigates to Plan Something screen
    - MessageBubble(theirs): left-aligned, Ink Surface bg, Cloud White text
    - MessageBubble(mine): right-aligned, Coral gradient bg, white text
    - Timestamps in DM Sans 11
    - Input bar: TextField with "Say something..." hint, 24 borderRadius, Ink Surface bg
+   - Input bar disabled when isReadOnly (greyed out, no keyboard)
    - Send button: Coral circle, 44px, Lucide send icon, HapticFeedback on press
-   - Footer: "Chat unlocked by Collab . stays open" in Space Mono 11
+   - Footer text variants (Space Mono 11):
+     - Spontaneous active: "Chat opened by mutual wave"
+     - Spontaneous winding down: "Connection winding down"
+     - Inactive/completed: "This connection is now read-only"
+     - Planned active: "Chat unlocked by Collab . stays open"
+   - "Plan something for later" inline CTA button — navigates to `/collabs/plan/:collabId`
    - Loading: chat_skeleton
    - Empty: system message + Lucide message-circle + "Start the conversation!"
    - Animations: sent message slideY, received message slideX, send button scale
 
 7. lib/features/chat/presentation/widgets/:
    - message_bubble.dart — Styled bubble with alignment, colors, timestamp
-   - chat_input.dart — Input field with send button
-   - collab_system_message.dart — System message banner (Mint bg, collab details)
+   - chat_input.dart — Input field with send button, disabled state for read-only
+   - system_message_widget.dart — System message with type-specific styling (Mint/Amber/Silver/Mint outline)
+   - wind_down_banner.dart — Amber banner with countdown and "Plan something" CTA
+   - plan_something_cta.dart — Inline CTA that navigates to Plan Something screen
 
 8. Run build_runner, then flutter analyze. Fix all issues.
 ```
 
 **Expected output:**
-- MessageModel and ChatSession freezed models
+- MessageModel and ChatSession freezed models (with system message subtypes and origin/expiresAt)
 - ChatRepository with real-time stream and send logic
-- ChatCubit with optimistic message sending
-- Full chat screen with message bubbles, input, and system messages
-- Chat-specific widgets
+- ChatCubit with optimistic message sending, read-only mode, and wind-down state
+- Full chat screen with system messages, wind-down banner, contextual footer, and "Plan something" CTA
+- Chat-specific widgets including system message variants and wind-down banner
 
 **Verification checklist:**
 - [ ] `flutter analyze` passes
 - [ ] Messages stream in real-time via Firestore
 - [ ] Optimistic UI: sent messages appear immediately with pending state
 - [ ] Failed messages show error icon with retry
-- [ ] System message shows collab details at top
+- [ ] System messages render with correct styling per type (welcome=Mint, wind_down=Amber, inactive=Silver, plan_nudge=Mint outline)
 - [ ] Message bubbles: theirs left-aligned (Ink Surface), mine right-aligned (Coral)
 - [ ] Send button has HapticFeedback.lightImpact()
-- [ ] Chat only accessible when collab status is confirmed/active
+- [ ] Chat read-write when collab status is confirmed/active; read-only when inactive/completed; locked when pending/declined/cancelled
+- [ ] Input field disabled and greyed out when isReadOnly is true
+- [ ] Wind-down banner visible when spontaneous collab approaches expiry
+- [ ] Footer text changes based on collab origin and status
+- [ ] "Plan something for later" CTA navigates to Plan Something screen with collabId context
 
 ---
 
@@ -1450,54 +1517,94 @@ Implement chat bottom-up:
 
 | Field | Value |
 |---|---|
-| **Goal** | Implement Cloud Functions for message sync, collab reminder, and collab status transitions. |
+| **Goal** | Implement Cloud Functions for spontaneous collab auto-creation, spontaneous collab lifecycle, message sync, collab reminder, and planned collab status transitions. |
 | **Pre-requisites** | Session 3.3 complete (functions/ directory set up). |
 | **Agent** | `orbit-backend` |
-| **Complexity** | Medium |
+| **Complexity** | Complex |
 
 **Prompt:**
 
 ```
-Read Documentation/SDD.md Section 5.6 (onMessageCreated), 5.11 (onCollabReminder), and Audit Report W7 (missing collab status transition function).
+Read Documentation/SDD.md Section 5.4 (onWaveCreated/onWaveMutualDetection — updated for spontaneous collab), 5.4b (onSpontaneousCollabLifecycle), 5.6 (onMessageCreated), 5.11 (onCollabReminder), and Audit Report W7 (collab status transitions).
 
-Create these Cloud Functions in functions/src/:
+Create and update these Cloud Functions in functions/src/:
 
-1. functions/src/messages/on-message-created.ts (onMessageCreated):
+1. functions/src/waves/on-wave-created.ts (onWaveCreated / onWaveMutualDetection) — UPDATE:
+   - Existing: Firestore onCreate on waves/{waveId}, detects mutual waves, updates both to 'mutual', notifies
+   - NEW on mutual detection: also auto-create a spontaneous collab document:
+     - origin: 'spontaneous'
+     - status: 'active'
+     - userIds: [both user IDs, sorted alphabetically]
+     - waveId: the mutual wave ID
+     - expiresAt: serverTimestamp + 2 hours
+     - chatId: same as collab document ID
+   - NEW: create a system_welcome message in the collab's chat:
+     - collabId: new collab ID
+     - senderId: 'system'
+     - type: 'system_welcome'
+     - text: "You and {name} are both at {venue}. Start chatting!"
+   - 256MB, 30s timeout
+
+2. functions/src/collabs/on-spontaneous-collab-lifecycle.ts (onSpontaneousCollabLifecycle) — NEW:
+   - Scheduled every 5 minutes (per SDD Section 5.4b)
+   - Query spontaneous collabs where origin == 'spontaneous' AND status == 'active'
+   - Wind-down: if approaching expiresAt (10 min before) and no system_wind_down message yet:
+     - Create system_wind_down message: "Heads up -- this connection will become read-only soon. Plan something for later?"
+   - Inactivation: if either user checked out (query checkIns) OR expiresAt passed:
+     - Update collab: status = 'inactive', inactiveAt = serverTimestamp
+     - Create system_inactive message: "This connection is now read-only. You can still plan something for later."
+   - Plan nudge: if active for 30 min and no system_plan_nudge yet:
+     - Create system_plan_nudge message: "Enjoying the conversation? Plan something for later -->"
+   - Cleanup: query inactive collabs where inactiveAt + 24 hours passed -> update to 'completed'
+   - Transaction for status updates, log failures per-collab, continue processing others
+   - 256MB, 60s timeout
+
+3. functions/src/messages/on-message-created.ts (onMessageCreated):
    - Firestore onCreate on messages/{messageId}
    - Read the new message
    - Update parent collab: lastMessageText = text (truncated 100 chars), lastMessageAt = sentAt
    - Create notification for the OTHER participant: type 'message_received', payload includes collabId
    - 256MB, 30s timeout
 
-2. functions/src/collabs/on-collab-reminder.ts (onCollabReminder):
+4. functions/src/collabs/on-collab-reminder.ts (onCollabReminder):
    - Scheduled every 5 minutes
    - Query collabs: status=='confirmed' AND when is within next 30-35 minutes
    - For each: check if collab_reminder notification already exists (prevent duplicates)
    - If not: create notification for both participants, type 'collab_reminder'
    - 256MB, 60s timeout
 
-3. functions/src/collabs/on-collab-status-transition.ts (onCollabStatusTransition):
+5. functions/src/collabs/on-collab-status-transition.ts (onCollabStatusTransition):
    - Scheduled every 15 minutes
-   - Query collabs where status=='confirmed' and scheduled time has passed -> update to 'active'
-   - Query collabs where status=='active' and 24 hours have elapsed since scheduled time -> update to 'completed'
+   - NOTE: Handles PLANNED collabs only — spontaneous lifecycle is handled by onSpontaneousCollabLifecycle
+   - Query planned collabs where origin == 'planned' AND status == 'confirmed' and scheduled time has passed -> update to 'active'
+   - Query planned collabs where origin == 'planned' AND status == 'active' and 24 hours have elapsed since scheduled time -> update to 'completed'
    - Log transition counts
    - 256MB, 60s timeout
 
-4. Update functions/src/index.ts to export all new functions.
+6. Update functions/src/index.ts to export all new functions.
 
-5. Run `cd functions && npm run build`.
+7. Run `cd functions && npm run build`.
 ```
 
 **Expected output:**
-- 3 Cloud Functions for collab/message operations
+- Updated onWaveCreated with spontaneous collab auto-creation and system_welcome message
+- New onSpontaneousCollabLifecycle function with wind-down, inactivation, plan nudge, and cleanup
+- onMessageCreated, onCollabReminder (unchanged)
+- Updated onCollabStatusTransition (planned collabs only)
 - Updated index.ts with all exports
 - TypeScript compiles without errors
 
 **Verification checklist:**
 - [ ] `npm run build` succeeds
+- [ ] onWaveCreated auto-creates spontaneous collab with origin='spontaneous', status='active', expiresAt=createdAt+2hr on mutual wave
+- [ ] onWaveCreated sends system_welcome message with correct text including user name and venue
+- [ ] onSpontaneousCollabLifecycle sends system_wind_down at 10 min before expiry
+- [ ] onSpontaneousCollabLifecycle transitions to inactive on check-out or expiry, sends system_inactive
+- [ ] onSpontaneousCollabLifecycle sends system_plan_nudge at 30 min mark
+- [ ] onSpontaneousCollabLifecycle transitions inactive -> completed after 24 hours
 - [ ] onMessageCreated updates collab.lastMessageText (truncated to 100 chars)
 - [ ] onCollabReminder queries 30-35 minute window (prevents duplicates)
-- [ ] onCollabStatusTransition handles confirmed->active and active->completed
+- [ ] onCollabStatusTransition handles planned collabs only (confirmed->active and active->completed)
 - [ ] All functions are exported from index.ts
 
 ---
@@ -2290,12 +2397,13 @@ Write integration tests for 3 core flows in integration_test/flows/:
 3. integration_test/flows/collab_flow_test.dart:
    - Start from Waves tab (with a mutual wave)
    - Tap mutual wave card
-   - Verify mutual wave screen
-   - Tap "Propose a Collab"
+   - Verify mutual wave celebration screen
+   - Wait for auto-navigation to chat (2s)
+   - Verify chat screen opens with system_welcome message
+   - Navigate to chat, tap "Plan something for later"
    - Fill in Where and When
    - Tap "Send Collab"
-   - Verify navigation to collabs list
-   - Verify pending collab appears
+   - Verify planned collab appears in Collabs list
 
 Use Flutter's integration_test framework. Mock Firebase services where needed. Use pumpAndSettle() for animations.
 

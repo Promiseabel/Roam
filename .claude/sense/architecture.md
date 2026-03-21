@@ -36,8 +36,8 @@ Presentation  →  Logic  →  Data  →  Firebase
 | `venue/` | Venue detail, people list, vibe picker, wave buttons |
 | `events/` | Event creation, event detail, venue+event merging |
 | `waves/` | Wave send/receive, waves list, mutual wave screen |
-| `collabs/` | Collab propose/confirm/decline, collabs list |
-| `chat/` | Chat messages (locked until collab confirmed) |
+| `collabs/` | Spontaneous collabs (auto on mutual wave), planned collabs (propose/confirm/decline), collabs list |
+| `chat/` | Chat messages (immediate on spontaneous collab, locked until confirmed on planned, read-only on inactive) |
 | `profile/` | User profile, edit profile, banner picker |
 | `notifications/` | FCM handling, notification settings |
 | `privacy/` | Wave filter settings, blocked users |
@@ -196,8 +196,8 @@ All classes are `abstract final` (no instantiation). Dark theme is primary.
 | `venues` | Google Places cache | placeId, name, location, types, activeCheckInCount |
 | `checkIns` | Active check-ins | userId, venueId, eventId?, vibe, checkedInAt, expiresAt |
 | `waves` | Wave interactions | fromUserId, toUserId, venueId, status, createdAt, expiresAt |
-| `collabs` | Collab plans | userIds[], where, when, note, format, status, chatId |
-| `messages` | Chat messages | collabId, senderId, text, sentAt |
+| `collabs` | Collab plans | userIds[], where, when, note, format, status, chatId, origin, inactiveAt, expiresAt, parentCollabId |
+| `messages` | Chat messages | collabId, senderId, text, sentAt, type (text, image, system, system_welcome, system_wind_down, system_inactive, system_plan_nudge) |
 | `events` | User-created events | creatorId, venueId?, name, vibe, radius, visibility, expiresAt |
 | `notifications` | Notification log | userId, type, payload, readAt |
 | `reports` | User reports | reporterId, reportedUserId, reason, status |
@@ -215,7 +215,7 @@ HydratedCubit persists state locally. User sees cached data on app reopen, then 
 
 - **One active check-in** per user. New check-in soft-deletes the previous.
 - **Wave TTL**: 2 hours. Cloud Function soft-deletes expired waves every 15min.
-- **Chat gating**: Chat locked until `collab.status == confirmed` or `active`.
+- **Chat gating**: `active` = chat open, `inactive` = read-only, `pending`/`declined`/`cancelled` = locked, `completed` = read-only.
 - **Event auto-expiry**: Cloud Function soft-deletes at `expiresAt` every 15min.
 - **Soft deletes only**: Never hard-delete. Use `deletedAt`/`deletedBy` fields.
 - **Server timestamps**: Always `FieldValue.serverTimestamp()`, never `DateTime.now()` for writes.
@@ -228,7 +228,7 @@ HydratedCubit persists state locally. User sees cached data on app reopen, then 
 | Function | Trigger | Purpose |
 |---|---|---|
 | `onWaveExpiry` | Scheduled (15min) | Soft-delete waves past 2hr TTL |
-| `onWaveMutualDetection` | Firestore onCreate (waves) | Detect mutual waves, update both docs, notify |
+| `onWaveMutualDetection` | Firestore onCreate (waves) | Detect mutual waves, update both docs, notify, and auto-create spontaneous collab with welcome system messages |
 | `onEventExpiry` | Scheduled (15min) | Soft-delete expired events |
 | `onCheckInExpiry` | Scheduled (1hr) | Safety-net 24hr expiry for stale check-ins |
 | `onNotificationDispatch` | Firestore onCreate (notifications) | Send FCM push |
@@ -237,6 +237,7 @@ HydratedCubit persists state locally. User sees cached data on app reopen, then 
 | `onProfileDenormalization` | Firestore onUpdate (users) | Sync denormalized user data |
 | `onAccountDeletion` | HTTP callable | GDPR-compliant account + data deletion |
 | `onUserBlocked` | Firestore onCreate (blockedUsers) | Clean up waves/collabs between blocked users |
+| `onSpontaneousCollabLifecycle` | Scheduled (5min) | Check spontaneous collab expiry (check-out, 2hr cap), send wind-down messages, transition to inactive |
 
 ## App Constants (from `AppConstants`)
 

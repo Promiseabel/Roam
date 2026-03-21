@@ -101,8 +101,8 @@ Roam is the bridge between being alone in a crowded place and having someone to 
 
 **Jobs to Be Done:**
 - When I'm at my usual spot, I want to see who else is checked in and what their vibe is, so I can find someone worth waving at.
-- When I get a mutual wave, I want a low-pressure way to suggest meeting up (Collab), so the conversation has a purpose.
-- When a Collab is confirmed, I want chat to unlock so we can coordinate logistics without exchanging phone numbers.
+- When I get a mutual wave, I want chat to open immediately, so I can start talking without friction.
+- When I want to meet up later, I want to plan something with where, when, and a note, so we can coordinate.
 
 ### 2.3 Jordan the Event Organizer
 
@@ -136,7 +136,7 @@ Roam uses a bottom tab bar with four tabs:
 |---|---|---|---|
 | **Discover** | Compass/sparkle | Map with venue and event pins. Entry point for check-in. | None |
 | **Waves** | Eye | List of incoming and sent waves, grouped by status. | Count of unread incoming waves |
-| **Collabs** | People group | List of all collabs (Active, Pending, Past). Entry point for chat. | Count of pending collab requests |
+| **Collabs** | People group | List of all collabs (Now, Planned, Recent, Past). Entry point for chat. | Count of active spontaneous + pending planned collabs |
 | **Profile** | Person | User profile, preferences (notifications, privacy, blocked users), account. | None |
 
 ### 3.2 Screen Inventory
@@ -149,7 +149,7 @@ Roam uses a bottom tab bar with four tabs:
 | 4 | Event Create Sheet | Discover | Tap FAB (floating action button) on map |
 | 5 | Wave Sent Confirmation | Waves | After tapping "Wave" on venue detail |
 | 6 | Mutual Wave Screen | Waves | When both users have waved |
-| 7 | Propose Collab | Collabs | Tap "Propose a Collab" from mutual wave |
+| 7 | Plan Something | Collabs | Tap "Plan something" from spontaneous collab chat or mutual wave |
 | 8 | Collab Request (Incoming) | Collabs | Tap incoming collab notification |
 | 9 | Collab Confirmed | Collabs | After both parties confirm collab |
 | 10 | Collab Chat | Collabs | Tap "Open" on confirmed collab |
@@ -176,8 +176,7 @@ Venue Detail (checked in)
   |-- Select vibe chip --> Vibe set
   |-- Tap "Wave" on person --> Wave Sent Confirmation
   |     |-- Mutual wave detected --> Mutual Wave Screen
-  |           |-- "Propose a Collab" --> Propose Collab
-  |           |-- "Skip for now" --> Back to venue
+  |           |-- Auto-navigates to Spontaneous Collab Chat
 
 Waves List
   |-- Incoming section
@@ -187,8 +186,9 @@ Waves List
         |-- Waiting card --> (no action, shows timer)
 
 Collabs List
-  |-- Active section --> Collab detail (chat, call, video)
-  |-- Pending section --> Collab Request (confirm or decline)
+  |-- Now section --> Spontaneous collab chat (active)
+  |-- Planned section --> Collab detail (chat, call, video)
+  |-- Recent section --> Spontaneous collab chat (read-only) + "Plan something" CTA
   |-- Past section --> Collab detail (read-only)
 
 Profile
@@ -463,8 +463,9 @@ THEN that user is removed from the list immediately
          |
          |--> B waves back --> Wave status: MUTUAL
                    |
-                   |--> Either user can "Propose a Collab"
-                   |--> Or "Skip for now" (wave remains mutual, no expiry on mutual waves)
+                   |--> System auto-creates Spontaneous Collab (status: ACTIVE)
+                   |--> Chat opens immediately with welcome system message
+                   |--> "Plan something for later" available as upgrade path
 ```
 
 #### UI Specification
@@ -475,22 +476,21 @@ THEN that user is removed from the list immediately
 - Subtitle: "If [Name] waves back, you'll get the chance to Collab and plan something."
 - Info cards:
   - "Expires in 2 hours -- waves are ephemeral"
-  - "Mutual wave --> Collab unlocks"
-  - "Chat unlocks only once a Collab is confirmed"
+  - "Mutual wave --> Chat opens instantly"
+  - "Chat opens immediately on mutual wave"
 - CTA: "Back to venue"
 
 **Mutual Wave Screen:**
 - Both user avatars with handshake emoji between them
 - Title: "It's a mutual wave!"
-- Subtitle: "You and [Name] both waved. Want to make it a Collab?"
-- Primary CTA: "Propose a Collab" (teal gradient button)
-- Secondary: "Skip for now" (text link)
+- Subtitle: "You and [Name] both waved. Chat is now open!"
+- Brief celebration animation (2s) then auto-navigates to the spontaneous collab chat screen
 
 **Waves List (Waves Tab):**
 - Header: "Waves" with waving hand emoji, subtitle "Incoming and sent"
 - Two sections:
   - **Incoming**: cards for waves received and mutual waves
-    - Mutual wave cards: green left border, "[Name] / [Venue] / mutual wave" + "Mutual -- Collab available" badge
+    - Mutual wave cards: green left border, "[Name] / [Venue] / mutual wave" + "Mutual -- Chat open" badge
     - Received wave cards: "[Name] / [Venue] / [distance]" + "Waved at you" badge
   - **Sent**: cards for outgoing waves
     - Waiting cards: "[Name] / [Venue] / [time]" + "Waiting for wave back" badge
@@ -501,7 +501,7 @@ THEN that user is removed from the list immediately
 |---|---|
 | Proximity requirement | Both users must be checked in to the same venue at the time the wave is sent. |
 | Wave TTL | Non-mutual waves expire 2 hours after creation. The expiry timer starts when the wave is sent, regardless of when (or if) the recipient sees it. |
-| Mutual wave persistence | Once a wave becomes mutual, it does not expire. It persists until a Collab is proposed or either user explicitly dismisses it. |
+| Mutual wave persistence | Once a wave becomes mutual, a spontaneous Collab is auto-created. The mutual wave does not expire. |
 | One wave per pair per venue | A user can send only one wave to a specific user at a specific venue. If the wave expires, the user can send a new wave (if both are still checked in). |
 | Vibe filter gating | If the recipient has "Vibe match only" privacy enabled, the sender must have a vibe that is in the recipient's allowed vibes list. If the sender's vibe does not match, the "Wave" button is hidden for that person. |
 | Wave on checkout | If User A sends a wave to User B, and User A checks out before the wave becomes mutual, the wave expires immediately. If the wave is already mutual, it persists. |
@@ -522,9 +522,10 @@ THEN a wave record is created with status SENT
 GIVEN User A has waved at User B (status: SENT)
 WHEN User B waves back at User A
 THEN the wave status changes to MUTUAL
-  AND both users see the Mutual Wave Screen
+  AND a spontaneous Collab is auto-created with status ACTIVE
+  AND both users are auto-navigated to the chat screen
+  AND a system_welcome message appears in chat
   AND both users receive a push notification: "It's a mutual wave with [Name]!"
-  AND the "Propose a Collab" button becomes available
 
 GIVEN a wave was sent 2 hours ago
   AND the wave is NOT mutual
@@ -665,25 +666,45 @@ THEN input is truncated at 32 characters
 
 ### 4.6 Collab System
 
-**Purpose:** The structured way to turn a mutual wave into a real-world meetup. A Collab is a proposed plan with a where, when, and optional note. Both parties vote on the details before chat unlocks.
+**Purpose:** The connection layer between users. Spontaneous collabs auto-create on mutual wave with immediate chat. Planned collabs let users propose a specific meetup with Where, When, and Note.
 
 #### User Stories
 
-- As a user with a mutual wave, I want to propose a Collab with a place, time, and note, so we can plan to meet.
+- As a user with a mutual wave, I want chat to open immediately, so I can start talking without friction.
+- As a user in a spontaneous collab, I want to be notified when the connection is winding down, so I can decide to plan something.
+- As a user with an inactive spontaneous collab, I want to propose a planned collab, so we can meet up later.
+- As a user with a mutual wave, I want to propose a planned Collab with a place, time, and note, so we can plan to meet.
 - As a user who received a Collab request, I want to accept each detail or suggest changes, so I have input on the plan.
 - As a user with a confirmed Collab, I want to chat with my Collab partner, so we can coordinate logistics.
 - As a user with a confirmed Collab, I want to call or video-call my partner, so we can connect in real time.
 
 #### Collab Lifecycle
 
+**Spontaneous Collab (auto-created on mutual wave):**
+
 ```
-[Mutual Wave] --> Propose Collab --> Status: PENDING
+[Mutual Wave] --> Auto-create Collab (origin: spontaneous, status: ACTIVE)
+       |
+       |--> Chat opens immediately with system_welcome message
+       |--> system_plan_nudge sent after 30 minutes
+       |--> Wind-down triggers (check-out, approaching 2hr cap):
+       |         |--> system_wind_down message sent
+       |         |--> Status: INACTIVE (chat becomes read-only)
+       |         |--> "Plan something for later" CTA available
+       |
+       |--> User taps "Plan something" --> Creates PLANNED Collab (parentCollabId links back)
+       |--> 24 hours after inactive --> Status: COMPLETED
+```
+
+**Planned Collab (user-proposed):**
+
+```
+[Mutual Wave or Spontaneous Collab] --> Propose Collab --> Status: PENDING
        |
        |--> Recipient confirms all fields --> Status: CONFIRMED
-       |         |
-       |         |--> Chat, Call, Video unlocked
+       |         |--> Chat unlocked (or continues from spontaneous)
        |         |--> Collab time arrives --> Status: ACTIVE
-       |         |--> Collab completed --> Status: DONE
+       |         |--> Collab completed --> Status: COMPLETED
        |
        |--> Recipient taps "I can't make it" --> Status: DECLINED
        |
@@ -692,8 +713,8 @@ THEN input is truncated at 32 characters
 
 #### UI Specification
 
-**Propose Collab Screen:**
-- Header: "Propose a Collab" with subtitle "Both of you can vote on the details"
+**Plan Something Screen:**
+- Header: "Plan Something" with subtitle "Propose a meetup for later"
 - Partner card: avatar, name, "Mutual wave - [Venue]" context
 - Fields:
   - **Where**: toggle -- "In person" (default) / "Virtual"
@@ -701,10 +722,13 @@ THEN input is truncated at 32 characters
     - Virtual: text input, placeholder "e.g. Zoom, FaceTime"
   - **When**: date picker + time picker (defaults to "Today" + nearest half hour)
   - **Note** (optional): text area, placeholder "Add a note for [Name]..."
-- CTA: "Send Collab -->" (teal gradient)
+- CTA: "Send Plan -->" (teal gradient)
+- Can be launched from spontaneous collab chat via inline CTA, or from mutual wave context
+- When launched from a spontaneous collab, venue is pre-filled from the spontaneous collab context
 
 **Collab Request Screen (Incoming):**
-- Header: "Collab Request" with subtitle "[Name] wants to Collab with you"
+- Note: Planned collabs only. Spontaneous collabs do not have an incoming request screen.
+- Header: "Collab Request" with subtitle "[Name] wants to plan something with you"
 - Partner card: both avatars overlapping, "[Name] x [Name]", venue, timestamp, "Pending" badge
 - Detail cards for each field (Where, When, Note):
   - Each shows the proposed value
@@ -713,6 +737,7 @@ THEN input is truncated at 32 characters
 - "Confirm Collab" is enabled only when all fields are accepted
 
 **Collab Confirmed Screen:**
+- Note: Planned collabs only. Spontaneous collabs skip this screen -- chat opens immediately on mutual wave.
 - Handshake emoji animation
 - Title: "Collab confirmed!"
 - Subtitle: "Chat is now unlocked. See you at [time]."
@@ -724,41 +749,87 @@ THEN input is truncated at 32 characters
 
 **Collabs List (Collabs Tab):**
 - Header: "Collabs" with handshake emoji, subtitle "Your plans and meetups"
-- Three sections:
-  - **Active**: green left border, "Active" badge, shows venue + time, "Chat unlocked / Open" button
-  - **Pending**: orange left border, "Pending" badge, shows venue type + time
-  - **Past**: grey styling, "Done" badge, shows venue + date
+- Four sections:
+  - **Now**: Active spontaneous collabs (green left border, "Now" badge, chat open)
+  - **Planned**: Confirmed/active planned collabs (teal left border, "Planned" badge)
+  - **Recent**: Inactive spontaneous collabs (amber left border, "Recent" badge, "Plan something" CTA)
+  - **Past**: Completed/declined/cancelled collabs (grey styling, "Done"/"Declined" badge)
 
 **Collab Chat Screen:**
 - Chat header: partner avatar, name, collab status badge, "Collab" link to collab detail
-- System message banner: "Collab confirmed! [Venue] - [Date] [Time]" (teal background)
+- System message types:
+  - **system_welcome**: "Hey! You and [Name] are both at [Venue]. Start chatting!" (Mint background)
+  - **system_wind_down**: "Heads up -- this connection will become read-only soon. Plan something for later?" (Amber background)
+  - **system_inactive**: "This connection is now read-only. You can still plan something for later." (Silver background)
+  - **system_plan_nudge**: "Enjoying the conversation? Plan something for later -->" (Mint outline)
 - Standard chat UI: message bubbles (grey for received, orange for sent), timestamps
 - Footer: text input "Say something..." with send button
-- Bottom banner: "Chat unlocked by Collab - stays open"
+- Footer text variants:
+  - Active spontaneous: "Chat opened by mutual wave"
+  - Wind-down: "Connection winding down - Plan something?"
+  - Inactive/read-only: "This connection is now read-only"
+  - Active planned: "Chat unlocked by Collab - stays open"
+- Wind-down state: show amber banner "Connection winding down", inline "Plan something for later" CTA
+- Inactive state: input field disabled, footer changes to "This connection is now read-only", "Plan something for later" button prominent
 
 #### Business Rules
 
 | Rule | Detail |
 |---|---|
-| Prerequisite | A Collab can only be proposed between two users with a mutual wave. |
-| Proposal fields | Where (required), When (required), Note (optional). |
+| Prerequisite | A Collab can only exist between two users with a mutual wave. |
+| Auto-creation | On mutual wave, a spontaneous collab is auto-created with status ACTIVE and origin 'spontaneous'. |
+| Inactivation triggers | Spontaneous collab becomes INACTIVE when (a) either user checks out, (b) 2-hour time cap reached, or (c) either user explicitly ends the connection. |
+| Wind-down | 10 minutes before inactivation trigger, a system_wind_down message is sent. |
+| Plan upgrade | Users can create a planned collab from a spontaneous collab. The planned collab's parentCollabId references the spontaneous collab. |
+| Proposal fields | Where (required), When (required), Note (optional). Planned collabs only. |
 | Where types | "In person" (free text location) or "Virtual" (free text meeting link/app). |
 | When constraints | Must be in the future. Minimum 15 minutes from now. Maximum 7 days from now. |
-| Confirmation | Both "Where" and "When" must be accepted (voted "Works") by the recipient for the Collab to be confirmed. |
+| Confirmation | Both "Where" and "When" must be accepted (voted "Works") by the recipient for a planned Collab to be confirmed. |
 | Counter-proposal | If the recipient taps "Suggest different" on a field, they enter a new value. The original proposer then sees the counter-proposal and votes. |
-| Chat unlock | Chat is available only on Confirmed and Active Collabs. Chat remains available after the Collab moves to Done status. |
-| Call and video | Available on Confirmed and Active Collabs. Not available on Pending or Done. |
-| Status transitions | Pending --> Confirmed (all fields accepted) --> Active (collab time arrives) --> Done (24 hours after collab time, or manual "Mark as done"). |
-| Decline | Tapping "I can't make it" sets status to Declined. The mutual wave remains; a new Collab can be proposed. |
-| One active Collab per pair | Two users can have only one non-Done Collab at a time. |
+| Chat unlock | Spontaneous collabs: chat opens immediately on creation. Planned collabs: chat opens when status is confirmed. Inactive collabs: chat is read-only. |
+| Call and video | Available on active collabs (any origin) and confirmed planned collabs. |
+| Status transitions (spontaneous) | Active --> Inactive (check-out, 2hr cap, or manual end) --> Completed (24hr after inactive). |
+| Status transitions (planned) | Pending --> Confirmed (all fields accepted) --> Active (collab time arrives) --> Completed (24 hours after collab time, or manual "Mark as done"). |
+| Decline | Tapping "I can't make it" sets status to Declined. The mutual wave remains; a new Collab can be proposed. Planned collabs only. |
+| One active Collab per pair | Two users can have only one non-Completed Collab at a time per origin type. |
 
 #### Acceptance Criteria
 
+**Spontaneous Collab flow:**
+
 ```
 GIVEN two users have a mutual wave
-WHEN User A taps "Propose a Collab"
-THEN the Propose Collab screen appears with User B's info
-  AND the "Send Collab" button is disabled until Where and When are set
+WHEN the wave becomes mutual
+THEN a spontaneous Collab is auto-created with status ACTIVE and origin 'spontaneous'
+  AND both users see the chat screen with a system_welcome message
+  AND the Collab appears in the "Now" section of the Collabs list
+
+GIVEN a spontaneous Collab is active
+WHEN either user checks out of the venue
+THEN a system_wind_down message is sent to the chat
+  AND after a brief grace period, the Collab status changes to INACTIVE
+  AND the chat becomes read-only
+  AND a "Plan something for later" CTA appears
+
+GIVEN a spontaneous Collab is active
+WHEN 2 hours have elapsed since creation
+THEN the Collab status transitions to INACTIVE
+  AND a system_inactive message is sent to the chat
+  AND the chat becomes read-only
+
+GIVEN a spontaneous Collab is inactive
+WHEN either user taps "Plan something for later"
+THEN the Plan Something screen opens with context pre-filled
+  AND the new planned Collab references the spontaneous Collab via parentCollabId
+```
+
+**Planned Collab flow:**
+
+```
+GIVEN two users have a mutual wave
+WHEN User A taps "Plan Something"
+THEN the Plan Something screen appears with User B's info
+  AND the "Send Plan" button is disabled until Where and When are set
 
 GIVEN User A sends a Collab proposal
 WHEN User B opens the Collab Request
@@ -777,7 +848,7 @@ GIVEN a Collab is confirmed
 WHEN either user opens the chat
 THEN the system message shows the Collab details (venue, date, time)
   AND messages appear in real-time (< 1 second delivery)
-  AND the chat persists even after the Collab moves to Done status
+  AND the chat persists even after the Collab moves to Completed status
 
 GIVEN User B taps "Suggest different" on the When field
 WHEN User B enters a new time
@@ -792,7 +863,7 @@ THEN the Collab status changes to DECLINED
 
 GIVEN a Collab's scheduled time has passed
 WHEN 24 hours elapse after the scheduled time
-THEN the Collab status automatically transitions to DONE
+THEN the Collab status automatically transitions to COMPLETED
   AND chat remains accessible but call/video are disabled
 ```
 
@@ -800,16 +871,18 @@ THEN the Collab status automatically transitions to DONE
 
 | Scenario | Resolution |
 |---|---|
-| User proposes a Collab, then the mutual wave is somehow invalidated (e.g., block) | The pending Collab is automatically declined and removed. |
-| Both users try to propose a Collab simultaneously | The first proposal (by server timestamp) is accepted. The second user sees the incoming Collab request instead of their proposal form. |
+| User proposes a planned Collab, then the mutual wave is somehow invalidated (e.g., block) | The pending Collab is automatically declined and removed. |
+| Both users try to propose a planned Collab simultaneously | The first proposal (by server timestamp) is accepted. The second user sees the incoming Collab request instead of their proposal form. |
 | Collab time is in the past by the time recipient opens it | Show warning: "This Collab's time has passed. You can suggest a new time." |
-| User deletes their account while a Collab is active | The Collab is automatically set to Done. The other user sees a system message: "This user is no longer on Roam." Chat history is preserved but the partner name shows as "Deleted user." |
+| User deletes their account while a Collab is active | The Collab is automatically set to Completed. The other user sees a system message: "This user is no longer on Roam." Chat history is preserved but the partner name shows as "Deleted user." |
+| Both users check out simultaneously | Spontaneous collab becomes inactive immediately, no wind-down period. |
+| User opens a spontaneous collab chat that has become inactive while they were away | Sees read-only chat with system_inactive message and "Plan something for later" CTA. |
 
 #### Empty States
 
 | Context | Message |
 |---|---|
-| Collabs list -- no collabs | "No Collabs yet. Wave at someone and propose a plan to meet!" |
+| Collabs list -- no collabs | "No Collabs yet. Wave at someone and start a conversation!" |
 | Collabs list -- only past | "All Collabs are done. Check in and wave at someone new." |
 
 ---
@@ -835,7 +908,7 @@ THEN the Collab status automatically transitions to DONE
 
 | Rule | Detail |
 |---|---|
-| Availability | Only on Confirmed and Active Collabs. Disabled on Pending and Done. |
+| Availability | Only on active collabs (any origin) and confirmed planned collabs. Disabled on pending, inactive, and completed. |
 | Technology | WebRTC peer-to-peer connection, with TURN server fallback. |
 | Ringing | Incoming call shows full-screen call UI with accept/decline. Push notification if app is backgrounded. |
 | Duration limit | No limit in V1. |
@@ -1088,37 +1161,40 @@ This is the primary user journey from opening the app to meeting someone.
 
 8. Alex waves back
    --> Wave becomes MUTUAL
-   --> Both users see Mutual Wave Screen
-   --> "Propose a Collab" becomes available
+   --> Both users see Mutual Wave Screen (celebration, 2s)
+   --> Spontaneous Collab auto-created (status: ACTIVE)
+   --> Both auto-navigate to chat
 
-9. User taps "Propose a Collab"
-   --> Propose Collab screen
-   --> Sets Where (In person - "Grounded Coffee, same spot")
-   --> Sets When (Today, 3:00 PM)
-   --> Adds optional Note ("Let's grab another coffee!")
-   --> Taps "Send Collab"
+9. Chat opens immediately
+   --> system_welcome message: "Hey! You and Alex are both at Grounded Coffee. Start chatting!"
+   --> Users chat in real-time
+   --> After 30 min, system_plan_nudge: "Enjoying the conversation? Plan something for later -->"
 
-10. Alex receives Collab request
+10. (Optional) User taps "Plan something for later"
+    --> Plan Something screen
+    --> Sets Where (In person - "Grounded Coffee, same spot")
+    --> Sets When (Tomorrow, 3:00 PM)
+    --> Adds optional Note ("Let's grab another coffee!")
+    --> Taps "Send Plan"
+
+11. (If planned) Alex confirms the plan
     --> Reviews Where, When, Note
     --> Taps "Works" on each field
     --> Taps "Confirm Collab"
+    --> Chat continues with planned collab context
 
-11. Collab Confirmed
-    --> Both users see confirmation screen
-    --> Chat unlocks
-    --> Call and Video available
-
-12. Users chat to coordinate
+12. Users coordinate and meet
     --> "Should I grab us a table?"
-    --> Meet in person at 3:00 PM
+    --> Meet in person
 ```
 
 **Error Paths:**
 - Step 3: User not near venue --> must physically travel
 - Step 7: Alex has "Vibe match only" and user's vibe doesn't match --> Wave button hidden, user must change vibe or find someone else
 - Step 7: Wave expires after 2 hours --> user can wave again if both still checked in
-- Step 10: Alex taps "I can't make it" --> Collab declined, mutual wave persists, user can propose again
-- Step 10: Alex taps "Suggest different" on When --> counter-proposal flow
+- Step 10: User doesn't plan anything --> spontaneous collab becomes inactive on check-out or 2hr cap
+- Step 11: Alex taps "I can't make it" --> planned Collab declined, mutual wave persists, user can propose again
+- Step 11: Alex taps "Suggest different" on When --> counter-proposal flow
 
 ### 5.2 Event Creation and Joining
 
@@ -1478,9 +1554,12 @@ Features that expand the product's reach and create sustainable engagement.
 | **Vibe (venue)** | A user's current mood or intent at a venue, selected from a predefined set (Chill, Working, Reading, Listening, Social, Open to meet). Active only during a check-in. |
 | **Vibe (profile)** | A user's general interests or personality traits, selected during profile setup (Building, Sprinting, Coffee, Music, Reading, Running, Foodie, Gaming, Creative, Open to meet). Up to 4. |
 | **Wave** | A low-stakes, ephemeral signal of interest sent from one checked-in user to another at the same venue. Expires after 2 hours if not reciprocated. |
-| **Mutual Wave** | When both users have waved at each other. Unlocks the ability to propose a Collab. Does not expire. |
-| **Collab** | A structured plan to meet, proposed between two users with a mutual wave. Includes Where, When, and optional Note. Requires confirmation from both parties. |
-| **Collab Status** | The lifecycle state of a Collab: Pending, Confirmed, Active, Done, Declined, or Cancelled. |
+| **Mutual Wave** | When both users have waved at each other. Auto-creates a spontaneous Collab and opens chat immediately. Does not expire. |
+| **Collab** | A connection between two users. Spontaneous collabs are auto-created on mutual wave with immediate chat. Planned collabs include Where, When, and optional Note, requiring confirmation. |
+| **Spontaneous Collab** | Auto-created connection on mutual wave. Chat opens immediately. Expires when users leave venue or after 2 hours. |
+| **Planned Collab** | Traditional collab with proposed Where, When, and Note. Requires recipient confirmation before chat unlocks. |
+| **Collab Status** | The lifecycle state of a Collab: Pending, Confirmed, Active, Inactive, Completed, Declined, or Cancelled. |
+| **Wind-down** | Grace period before a spontaneous collab becomes inactive. Triggered by check-out or approaching the 2-hour time limit. |
 | **Venue** | A physical location (cafe, bar, park, etc.) represented as a pin on the Discover Map. Sourced from Google Places. |
 | **Event** | A time-limited, user-created gathering at a venue or open location. Visible on the map as a pin. Auto-expires after its duration. |
 | **Proximity Gate** | The requirement that a user be physically within a venue's Google Places footprint (or 100m fallback radius) to check in. |

@@ -914,39 +914,34 @@ Scaffold(backgroundColor: Ink)
         Gap(32)
         Text("It's a mutual wave!", Syne Bold 26, Cloud White)
         Gap(8)
-        Text("You and $name both waved.", DM Sans 16, Silver)
-        Text("Want to make it a Collab?", DM Sans 16, Silver)
-        Gap(40)
-        BrandGradientButton("Propose a Collab", Mint gradient, collab icon, 52dp)
-        Gap(12)
-        Divider with "or"
-        Gap(12)
-        TextButton("Skip for now", Silver)
+        Text("You and $name both waved. Chat is now open!", DM Sans 16, Silver)
   bottomNavigationBar: BottomNavBar
 ```
 
-**State:** Stateless (celebration screen, data via route params). Navigation triggers `CollabProposeCubit` on CTA tap.
+**Note:** No user interaction required. Screen auto-navigates to `/collabs/:collabId/chat` after the celebration animation completes (2s).
+
+**State:** Stateless (celebration screen, data via route params). On mount, triggers spontaneous collab creation and auto-navigates to chat after 2s delay.
 
 **Animation Specs:**
-- Avatar ring: Rive celebration animation (Mint particles, sparkles, 2s loop then settle)
+- Avatar ring: Rive celebration animation (Mint particles, sparkles, 2s then fade)
 - Handshake: bounce in with `scale(begin: 0, end: 1.0, curve: Curves.elasticOut, duration: 600.ms)`
 - Title: `fadeIn(delay: 800.ms, duration: 400.ms) + slideY(begin: 0.1)`
-- CTA button: `fadeIn(delay: 1200.ms) + slideY(begin: 0.1)` + Mint glow pulse (continuous)
+- After 2s: entire screen fades out (`fadeOut(duration: 300.ms)`) then navigates to chat
 - Background: subtle Mint radial gradient pulse
 
-**Touch Targets:** CTA 52dp height full width. Skip button 44dp height.
+**Touch Targets:** N/A (no interactive elements -- auto-navigates).
 
 **Accessibility:**
-- Screen: `Semantics(label: 'Mutual wave with $name. You can now propose a collab.')`
-- CTA: `Semantics(label: 'Propose a collab with $name', button: true)`
-- Skip: `Semantics(label: 'Skip proposing a collab for now', button: true)`
+- Screen: `Semantics(label: 'Mutual wave with $name. Chat is now open. Navigating to chat.')`
 
 ---
 
-### 3.8 Collab Propose Screen
+### 3.8 Plan Something Screen
 
-**Route:** `/collabs/propose/:waveId`
-**File:** `features/collabs/presentation/screens/collab_propose_screen.dart`
+**Route:** `/collabs/plan/:context` (context can be waveId or collabId)
+**File:** `features/collabs/presentation/screens/plan_something_screen.dart`
+
+**Note:** Planned collabs only. For spontaneous collabs, chat opens automatically on mutual wave.
 
 **Widget Tree:**
 ```
@@ -955,8 +950,8 @@ Scaffold
   body: SingleChildScrollView
     Padding(16)
       Column
-        Text("Propose a Collab", Syne Bold 24)
-        Text("Both of you can vote on the details", DM Sans 14, Silver)
+        Text("Plan Something", Syne Bold 24)
+        Text("Propose a meetup for later", DM Sans 14, Silver)
         Gap(16)
         Container(Ink Surface, borderRadius: 16, padding: 16)
           Row
@@ -983,15 +978,17 @@ Scaffold
         SectionHeader("NOTE (OPTIONAL)")
         TextField(hint: "Add a note for $name...", multiline, 3 lines)
         Gap(32)
-        BrandGradientButton("Send Collab ->", Mint gradient, 52dp)
+        BrandGradientButton("Send Plan ->", Mint gradient, 52dp)
   bottomNavigationBar: BottomNavBar
 ```
+
+**Note:** When launched from a spontaneous collab, the venue is pre-filled from the spontaneous collab context and `parentCollabId` is set automatically.
 
 **State:** `CollabProposeCubit`
 
 | State | UI |
 |---|---|
-| `initial` | Form with venue pre-filled from mutual wave context |
+| `initial` | Form with venue pre-filled from mutual wave or spontaneous collab context |
 | `submitting` | Button loading spinner, fields disabled |
 | `success(collab)` | Navigate to Collabs list, success SnackBar |
 | `error(message)` | Coral SnackBar, form editable |
@@ -1017,6 +1014,8 @@ Scaffold
 
 ### 3.9 Collab Incoming Screen
 
+**Note:** Planned collabs only. Spontaneous collabs do not have an incoming request screen.
+
 **Route:** `/collabs/incoming/:collabId`
 **File:** `features/collabs/presentation/screens/collab_incoming_screen.dart`
 
@@ -1027,7 +1026,7 @@ Scaffold
     Padding(16)
       Column
         Text("Collab Request", Syne Bold 24)
-        Text("$name wants to Collab with you", DM Sans 14, Silver)
+        Text("$name wants to plan something with you", DM Sans 14, Silver)
         Gap(16)
         Container(Ink Surface, borderRadius: 16, padding: 16)
           Row
@@ -1092,6 +1091,8 @@ Skeletonizer
 ---
 
 ### 3.10 Collab Confirmed Screen
+
+**Note:** Planned collabs only. Spontaneous collabs skip this screen -- chat opens immediately on mutual wave.
 
 **Route:** `/collabs/confirmed/:collabId`
 **File:** `features/collabs/presentation/screens/collab_confirmed_screen.dart`
@@ -1159,27 +1160,49 @@ Scaffold
       Gap(8)
       Column
         Text(name, DM Sans SemiBold 16)
-        Text("Collab confirmed . $date $time", DM Sans 11, Silver)
+        Text(statusSubtitle, DM Sans 11, Silver)  // varies by collab state
     actions: OutlineButton("Collab", small, collab icon)
   body: Column
+    // Wind-down banner (shown only during wind-down state)
+    if (isWindingDown) Container(Amber bg, padding: 12)
+      Row
+        Lucide clock icon (Amber)
+        Text("Connection winding down", DM Sans 14)
+        OutlineButton("Plan something", small, Mint)
     Expanded
       ListView.builder(reverse: true)
-        SystemMessage("Collab confirmed! Grounded Coffee . Today 3:00 PM", Mint bg)
+        // System message variants:
+        SystemMessage(system_welcome, "Hey! You and $name are both at $venue. Start chatting!", Mint bg)
+        SystemMessage(system_wind_down, "Heads up -- this connection will become read-only soon. Plan something for later?", Amber bg)
+        SystemMessage(system_inactive, "This connection is now read-only. You can still plan something for later.", Silver bg)
+        SystemMessage(system_plan_nudge, "Enjoying the conversation? Plan something for later -->", Mint outline)
         MessageBubble(theirs, left-aligned, Ink Surface bg)
           Text(message, DM Sans 14, Cloud White)
           Text(time, DM Sans 11, Silver)
         MessageBubble(mine, right-aligned, Coral gradient bg)
           Text(message, DM Sans 14, White)
           Text(time, DM Sans 11, White 70%)
-    Container(border-top: 1px Ink 3)
+    // Input area (disabled when read-only)
+    if (!isReadOnly) Container(border-top: 1px Ink 3)
       Padding(12)
         Row
           Expanded
             TextField(hint: "Say something...", DM Sans 14, Ink Surface bg, borderRadius: 24)
           Gap(8)
           SendButton(Coral circle, 44px, Lucide send icon)
+    // Read-only footer with Plan CTA (shown when inactive)
+    if (isReadOnly) Container(border-top: 1px Ink 3, padding: 16)
+      Column
+        Text("This connection is now read-only", DM Sans 14, Silver, center)
+        Gap(8)
+        BrandGradientButton("Plan something for later", Mint gradient, 44dp)
     SafeArea(bottom)
-      Text("Chat unlocked by Collab . stays open", Space Mono 11, Silver, center)
+      Text(footerText, Space Mono 11, Silver, center)
+      // Footer text variants:
+      // Active spontaneous: "Chat opened by mutual wave"
+      // Wind-down: "Connection winding down . Plan something?"
+      // Inactive/read-only: "This connection is now read-only"
+      // Active planned: "Chat unlocked by Collab . stays open"
   bottomNavigationBar: BottomNavBar
 ```
 
@@ -1190,7 +1213,13 @@ Scaffold
 | `loading` | Skeletonizer: message bubbles alternating left/right |
 | `loaded(messages)` | Messages list with real-time updates |
 | `sending` | Optimistic: message appears immediately, faded until confirmed |
+| `wind_down` | Show amber banner "Connection winding down", inline "Plan something" CTA |
+| `read_only` | Input disabled, footer "This connection is now read-only", prominent "Plan something" CTA |
 | `error(message)` | Failed message shows Coral retry icon |
+
+**ChatState fields:**
+- `isReadOnly`: `bool` -- disables input when collab is inactive or completed
+- `isWindingDown`: `bool` -- shows wind-down banner
 
 **Loading State (Skeletonizer):**
 ```
@@ -1212,13 +1241,17 @@ Skeletonizer
 - New message (received): `slideX(begin: -0.1, duration: 200.ms) + fadeIn`
 - Send button press: `scale(end: 0.96)` + `HapticFeedback.lightImpact()`
 - System message: `fadeIn(duration: 400.ms)`
+- Wind-down banner: `slideY(begin: -1.0, duration: 300.ms) + fadeIn`
+- "Plan something" CTA (inline): `fadeIn(delay: 500.ms) + scale(begin: 0.95)`
 
-**Touch Targets:** Send button 44dp. Input field 48dp height. Back button 44pt. Collab button 36dp height.
+**Touch Targets:** Send button 44dp. Input field 48dp height. Back button 44pt. Collab button 36dp height. "Plan something" CTA 44dp.
 
 **Accessibility:**
 - Messages: `Semantics(label: '${isMe ? "You" : name} said: $message, at $time')`
-- Send button: `Semantics(label: 'Send message', button: true, enabled: hasText)`
-- Input: `Semantics(label: 'Message input', textField: true)`
+- Send button: `Semantics(label: 'Send message', button: true, enabled: hasText && !isReadOnly)`
+- Input: `Semantics(label: 'Message input', textField: true, enabled: !isReadOnly)`
+- Plan CTA: `Semantics(label: 'Plan something for later with $name', button: true)`
+- Wind-down banner: `Semantics(label: 'Connection winding down. Plan something for later.')`
 
 ---
 
@@ -1241,9 +1274,9 @@ Scaffold
       Gap(16)
       Expanded
         CustomScrollView
-          SliverToBoxAdapter: SectionHeader("Active")
+          SliverToBoxAdapter: SectionHeader("Now")
           SliverList
-            CollabCard(active)
+            CollabCard(spontaneous active, Mint left border, "Now" badge)
               Container(Ink Surface, borderRadius: 16, left border 3px Mint)
                 Padding(16)
                   Row
@@ -1251,16 +1284,22 @@ Scaffold
                     Gap(12)
                     Column
                       Text(name, DM Sans SemiBold 16)
-                      Row: [Lucide map-pin, Text(venue), Lucide clock, Text("$date $time")]
+                      Row: [Lucide map-pin, Text(venue), Lucide clock, Text(duration)]
                       Container(Mint bg, borderRadius: 8)
-                        Row: [Lucide message-square, Text("Chat unlocked"), OutlineButton("Open")]
-                    CollabStatusBadge("Active", Mint)
-          SliverToBoxAdapter: SectionHeader("Pending")
+                        Row: [Lucide message-square, Text("Chat open"), OutlineButton("Open")]
+                    CollabStatusBadge("Now", Mint)
+
+          SliverToBoxAdapter: SectionHeader("Planned")
           SliverList
-            CollabCard(pending, Coral left border, "Pending" badge)
+            CollabCard(planned confirmed/active, Teal left border, "Planned" badge)
+
+          SliverToBoxAdapter: SectionHeader("Recent")
+          SliverList
+            CollabCard(inactive, Amber left border, "Recent" badge, "Plan something" CTA)
+
           SliverToBoxAdapter: SectionHeader("Past")
           SliverList
-            CollabCard(past, Silver left border, "Done" badge, muted opacity)
+            CollabCard(completed/declined/cancelled, Silver left border, "Done"/"Declined" badge, muted opacity)
   bottomNavigationBar: BottomNavBar
 ```
 
@@ -1268,19 +1307,23 @@ Scaffold
 
 | State | UI |
 |---|---|
-| `loading` | Skeletonizer: 3 sections with card skeletons |
-| `loaded(active, pending, past)` | Sections with cards, empty sections hidden |
+| `loading` | Skeletonizer: 4 sections with card skeletons |
+| `loaded(now, planned, recent, past)` | Sections with cards, empty sections hidden |
 | `error` | SnackBar with retry |
 
 **Loading State (Skeletonizer):**
 ```
 Skeletonizer
   Column
-    Skeleton.leaf(height: 16, width: 60)  // "Active"
+    Skeleton.leaf(height: 16, width: 40)  // "Now"
     Gap(8)
     Skeleton.leaf(height: 100, borderRadius: 16)
     Gap(16)
-    Skeleton.leaf(height: 16, width: 80)  // "Pending"
+    Skeleton.leaf(height: 16, width: 70)  // "Planned"
+    Gap(8)
+    Skeleton.leaf(height: 80, borderRadius: 16)
+    Gap(16)
+    Skeleton.leaf(height: 16, width: 60)  // "Recent"
     Gap(8)
     Skeleton.leaf(height: 80, borderRadius: 16)
     Gap(16)
@@ -1289,11 +1332,12 @@ Skeletonizer
     Skeleton.leaf(height: 80, borderRadius: 16)
 ```
 
-**Empty State:** Lucide `handshake` (64px, Silver) + "No collabs yet. Wave at someone and propose a meetup!" DM Sans 16 Silver.
+**Empty State:** Lucide `handshake` (64px, Silver) + "No collabs yet. Wave at someone and start a conversation!" DM Sans 16 Silver.
 
 **Animation Specs:**
 - Cards: staggered `fadeIn(duration: 300.ms) + slideY(begin: 0.05)`, 80ms interval
-- Active card chat button: Mint glow pulse
+- Now card chat button: Mint glow pulse
+- Recent card "Plan something" CTA: subtle Amber pulse
 - Card tap: `scale(end: 0.98, duration: 100.ms)`
 
 **Touch Targets:** Cards full-width, minimum 80dp. Chat "Open" button 36dp. Status badges informational only.

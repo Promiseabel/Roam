@@ -98,7 +98,7 @@ Presentation shows Failure.message via BlocConsumer
 - Error: coral + shake (3 cycles, 6px)
 
 ### Haptics
-- `HapticFeedback.lightImpact()` on primary buttons (Wave, Send Collab, Confirm, Check In)
+- `HapticFeedback.lightImpact()` on primary buttons (Wave, Plan Collab, Confirm, Check In)
 
 ### Widgets
 - **StatelessWidget** + `BlocBuilder` by default
@@ -529,6 +529,6 @@ Future<void> _onSearch(SearchEvent event, Emitter emit) async {
 - Always `FieldValue.serverTimestamp()` -- never `DateTime.now()` for writes
 - Batch writes max 499 operations
 - One active check-in per user
-- Chat locked until collab is confirmed or active
+- Chat gating: active = open, inactive = read-only, pending/declined/cancelled = locked, completed = read-only
 - No exact location shared between users
 - Freezed sealed classes for all models and states -- no equatable

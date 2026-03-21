@@ -36,10 +36,11 @@ Roam is a real-world social discovery app for iOS and Android that enables peopl
 ### 1.2 Core Flow
 
 ```
-Check In → Set Vibe → Wave → Mutual Wave → Propose Collab → Chat Unlocks
+Check In → Set Vibe → Wave → Mutual Wave → Spontaneous Collab (auto) → Chat Opens
+                                          → Plan Collab (manual)     → Confirm → Chat Opens
 ```
 
-A user checks into a venue, sets their current vibe (mood/intent), sees other checked-in users at that venue, sends a Wave (expression of interest), and if the Wave is mutual, either party can propose a Collab (a plan to meet). When the Collab is confirmed, a chat channel opens.
+A user checks into a venue, sets their current vibe (mood/intent), sees other checked-in users at that venue, sends a Wave (expression of interest), and if the Wave is mutual, a spontaneous collab is auto-created with immediate chat access. Users can also propose a planned Collab (a plan to meet with where, when, and note) -- chat unlocks when the planned collab is confirmed. Spontaneous collabs naturally expire when users leave or after 2 hours.
 
 ### 1.3 High-Level Architecture
 
@@ -452,6 +453,8 @@ Firestore Root
 
 **Mutual wave logic**: When User B waves at User A, the system checks for an existing wave from A to B at the same venue. If found, both waves are updated to `status = 'mutual'`. This is handled in a Cloud Function or transaction to prevent race conditions.
 
+On mutual wave detection, the `onWaveMutualDetection` Cloud Function also auto-creates a spontaneous collab (see Section 3.6) and sends a `system_welcome` message to the collab's chat.
+
 **Composite Indexes**:
 
 | Index | Fields | Scope | Query |
@@ -464,7 +467,7 @@ Firestore Root
 
 ### 3.6 Collection: `collabs`
 
-**Purpose**: A proposed meetup between two users who have a mutual wave. Chat is unlocked only when status is `confirmed` or `active`.
+**Purpose**: A connection between two users. Spontaneous collabs are auto-created on mutual wave with immediate chat access. Planned collabs are user-proposed meetups with Where, When, and Note that require confirmation before chat unlocks.
 
 | Field | Type | Required | Default | Constraints |
 |---|---|---|---|---|
@@ -476,7 +479,11 @@ Firestore Root
 | `when` | `string` | Yes | -- | Proposed meeting time (free text) |
 | `note` | `string?` | No | `null` | Optional message from proposer, max 280 chars |
 | `format` | `string` | Yes | -- | `coffee`, `walk`, `lunch`, `drinks`, `activity`, `other` |
-| `status` | `string` | Yes | `'pending'` | `pending`, `confirmed`, `active`, `completed`, `declined`, `cancelled` |
+| `status` | `string` | Yes | `'pending'` | `pending`, `confirmed`, `active`, `inactive`, `completed`, `declined`, `cancelled` |
+| `origin` | `string` | Yes | -- | `spontaneous` or `planned` |
+| `inactiveAt` | `timestamp?` | No | `null` | When collab became inactive (spontaneous only) |
+| `expiresAt` | `timestamp?` | No | `null` | Auto-expiry time for spontaneous collabs (`createdAt + 2 hours`) |
+| `parentCollabId` | `string?` | No | `null` | For planned collabs created from a spontaneous collab |
 | `proposerName` | `string` | Yes | -- | Denormalized |
 | `proposerPhotoUrl` | `string?` | No | `null` | Denormalized |
 | `recipientName` | `string` | Yes | -- | Denormalized |
@@ -493,8 +500,11 @@ Firestore Root
 
 **Business rules**:
 - Only users with a mutual wave can propose a Collab
-- Chat (messages collection filtered by `collabId`) is only accessible when `status` is `confirmed` or `active`
+- Chat (messages collection filtered by `collabId`) is accessible when `status` is `active` (read-write) or `inactive`/`completed` (read-only). Chat is locked when status is `pending`, `declined`, or `cancelled`.
 - `chatId` equals the collab document ID for simplicity
+- Spontaneous collabs are auto-created by `onWaveMutualDetection` with `origin = 'spontaneous'`, `status = 'active'`, `expiresAt = createdAt + 2 hours`
+- Spontaneous collabs transition to `inactive` when either user checks out, the 2-hour cap is reached, or either user explicitly ends the connection
+- Planned collabs can reference a spontaneous collab via `parentCollabId`
 
 **Composite Indexes**:
 
@@ -505,7 +515,7 @@ Firestore Root
 
 ### 3.7 Collection: `messages`
 
-**Purpose**: Chat messages within a confirmed Collab. Top-level collection filtered by `collabId`.
+**Purpose**: Chat messages within a Collab. Top-level collection filtered by `collabId`.
 
 | Field | Type | Required | Default | Constraints |
 |---|---|---|---|---|
@@ -513,7 +523,7 @@ Firestore Root
 | `collabId` | `string` | Yes | -- | Reference to `collabs/{collabId}` |
 | `senderId` | `string` | Yes | -- | Reference to `users/{uid}` |
 | `text` | `string` | Yes | -- | Message content, max 2000 chars |
-| `type` | `string` | Yes | `'text'` | `text`, `image`, `system` |
+| `type` | `string` | Yes | `'text'` | `text`, `image`, `system`, `system_welcome`, `system_wind_down`, `system_inactive`, `system_plan_nudge` |
 | `imageUrl` | `string?` | No | `null` | Cloud Storage URL for image messages |
 | `senderName` | `string` | Yes | -- | Denormalized for display without user lookup |
 | `senderPhotoUrl` | `string?` | No | `null` | Denormalized |
@@ -522,6 +532,8 @@ Firestore Root
 | `deletedAt` | `timestamp?` | No | `null` | Soft delete marker |
 
 **Document size estimate**: ~400 bytes per message (text), ~500 bytes (image).
+
+**System message subtypes**: `system_welcome`, `system_wind_down`, `system_inactive`, and `system_plan_nudge` are auto-generated by Cloud Functions. `system_welcome` is created by `onWaveMutualDetection` when a spontaneous collab is created. `system_wind_down` and `system_inactive` are created by `onSpontaneousCollabLifecycle`. `system_plan_nudge` is created 30 minutes after spontaneous collab creation.
 
 **Why top-level, not subcollection of collabs**: Messages are the highest-volume collection. Top-level allows independent scaling, easier backup/export, and simpler security rules. The `collabId` field provides the partitioning.
 
@@ -857,13 +869,12 @@ service cloud.firestore {
     // ═══════════════════════════════════════════
 
     match /messages/{messageId} {
-      // Can read messages if user is a participant of the collab
+      // Read: accessible when active, confirmed, inactive, or completed
       allow read: if isAuthenticated()
         && isParticipant(getCollab(resource.data.collabId))
-        // Chat only accessible when collab is confirmed or active
-        && getCollab(resource.data.collabId).status in ['confirmed', 'active'];
+        && getCollab(resource.data.collabId).status in ['confirmed', 'active', 'inactive', 'completed'];
 
-      // Can create messages if participant and collab is confirmed/active
+      // Write: only when active or confirmed
       allow create: if isAuthenticated()
         && request.resource.data.senderId == request.auth.uid
         && isParticipant(getCollab(request.resource.data.collabId))
@@ -1069,13 +1080,53 @@ Runtime:        Node.js 20, 256MB, 30s timeout
 3. If reciprocal wave exists:
    a. Update both waves: `status = 'mutual'`, `mutualAt = serverTimestamp()`
    b. Create a notification for both users: type `wave_mutual`
+   c. Create a spontaneous collab document:
+      - origin: `'spontaneous'`
+      - status: `'active'`
+      - userIds: [both user IDs, sorted]
+      - waveId: the mutual wave ID
+      - expiresAt: serverTimestamp + 2 hours
+      - chatId: same as collab document ID
+   d. Create a `system_welcome` message in the chat:
+      - collabId: new collab ID
+      - senderId: `'system'`
+      - type: `'system_welcome'`
+      - text: "You and {name} are both at {venue}. Start chatting!"
 4. If no reciprocal wave:
    a. Create a notification for `toUserId`: type `wave_received`
 5. Send FCM push notification to recipient(s)
 
 **Input**: New wave document data
-**Output**: Updated wave documents, notification documents, FCM pushes
+**Output**: Updated wave documents, notification documents, FCM pushes, spontaneous collab + welcome message (on mutual)
 **Error handling**: Transaction for mutual update to prevent race conditions. If FCM fails, notification document is still created (user sees it in-app).
+
+### 5.4b Spontaneous Collab Lifecycle Function
+
+```
+Name:           onSpontaneousCollabLifecycle
+Trigger:        Scheduled (Cloud Scheduler), every 5 minutes
+Runtime:        Node.js 20, 256MB, 60s timeout
+```
+
+**Logic**:
+1. Query all spontaneous collabs where `status == 'active'`
+2. For each active spontaneous collab:
+   a. Check if either user has checked out (query `checkIns` collection)
+   b. Check if `expiresAt` has passed (2-hour cap)
+   c. Check if 1hr 50min have elapsed (wind-down warning threshold)
+3. Wind-down: If approaching expiry (10 min before) and no `system_wind_down` message yet:
+   - Create `system_wind_down` message: "Heads up -- this connection will become read-only soon. Plan something for later?"
+4. Inactivation: If either user checked out OR `expiresAt` passed:
+   - Update collab: `status = 'inactive'`, `inactiveAt = serverTimestamp()`
+   - Create `system_inactive` message: "This connection is now read-only. You can still plan something for later."
+5. Plan nudge: If collab has been active for 30 min and no `system_plan_nudge` yet:
+   - Create `system_plan_nudge` message: "Enjoying the conversation? Plan something for later -->"
+6. Cleanup: Query inactive collabs where `inactiveAt + 24 hours` has passed:
+   - Update status to `completed`
+
+**Input**: None (scheduled)
+**Output**: Updated collab documents, system messages
+**Error handling**: Log failures per-collab, continue processing others. Transaction for status updates.
 
 ### 5.5 Notification Dispatch Function
 
@@ -1272,6 +1323,7 @@ Runtime:        Node.js 20, 256MB, 30s timeout
 | `onCollabReminder` | Scheduled | Every 5 min | 60s | 256MB |
 | `onEventReminder` | Scheduled | Every 5 min | 60s | 256MB |
 | `onUserBlocked` | Firestore onCreate | -- | 30s | 256MB |
+| `onSpontaneousCollabLifecycle` | Scheduled | Every 5 min | 60s | 256MB |
 | `generateAgoraToken` | HTTP Callable | -- | 10s | 256MB |
 
 ---
@@ -1752,6 +1804,9 @@ class CollabsBloc extends Bloc<CollabsEvent, CollabsState> {
 @freezed
 sealed class CollabsEvent with _$CollabsEvent {
   const factory CollabsEvent.started() = _Started;
+  const factory CollabsEvent.spontaneousCollabCreated({
+    required String collabId,
+  }) = _SpontaneousCollabCreated;
   const factory CollabsEvent.collabProposed({
     required String toUserId,
     required String waveId,
@@ -1770,12 +1825,22 @@ sealed class CollabsState with _$CollabsState {
   const factory CollabsState.initial() = _Initial;
   const factory CollabsState.loading() = _Loading;
   const factory CollabsState.loaded({
-    required List<CollabModel> pending,
-    required List<CollabModel> active,
-    required List<CollabModel> past,
+    required List<CollabModel> now,      // spontaneous active collabs
+    required List<CollabModel> planned,  // confirmed/active planned collabs
+    required List<CollabModel> recent,   // inactive collabs
+    required List<CollabModel> past,     // completed/declined/cancelled
   }) = _Loaded;
   const factory CollabsState.error(String message) = _Error;
 }
+```
+
+**Partitioning logic**: Collabs are partitioned by `origin` and `status`:
+- `now`: `origin == 'spontaneous'` AND `status == 'active'`
+- `planned`: `origin == 'planned'` AND `status in ['confirmed', 'active']`, plus `origin == 'planned'` AND `status == 'pending'`
+- `recent`: `status == 'inactive'` (any origin)
+- `past`: `status in ['completed', 'declined', 'cancelled']` (any origin)
+
+```
 ```
 
 #### Chat Feature
@@ -1803,10 +1868,13 @@ sealed class ChatState with _$ChatState {
     required List<MessageModel> messages,
     required bool hasMore,
     required bool isSending,
+    required bool isReadOnly,  // true when collab status is inactive or completed
   }) = _Loaded;
   const factory ChatState.error(String message) = _Error;
 }
 ```
+
+When `isReadOnly` is true, the input field is disabled and the footer shows "This connection is now read-only".
 
 **Real-time**: Messages stream via `emit.forEach()`. Paginated with cursor-based load-more.
 

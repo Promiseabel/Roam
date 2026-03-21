@@ -164,6 +164,8 @@ The PRD specifies automatic status transitions: Pending -> Confirmed -> Active (
 
 **Recommended Fix:** Add a scheduled Cloud Function `onCollabStatusTransition` that checks for collabs where `status == 'confirmed'` and scheduled time has arrived (-> Active), and where `status == 'active'` and 24 hours have elapsed (-> Done).
 
+**Status:** PARTIALLY ADDRESSED -- SDD Section 5.4b adds `onSpontaneousCollabLifecycle` for spontaneous collab transitions (active -> inactive -> completed). The `onCollabStatusTransition` function for planned collabs (confirmed -> active -> completed) is specified in Session 4.4 of IMPLEMENTATION_SESSIONS.md.
+
 ### W8. [TSD] Event Create Sheet Missing `startsAt` Field
 
 TSD Section 3.4 Event Create Sheet widget tree shows name, vibe, duration, venue toggle, and visibility -- but no field for when the event starts. The SDD has `startsAt` as a required field on events.
@@ -269,7 +271,7 @@ SDD has a `bio` field on users (max 150 chars) but the PRD Profile section makes
 - Server timestamps enforced via `hasField('createdAt')` checks
 - Wave self-send prevention (`fromUserId != toUserId`)
 - Collab participant validation (`userIds.size() == 2`)
-- Message access gated on collab confirmed/active status
+- Message read access gated on collab confirmed/active/inactive/completed status; write access restricted to confirmed/active only
 - Firebase App Check enforced (SDD Section 6.5)
 - Input validation on both client and server
 
@@ -338,6 +340,28 @@ The following fixes were applied directly to the source documents during this au
 
 ### TSD.md Fixes
 1. **Terminology:** Renamed all "Reach Violet/Coral/Mint" references to "Roam Violet/Coral/Mint" in Sections 5.1, 5.2, and accessibility contrast table. Renamed Dart constants from `reachViolet`/`reachCoral`/`reachMint` to `roamViolet`/`roamCoral`/`roamMint`.
+
+### Spontaneous Collab Flow Updates (2026-03-20)
+
+The following documents were updated to incorporate the spontaneous collab flow (auto-created on mutual wave, immediate chat, time-limited):
+
+**SDD.md:**
+1. Updated Section 1.2 Core Flow to show both spontaneous and planned paths
+2. Added `origin`, `inactiveAt`, `expiresAt`, `parentCollabId` fields to collabs collection (Section 3.6)
+3. Added `inactive` to collab status enum
+4. Updated chat gating rules: active=open, inactive/completed=read-only, pending/declined/cancelled=locked
+5. Added system message subtypes to messages collection (Section 3.7): `system_welcome`, `system_wind_down`, `system_inactive`, `system_plan_nudge`
+6. Updated `onWaveMutualDetection` to auto-create spontaneous collab (Section 5.4)
+7. Added `onSpontaneousCollabLifecycle` Cloud Function (Section 5.4b)
+8. Updated Firestore security rules: messages read access expanded to include inactive/completed
+9. Updated CollabsBloc state: now/planned/recent/past partitioning (Section 9.1)
+10. Added `isReadOnly` field to ChatState (Section 9.1)
+
+**architecture.md:** Updated feature modules, Firestore collections, chat gating rule, and Cloud Functions table.
+
+**conventions.md:** Updated haptics ("Plan Collab" instead of "Send Collab") and chat gating key rule.
+
+**IMPLEMENTATION_SESSIONS.md:** Updated Sessions 4.1-4.4 with spontaneous collab model fields, list partitioning, system message types, read-only chat state, and new `onSpontaneousCollabLifecycle` Cloud Function.
 
 ---
 

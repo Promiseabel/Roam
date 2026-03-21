@@ -43,7 +43,7 @@ flutter run --debug --dart-define=ENABLE_MCP_TOOLS=true --dart-define=PLACES_API
 | `check_in_button` | Check In Here CTA | Venue Preview Sheet |
 | `vibe_picker` | Vibe selection chips | Venue Detail |
 | `wave_button` | Wave button on user row | Venue Detail |
-| `propose_collab_cta` | Propose a Collab CTA | Mutual Wave |
+| `plan_something_cta` | Plan Something CTA | Chat (inactive collab) |
 | `collab_where_input` | Where field | Collab Propose |
 | `collab_when_date` | Date picker | Collab Propose |
 | `collab_when_time` | Time picker | Collab Propose |
