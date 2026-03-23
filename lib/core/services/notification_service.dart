@@ -5,10 +5,8 @@ import 'package:injectable/injectable.dart';
 import 'package:roam/app.dart';
 import 'package:roam/core/services/auth_service.dart';
 import 'package:roam/core/services/firebase_service.dart';
+import 'package:roam/core/services/notification_settings_provider.dart';
 import 'package:roam/core/utils/app_logger.dart';
-import 'package:roam/features/notifications/logic/notification_settings_cubit.dart';
-import 'package:roam/features/notifications/logic/notification_settings_state.dart';
-import 'package:roam/injection.dart';
 import 'package:roam/shared/widgets/notification_banner.dart';
 
 /// Top-level background message handler.
@@ -24,12 +22,20 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 /// Manages FCM token lifecycle, foreground notifications, and deep linking.
+/// Manages FCM token lifecycle, foreground notifications, and deep linking.
+///
+/// Registered via DI (get_it/injectable), not directly referenced from main.
 @lazySingleton
 class NotificationService {
-  NotificationService(this._firebaseService, this._authService);
+  NotificationService(
+    this._firebaseService,
+    this._authService,
+    this._settingsProvider,
+  );
 
   final FirebaseService _firebaseService;
   final AuthService _authService;
+  final NotificationSettingsProvider _settingsProvider;
 
   static const String _tag = 'NotificationService';
 
@@ -190,26 +196,7 @@ class NotificationService {
   /// Checks if notifications are enabled for a given type.
   bool _isNotificationEnabled(String? type) {
     try {
-      final cubit = getIt<NotificationSettingsCubit>();
-      final settings = cubit.state.maybeWhen(
-        loaded: (s) => s,
-        orElse: () => null,
-      );
-
-      if (settings == null) return true; // Default to showing if no settings.
-      if (!settings.masterToggle) return false;
-
-      return switch (type) {
-        'wave_received' => settings.waveReceived,
-        'wave_mutual' => settings.waveMutual,
-        'collab_proposed' => settings.collabProposed,
-        'collab_confirmed' => settings.collabConfirmed,
-        'collab_reminder' => settings.collabReminder,
-        'message_received' => settings.messageReceived,
-        'event_nearby' => settings.eventStartingSoon,
-        'event_starting_soon' => settings.eventStartingSoon,
-        _ => true,
-      };
+      return _settingsProvider.isTypeEnabled(type);
     } on Exception {
       return true; // Default to showing if settings unavailable.
     }

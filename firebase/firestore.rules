@@ -143,8 +143,9 @@ service cloud.firestore {
     // ═══════════════════════════════════════════
 
     match /waves/{waveId} {
-      // Participants can read waves they sent or received
+      // Participants can read waves they sent or received (exclude soft-deleted)
       allow read: if isAuthenticated()
+        && isNotDeleted()
         && (resource.data.fromUserId == request.auth.uid
             || resource.data.toUserId == request.auth.uid);
 
@@ -174,17 +175,23 @@ service cloud.firestore {
     // ═══════════════════════════════════════════
 
     match /collabs/{collabId} {
-      // Only participants can read their collabs
-      allow read: if isParticipant(resource.data);
+      // Only participants can read their collabs (exclude soft-deleted)
+      allow read: if isParticipant(resource.data)
+        && isNotDeleted();
 
-      // Proposer creates the collab; must be a participant
+      // Proposer creates the collab; must be a participant.
+      // Planned collabs require where/when; spontaneous collabs (from mutual
+      // wave auto-detection) are created via Admin SDK but we also allow them
+      // from the client with relaxed where/when validation.
       allow create: if isAuthenticated()
         && request.auth.uid in request.resource.data.userIds
         && request.resource.data.proposerId == request.auth.uid
         && request.resource.data.userIds.size() == 2
-        && request.resource.data.status == 'pending'
-        && isValidString('where', 1, 200)
-        && isValidString('when', 1, 100)
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.origin == 'spontaneous'
+                && request.resource.data.status == 'active'))
+        && (request.resource.data.origin == 'spontaneous'
+            || (isValidString('where', 1, 200) && isValidString('when', 1, 100)))
         && hasField('waveId');
 
       // Participants can update (confirm, decline, cancel, update lastMessage)
@@ -201,11 +208,11 @@ service cloud.firestore {
     // ═══════════════════════════════════════════
 
     match /messages/{messageId} {
-      // Can read messages if user is a participant of the collab
+      // Can read messages if user is a participant of the collab.
+      // Read-write for confirmed/active; read-only for inactive/completed.
       allow read: if isAuthenticated()
         && isParticipant(getCollab(resource.data.collabId))
-        // Chat only accessible when collab is confirmed or active
-        && getCollab(resource.data.collabId).status in ['confirmed', 'active'];
+        && getCollab(resource.data.collabId).status in ['confirmed', 'active', 'inactive', 'completed'];
 
       // Can create messages if participant and collab is confirmed/active
       allow create: if isAuthenticated()

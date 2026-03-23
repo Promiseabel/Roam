@@ -27,7 +27,7 @@ abstract class CollabModel with _$CollabModel {
     String? note,
     String? proposerPhotoUrl,
     String? recipientPhotoUrl,
-    String? origin,
+    @Default('planned') String origin,
     String? parentCollabId,
     String? lastMessageText,
     DateTime? lastMessageAt,
@@ -65,7 +65,7 @@ extension CollabModelFirestore on CollabModel {
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ??
           DateTime.fromMillisecondsSinceEpoch(0),
       note: data['note'] as String?,
-      origin: data['origin'] as String?,
+      origin: data['origin'] as String? ?? 'planned',
       parentCollabId: data['parentCollabId'] as String?,
       proposerPhotoUrl: data['proposerPhotoUrl'] as String?,
       recipientPhotoUrl: data['recipientPhotoUrl'] as String?,
@@ -94,7 +94,7 @@ extension CollabModelFirestore on CollabModel {
       'recipientPhotoUrl': recipientPhotoUrl,
       'chatId': chatId,
       if (note != null) 'note': note,
-      if (origin != null) 'origin': origin,
+      'origin': origin,
       if (parentCollabId != null) 'parentCollabId': parentCollabId,
       'lastMessageText': null,
       'lastMessageAt': null,
@@ -133,8 +133,8 @@ extension CollabModelHelpers on CollabModel {
   /// Whether this collab originated from a spontaneous mutual wave.
   bool get isSpontaneous => origin == 'spontaneous';
 
-  /// Whether this collab is a planned proposal (or legacy collab without origin).
-  bool get isPlanned => origin == 'planned' || origin == null;
+  /// Whether this collab is a planned proposal.
+  bool get isPlanned => origin == 'planned';
 
   /// Whether chat is enabled for read-write (confirmed or active collabs).
   bool get isChatEnabled => isConfirmed || isActive;

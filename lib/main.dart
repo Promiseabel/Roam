@@ -93,29 +93,31 @@ void _registerMcpTools() {
     MCPCallEntry.tool(
       handler: (params) {
         final authCubit = getIt<AuthCubit>();
-        authCubit.debugSignIn().then((_) {
-          final state = authCubit.state;
-          debugPrint('[MCP] debugSignIn complete. State: $state');
-          state.maybeWhen(
-            authenticated: (user) {
-              debugPrint('[MCP] Authenticated as ${user.uid}, '
-                  'isOnboarded=${user.isOnboarded}');
-              if (user.isOnboarded) {
-                router.go('/discover');
-              } else {
-                router.go('/onboarding/profile');
-              }
-            },
-            error: (msg) {
-              debugPrint('[MCP] Auth error: $msg');
-            },
-            orElse: () {
-              debugPrint('[MCP] Auth state unexpected: $state');
-            },
-          );
-        }).catchError((Object e) {
-          debugPrint('[MCP] debugSignIn exception: $e');
-        });
+        unawaited(
+          authCubit.debugSignIn().then((_) {
+            final state = authCubit.state;
+            debugPrint('[MCP] debugSignIn complete. State: $state');
+            state.maybeWhen(
+              authenticated: (user) {
+                debugPrint('[MCP] Authenticated as ${user.uid}, '
+                    'isOnboarded=${user.isOnboarded}');
+                if (user.isOnboarded) {
+                  router.go('/discover');
+                } else {
+                  router.go('/onboarding/profile');
+                }
+              },
+              error: (msg) {
+                debugPrint('[MCP] Auth error: $msg');
+              },
+              orElse: () {
+                debugPrint('[MCP] Auth state unexpected: $state');
+              },
+            );
+          }).catchError((Object e) {
+            debugPrint('[MCP] debugSignIn exception: $e');
+          }),
+        );
         return MCPCallResult(
           message: 'Debug sign-in triggered.',
           parameters: {'triggered': true},
@@ -143,8 +145,7 @@ void _registerMcpTools() {
               parameters: {'error': 'file not found'},
             );
           }
-          final onboardingCubit = getIt<OnboardingCubit>();
-          onboardingCubit
+          getIt<OnboardingCubit>()
             ..setName(name)
             ..setPhoto(testFile);
           debugPrint('[MCP] Set name=$name, photo=${testFile.path}');
@@ -248,15 +249,14 @@ void _registerMcpTools() {
             final center = renderObj.localToGlobal(
               renderObj.size.center(Offset.zero),
             );
-            final binding = WidgetsBinding.instance;
             // Simulate tap down + up.
-            binding.handlePointerEvent(PointerDownEvent(
+            WidgetsBinding.instance.handlePointerEvent(PointerDownEvent(
               position: center,
-            ));
+            ),);
             Future.delayed(const Duration(milliseconds: 50), () {
-              binding.handlePointerEvent(PointerUpEvent(
+              WidgetsBinding.instance.handlePointerEvent(PointerUpEvent(
                 position: center,
-              ));
+              ),);
             });
             return MCPCallResult(
               message: 'Tapped widget "$key" at (${center.dx}, ${center.dy}).',
@@ -451,15 +451,16 @@ void _registerMcpTools() {
     MCPCallEntry.tool(
       handler: (params) {
         try {
-          final onboardingCubit = getIt<OnboardingCubit>();
-          // Force location granted flag for simulator.
-          onboardingCubit.debugSetLocationGranted();
-          onboardingCubit.completeOnboarding().then((_) {
-            debugPrint('[MCP] completeOnboarding finished.');
-            router.go('/discover');
-          }).catchError((Object e) {
-            debugPrint('[MCP] completeOnboarding error: $e');
-          });
+          final onboardingCubit = getIt<OnboardingCubit>()
+            ..debugSetLocationGranted();
+          unawaited(
+            onboardingCubit.completeOnboarding().then((_) {
+              debugPrint('[MCP] completeOnboarding finished.');
+              router.go('/discover');
+            }).catchError((Object e) {
+              debugPrint('[MCP] completeOnboarding error: $e');
+            }),
+          );
           return MCPCallResult(
             message: 'Completing onboarding (photo upload + Firestore update).',
             parameters: {'triggered': true},

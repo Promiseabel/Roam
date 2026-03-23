@@ -96,6 +96,7 @@ class BlockRepositoryImpl implements BlockRepository {
   Stream<List<BlockedUserModel>> getBlockedUsers() {
     return _blockedUsersRef
         .orderBy('blockedAt', descending: true)
+        .limit(200)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs

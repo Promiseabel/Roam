@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import 'package:roam/features/collabs/logic/collab_badge_cubit.dart';
-import 'package:roam/features/waves/logic/wave_badge_cubit.dart';
 import 'package:roam/injection.dart';
+import 'package:roam/shared/logic/collab_badge_cubit.dart';
+import 'package:roam/shared/logic/wave_badge_cubit.dart';
 import 'package:roam/shared/theme/color_tokens.dart';
 
 /// Persistent bottom navigation shell for the 4 main tabs.

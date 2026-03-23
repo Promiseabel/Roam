@@ -76,6 +76,9 @@ class CollabRepositoryImpl implements CollabRepository {
       final newDocRef = _collabsRef.doc();
       final collabId = newDocRef.id;
 
+      // Note: createdAt/updatedAt use DateTime.now() as local placeholders —
+      // toCreateMap() overwrites them with FieldValue.serverTimestamp().
+      final now = DateTime.now();
       final newCollab = CollabModel(
         id: collabId,
         userIds: sortedUserIds,
@@ -85,7 +88,6 @@ class CollabRepositoryImpl implements CollabRepository {
         when: proposal.when,
         format: proposal.format,
         status: 'pending',
-        origin: 'planned',
         parentCollabId: proposal.parentCollabId,
         proposerName: currentUser.firstName,
         proposerPhotoUrl: currentUser.photoUrl,
@@ -93,8 +95,8 @@ class CollabRepositoryImpl implements CollabRepository {
         recipientPhotoUrl: recipientPhotoUrl,
         chatId: collabId,
         note: proposal.note,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        createdAt: now,
+        updatedAt: now,
       );
 
       await newDocRef.set(newCollab.toCreateMap());
@@ -195,6 +197,7 @@ class CollabRepositoryImpl implements CollabRepository {
         .where('userIds', arrayContains: userId)
         .where('deletedAt', isNull: true)
         .orderBy('updatedAt', descending: true)
+        .limit(100)
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map(CollabModelFirestore.fromFirestore)
@@ -302,7 +305,12 @@ class CollabRepositoryImpl implements CollabRepository {
       final sortedUserIds = List<String>.from(userIds)..sort();
       final newDocRef = _collabsRef.doc();
       final collabId = newDocRef.id;
-      final expiresAt = DateTime.now().add(const Duration(hours: 2));
+      // Note: createdAt/updatedAt use DateTime.now() as local placeholders —
+      // toCreateMap() overwrites them with FieldValue.serverTimestamp().
+      // expiresAt must be computed locally since toCreateMap() writes it
+      // as Timestamp.fromDate().
+      final now = DateTime.now();
+      final expiresAt = now.add(const Duration(hours: 2));
 
       final newCollab = CollabModel(
         id: collabId,
@@ -320,8 +328,8 @@ class CollabRepositoryImpl implements CollabRepository {
         recipientPhotoUrl: user2PhotoUrl,
         chatId: collabId,
         expiresAt: expiresAt,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        createdAt: now,
+        updatedAt: now,
       );
 
       await newDocRef.set(newCollab.toCreateMap());

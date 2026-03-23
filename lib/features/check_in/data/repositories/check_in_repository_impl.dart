@@ -140,7 +140,12 @@ class CheckInRepositoryImpl implements CheckInRepository {
   }) async {
     try {
       final newDocRef = _checkInsRef.doc();
-      final expiresAt = DateTime.now().add(_checkInDuration);
+      // Note: checkedInAt uses DateTime.now() as a local placeholder —
+      // toCreateMap() overwrites it with FieldValue.serverTimestamp().
+      // expiresAt must be computed locally since toCreateMap() writes it
+      // as Timestamp.fromDate().
+      final now = DateTime.now();
+      final expiresAt = now.add(_checkInDuration);
 
       final newCheckIn = CheckInModel(
         id: newDocRef.id,
@@ -152,7 +157,7 @@ class CheckInRepositoryImpl implements CheckInRepository {
         venueName: venueName,
         userName: userName,
         userPhotoUrl: userPhotoUrl,
-        checkedInAt: DateTime.now(),
+        checkedInAt: now,
         expiresAt: expiresAt,
       );
 

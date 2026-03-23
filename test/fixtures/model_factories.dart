@@ -123,7 +123,7 @@ class TestFixtures {
     String proposerName = 'Alice',
     String recipientName = 'Bob',
     String chatId = 'chat-1',
-    String? origin,
+    String origin = 'planned',
     DateTime? expiresAt,
   }) =>
       CollabModel(

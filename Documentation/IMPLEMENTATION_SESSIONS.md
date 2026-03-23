@@ -2424,7 +2424,7 @@ Run `flutter test integration_test/` (note: these may need a running emulator/de
 
 ---
 
-### Session 8.5 -- Bug Fixes from Audit [NEXT]
+### Session 8.5 -- Bug Fixes from Audit - DONE
 
 | Field | Value |
 |---|---|
@@ -2471,7 +2471,7 @@ Update Documentation/V1_AUDIT.md to mark each fixed issue with status FIXED.
 
 ## Phase 9: Pre-Launch
 
-### Session 9.1 -- Production Firebase and Environment Config
+### Session 9.1 -- Production Firebase and Environment Config [NEXT]
 
 | Field | Value |
 |---|---|

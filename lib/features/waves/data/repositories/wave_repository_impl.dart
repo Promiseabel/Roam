@@ -44,6 +44,7 @@ class WaveRepositoryImpl implements WaveRepository {
         .where('toUserId', isEqualTo: userId)
         .where('deletedAt', isNull: true)
         .orderBy('createdAt', descending: true)
+        .limit(100)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
@@ -59,6 +60,7 @@ class WaveRepositoryImpl implements WaveRepository {
         .where('fromUserId', isEqualTo: userId)
         .where('deletedAt', isNull: true)
         .orderBy('createdAt', descending: true)
+        .limit(100)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
@@ -77,6 +79,7 @@ class WaveRepositoryImpl implements WaveRepository {
         .where('status', isEqualTo: 'mutual')
         .where('deletedAt', isNull: true)
         .orderBy('createdAt', descending: true)
+        .limit(50)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
@@ -89,6 +92,7 @@ class WaveRepositoryImpl implements WaveRepository {
         .where('status', isEqualTo: 'mutual')
         .where('deletedAt', isNull: true)
         .orderBy('createdAt', descending: true)
+        .limit(50)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
@@ -210,8 +214,13 @@ class WaveRepositoryImpl implements WaveRepository {
       }
 
       // 3. Create the wave document.
+      // Note: createdAt uses DateTime.now() as a local placeholder only —
+      // toCreateMap() overwrites it with FieldValue.serverTimestamp().
+      // expiresAt must be computed locally since it's written as a
+      // Timestamp.fromDate() in toCreateMap().
       final newDocRef = _wavesRef.doc();
-      final expiresAt = DateTime.now().add(_waveTtl);
+      final now = DateTime.now();
+      final expiresAt = now.add(_waveTtl);
 
       final newWave = WaveModel(
         id: newDocRef.id,
@@ -224,7 +233,7 @@ class WaveRepositoryImpl implements WaveRepository {
         venueName: venueName,
         fromUserPhotoUrl: fromUserPhotoUrl,
         toUserPhotoUrl: toUserPhotoUrl,
-        createdAt: DateTime.now(),
+        createdAt: now,
         expiresAt: expiresAt,
       );
 

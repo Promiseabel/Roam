@@ -24,7 +24,7 @@ _CollabModel _$CollabModelFromJson(Map<String, dynamic> json) => _CollabModel(
       note: json['note'] as String?,
       proposerPhotoUrl: json['proposerPhotoUrl'] as String?,
       recipientPhotoUrl: json['recipientPhotoUrl'] as String?,
-      origin: json['origin'] as String?,
+      origin: json['origin'] as String? ?? 'planned',
       parentCollabId: json['parentCollabId'] as String?,
       lastMessageText: json['lastMessageText'] as String?,
       lastMessageAt: json['lastMessageAt'] == null

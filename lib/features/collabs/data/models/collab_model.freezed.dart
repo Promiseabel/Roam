@@ -30,7 +30,7 @@ mixin _$CollabModel {
   String? get note;
   String? get proposerPhotoUrl;
   String? get recipientPhotoUrl;
-  String? get origin;
+  String get origin;
   String? get parentCollabId;
   String? get lastMessageText;
   DateTime? get lastMessageAt;
@@ -153,7 +153,7 @@ abstract mixin class $CollabModelCopyWith<$Res> {
       String? note,
       String? proposerPhotoUrl,
       String? recipientPhotoUrl,
-      String? origin,
+      String origin,
       String? parentCollabId,
       String? lastMessageText,
       DateTime? lastMessageAt,
@@ -191,7 +191,7 @@ class _$CollabModelCopyWithImpl<$Res> implements $CollabModelCopyWith<$Res> {
     Object? note = freezed,
     Object? proposerPhotoUrl = freezed,
     Object? recipientPhotoUrl = freezed,
-    Object? origin = freezed,
+    Object? origin = null,
     Object? parentCollabId = freezed,
     Object? lastMessageText = freezed,
     Object? lastMessageAt = freezed,
@@ -265,10 +265,10 @@ class _$CollabModelCopyWithImpl<$Res> implements $CollabModelCopyWith<$Res> {
           ? _self.recipientPhotoUrl
           : recipientPhotoUrl // ignore: cast_nullable_to_non_nullable
               as String?,
-      origin: freezed == origin
+      origin: null == origin
           ? _self.origin
           : origin // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as String,
       parentCollabId: freezed == parentCollabId
           ? _self.parentCollabId
           : parentCollabId // ignore: cast_nullable_to_non_nullable
@@ -411,7 +411,7 @@ extension CollabModelPatterns on CollabModel {
             String? note,
             String? proposerPhotoUrl,
             String? recipientPhotoUrl,
-            String? origin,
+            String origin,
             String? parentCollabId,
             String? lastMessageText,
             DateTime? lastMessageAt,
@@ -487,7 +487,7 @@ extension CollabModelPatterns on CollabModel {
             String? note,
             String? proposerPhotoUrl,
             String? recipientPhotoUrl,
-            String? origin,
+            String origin,
             String? parentCollabId,
             String? lastMessageText,
             DateTime? lastMessageAt,
@@ -561,7 +561,7 @@ extension CollabModelPatterns on CollabModel {
             String? note,
             String? proposerPhotoUrl,
             String? recipientPhotoUrl,
-            String? origin,
+            String origin,
             String? parentCollabId,
             String? lastMessageText,
             DateTime? lastMessageAt,
@@ -625,7 +625,7 @@ class _CollabModel implements CollabModel {
       this.note,
       this.proposerPhotoUrl,
       this.recipientPhotoUrl,
-      this.origin,
+      this.origin = 'planned',
       this.parentCollabId,
       this.lastMessageText,
       this.lastMessageAt,
@@ -676,7 +676,8 @@ class _CollabModel implements CollabModel {
   @override
   final String? recipientPhotoUrl;
   @override
-  final String? origin;
+  @JsonKey()
+  final String origin;
   @override
   final String? parentCollabId;
   @override
@@ -813,7 +814,7 @@ abstract mixin class _$CollabModelCopyWith<$Res>
       String? note,
       String? proposerPhotoUrl,
       String? recipientPhotoUrl,
-      String? origin,
+      String origin,
       String? parentCollabId,
       String? lastMessageText,
       DateTime? lastMessageAt,
@@ -851,7 +852,7 @@ class __$CollabModelCopyWithImpl<$Res> implements _$CollabModelCopyWith<$Res> {
     Object? note = freezed,
     Object? proposerPhotoUrl = freezed,
     Object? recipientPhotoUrl = freezed,
-    Object? origin = freezed,
+    Object? origin = null,
     Object? parentCollabId = freezed,
     Object? lastMessageText = freezed,
     Object? lastMessageAt = freezed,
@@ -925,10 +926,10 @@ class __$CollabModelCopyWithImpl<$Res> implements _$CollabModelCopyWith<$Res> {
           ? _self.recipientPhotoUrl
           : recipientPhotoUrl // ignore: cast_nullable_to_non_nullable
               as String?,
-      origin: freezed == origin
+      origin: null == origin
           ? _self.origin
           : origin // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as String,
       parentCollabId: freezed == parentCollabId
           ? _self.parentCollabId
           : parentCollabId // ignore: cast_nullable_to_non_nullable

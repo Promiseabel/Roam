@@ -1,13 +1,18 @@
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:roam/core/services/notification_settings_provider.dart';
 import 'package:roam/core/utils/app_logger.dart';
 import 'package:roam/features/notifications/data/models/notification_settings_model.dart';
 import 'package:roam/features/notifications/logic/notification_settings_state.dart';
 
 /// Manages notification preference toggles with local persistence.
+///
+/// Implements [NotificationSettingsProvider] so core services can check
+/// notification preferences without depending on the feature layer.
 @injectable
 class NotificationSettingsCubit
-    extends HydratedCubit<NotificationSettingsState> {
+    extends HydratedCubit<NotificationSettingsState>
+    implements NotificationSettingsProvider {
   NotificationSettingsCubit()
       : super(const NotificationSettingsState.initial());
 
@@ -77,6 +82,25 @@ class NotificationSettingsCubit
   /// Extracts the current [NotificationSettingsModel] if in loaded state.
   NotificationSettingsModel? get _currentSettings =>
       state.mapOrNull(loaded: (s) => s.settings);
+
+  @override
+  bool isTypeEnabled(String? type) {
+    final settings = _currentSettings;
+    if (settings == null) return true;
+    if (!settings.masterToggle) return false;
+
+    return switch (type) {
+      'wave_received' => settings.waveReceived,
+      'wave_mutual' => settings.waveMutual,
+      'collab_proposed' => settings.collabProposed,
+      'collab_confirmed' => settings.collabConfirmed,
+      'collab_reminder' => settings.collabReminder,
+      'message_received' => settings.messageReceived,
+      'event_nearby' => settings.eventStartingSoon,
+      'event_starting_soon' => settings.eventStartingSoon,
+      _ => true,
+    };
+  }
 
   // ── HydratedCubit serialization ──────────────────────────────────────────
 

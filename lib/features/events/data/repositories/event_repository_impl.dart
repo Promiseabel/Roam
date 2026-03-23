@@ -148,6 +148,7 @@ class EventRepositoryImpl implements EventRepository {
         .where('status', isEqualTo: 'active')
         .where('deletedAt', isNull: true)
         .orderBy('createdAt', descending: true)
+        .limit(100)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
@@ -162,6 +163,7 @@ class EventRepositoryImpl implements EventRepository {
         .where('venueId', isEqualTo: venueId)
         .where('status', isEqualTo: 'active')
         .where('deletedAt', isNull: true)
+        .limit(50)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs

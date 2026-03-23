@@ -52,7 +52,6 @@ void main() {
             TestFixtures.collab(
               id: 'c3',
               status: 'confirmed',
-              origin: 'planned',
             ),
             TestFixtures.collab(id: 'c4', status: 'inactive'),
             TestFixtures.collab(id: 'c5', status: 'completed'),
@@ -111,19 +110,17 @@ void main() {
         when(() => mockCollabRepository.getCollabsForUser('user-1'))
             .thenAnswer(
           (_) => Stream.value([
-            // pending (default status) + explicit planned origin
-            TestFixtures.collab(id: 'c1', origin: 'planned'),
+            // pending (default status) + default planned origin
+            TestFixtures.collab(id: 'c1'),
             TestFixtures.collab(
               id: 'c2',
               status: 'confirmed',
-              origin: 'planned',
             ),
             TestFixtures.collab(
               id: 'c3',
               status: 'active',
-              origin: 'planned',
             ),
-            // null origin defaults to planned; pending is default status
+            // default origin is 'planned'; default status is 'pending'
             TestFixtures.collab(id: 'c4'),
           ]),
         );

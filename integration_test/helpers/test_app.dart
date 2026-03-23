@@ -64,7 +64,7 @@ Future<IntegrationTestWidgetsFlutterBinding> initTestEnvironment() async {
   when(() => mockStorage.write(any(), any<dynamic>()))
       .thenAnswer((_) async {});
   when(() => mockStorage.delete(any())).thenAnswer((_) async {});
-  when(() => mockStorage.clear()).thenAnswer((_) async {});
+  when(mockStorage.clear).thenAnswer((_) async {});
   HydratedBloc.storage = mockStorage;
 
   // Initialize real DI, then override with mocks.
@@ -110,7 +110,7 @@ void _registerMocks() {
 }
 
 void _buildTestUser() {
-  final now = DateTime(2026, 1, 1);
+  final now = DateTime(2026);
   testUser = UserModel(
     uid: 'test-user-1',
     firstName: 'Tester',
