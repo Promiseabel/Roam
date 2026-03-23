@@ -99,6 +99,27 @@ firebase deploy --only storage --project roam-68cc8
 
 **Important**: Always test security rules and Cloud Functions locally with emulators before deploying to live. Never deploy untested rules to production.
 
+### Test Account (Simulator Development Only)
+
+A pre-created email/password account exists for simulator testing, since phone auth requires real SMS on the live Firebase project.
+
+| Field | Value |
+|---|---|
+| **Email** | `roamtester@test.com` |
+| **Password** | `RoamTest123!` |
+| **UID** | `0Hw3lKBg8eTI6BRddTNzAWGNPvC3` |
+| **Name** | Roam Tester |
+| **Vibes** | coffee, music |
+| **Auth method** | Email/password |
+| **Firebase project** | `roam-68cc8` (live) |
+
+**How to use:**
+
+- **In the app**: A "Debug Sign In" button appears on the phone auth screen when running in `kDebugMode`. Tap it to sign in with these credentials automatically.
+- **Via MCP**: The `debug_sign_in` tool signs in with this account programmatically during MCP-driven development.
+
+**Do NOT use this account in production.** It exists solely for local simulator development and automated testing.
+
 ### How It Works in Code
 
 `lib/main.dart` checks the `USE_EMULATORS` dart-define flag. When `true` (and in debug mode), `EmulatorService.connectIfEnabled()` redirects all Firebase SDK calls to localhost emulator ports. When `false` or absent, the app connects to the real cloud Firebase project configured in `firebase_options.dart`.

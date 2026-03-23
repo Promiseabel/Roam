@@ -83,12 +83,12 @@ class _BrandGradientButtonState extends State<BrandGradientButton> {
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: ColorTokens.cloudWhite,
                         ),
                       )
                     else ...[
                       if (widget.icon != null) ...[
-                        Icon(widget.icon, size: 18, color: Colors.white),
+                        Icon(widget.icon, size: 18, color: ColorTokens.cloudWhite),
                         const Gap(8),
                       ],
                       Text(

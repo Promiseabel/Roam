@@ -49,7 +49,9 @@ class WindDownBanner extends StatelessWidget {
           GestureDetector(
             onTap: onPlanTap,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 border: Border.all(color: ColorTokens.roamMint),
                 borderRadius: BorderRadius.circular(100),

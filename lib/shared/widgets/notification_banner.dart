@@ -96,19 +96,19 @@ class _BannerContent extends StatelessWidget {
               right: 16,
               bottom: 16,
             ),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
                 colors: [ColorTokens.hotPink, ColorTokens.tangerine],
               ),
-              borderRadius: BorderRadius.only(
+              borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(16),
                 bottomRight: Radius.circular(16),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black26,
+                  color: ColorTokens.ink.withValues(alpha: 0.4),
                   blurRadius: 12,
-                  offset: Offset(0, 4),
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),

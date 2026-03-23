@@ -19,23 +19,22 @@ class ProximityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: isCheckedIn
-            ? ColorTokens.jade
-            : ColorTokens.ink3,
-        borderRadius: BorderRadius.circular(100),
-      ),
-      child: Text(
-        isCheckedIn ? 'Checked in' : (distanceText ?? ''),
-        style: TextStyle(
-          fontFamily: 'DMSans',
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: isCheckedIn
-              ? ColorTokens.cloudWhite
-              : ColorTokens.silver,
+    return Semantics(
+      label: isCheckedIn ? 'Checked in' : (distanceText ?? 'Distance unknown'),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isCheckedIn ? ColorTokens.jade : ColorTokens.ink3,
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: Text(
+          isCheckedIn ? 'Checked in' : (distanceText ?? ''),
+          style: TextStyle(
+            fontFamily: 'DMSans',
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: isCheckedIn ? ColorTokens.cloudWhite : ColorTokens.silver,
+          ),
         ),
       ),
     )

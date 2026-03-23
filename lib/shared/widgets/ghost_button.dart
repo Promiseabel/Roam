@@ -54,21 +54,24 @@ class _GhostButtonState extends State<GhostButton> {
         child: AnimatedScale(
           scale: _isPressed ? 0.96 : 1.0,
           duration: const Duration(milliseconds: 100),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.circular(100),
-            ),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 13, horizontal: 28),
-              child: Text(
-                widget.label,
-                style: const TextStyle(
-                  fontFamily: 'DMSans',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: ColorTokens.cloudWhite,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 13, horizontal: 28),
+                child: Text(
+                  widget.label,
+                  style: const TextStyle(
+                    fontFamily: 'DMSans',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ColorTokens.cloudWhite,
+                  ),
                 ),
               ),
             ),

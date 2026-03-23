@@ -142,59 +142,64 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
   }
 
   Widget _buildPredictionTile(PlacePrediction prediction) {
-    return InkWell(
-      onTap: () {
-        context
-            .read<DiscoverBloc>()
-            .add(DiscoverEvent.venueSelected(prediction.placeId));
-        _clearSearch();
-      },
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            const Icon(
-              LucideIcons.mapPin,
-              size: 18,
-              color: ColorTokens.tangerine,
-            ),
-            const Gap(12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    prediction.mainText ?? prediction.description,
-                    style: const TextStyle(
-                      fontFamily: 'DMSans',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: ColorTokens.cloudWhite,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (prediction.secondaryText != null) ...[
-                    const Gap(2),
-                    Text(
-                      prediction.secondaryText!,
-                      style: const TextStyle(
-                        fontFamily: 'DMSans',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: ColorTokens.silver,
+    return Semantics(
+      button: true,
+      label: 'Select venue: ${prediction.mainText ?? prediction.description}',
+      child: InkWell(
+        onTap: () {
+          context
+              .read<DiscoverBloc>()
+              .add(DiscoverEvent.venueSelected(prediction.placeId));
+          _clearSearch();
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                const Icon(
+                  LucideIcons.mapPin,
+                  size: 18,
+                  color: ColorTokens.tangerine,
+                ),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        prediction.mainText ?? prediction.description,
+                        style: const TextStyle(
+                          fontFamily: 'DMSans',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: ColorTokens.cloudWhite,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
+                      if (prediction.secondaryText != null) ...[
+                        const Gap(2),
+                        Text(
+                          prediction.secondaryText!,
+                          style: const TextStyle(
+                            fontFamily: 'DMSans',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: ColorTokens.silver,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
         ),
       ),
     );

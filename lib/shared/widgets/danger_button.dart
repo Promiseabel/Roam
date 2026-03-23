@@ -54,25 +54,28 @@ class _DangerButtonState extends State<DangerButton> {
         child: AnimatedScale(
           scale: _isPressed ? 0.96 : 1.0,
           duration: const Duration(milliseconds: 100),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: ColorTokens.hotPink.withValues(alpha: 0.15),
-              border: Border.all(
-                color: ColorTokens.hotPink,
-                width: 1.5,
-              ),
-              borderRadius: BorderRadius.circular(100),
-            ),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 13, horizontal: 28),
-              child: Text(
-                widget.label,
-                style: const TextStyle(
-                  fontFamily: 'DMSans',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: ColorTokens.hotPink.withValues(alpha: 0.15),
+                border: Border.all(
                   color: ColorTokens.hotPink,
+                  width: 1.5,
+                ),
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 13, horizontal: 28),
+                child: Text(
+                  widget.label,
+                  style: const TextStyle(
+                    fontFamily: 'DMSans',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ColorTokens.hotPink,
+                  ),
                 ),
               ),
             ),

@@ -74,7 +74,7 @@ class VenuePin extends StatelessWidget {
                           fontFamily: 'DMSans',
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: ColorTokens.cloudWhite,
                         ),
                       ),
                     ),

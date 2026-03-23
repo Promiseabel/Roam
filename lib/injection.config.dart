@@ -172,7 +172,7 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i216.AuthCubit(gh<_i874.AuthRepository>()));
     gh.factory<_i93.BlockedUsersCubit>(
         () => _i93.BlockedUsersCubit(gh<_i695.BlockRepository>()));
-    gh.factory<_i325.OnboardingCubit>(() => _i325.OnboardingCubit(
+    gh.lazySingleton<_i325.OnboardingCubit>(() => _i325.OnboardingCubit(
           gh<_i874.AuthRepository>(),
           gh<_i114.PermissionService>(),
           gh<_i243.StorageService>(),

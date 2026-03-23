@@ -10,6 +10,7 @@ import 'package:roam/features/privacy/logic/privacy_cubit.dart';
 import 'package:roam/features/privacy/logic/privacy_state.dart';
 import 'package:roam/injection.dart';
 import 'package:roam/shared/theme/color_tokens.dart';
+import 'package:roam/shared/widgets/error_snackbar.dart';
 import 'package:roam/shared/widgets/section_header.dart';
 import 'package:roam/shared/widgets/vibe_chip.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -45,20 +46,13 @@ class _PrivacyView extends StatelessWidget {
       body: BlocConsumer<PrivacyCubit, PrivacyState>(
         listener: (context, state) {
           state.maybeWhen(
-            error: (message) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(message),
-                  backgroundColor: ColorTokens.hotPink,
-                ),
-              );
-            },
+            error: (message) => ErrorSnackbar.show(context, message),
             orElse: () {},
           );
         },
         builder: (context, state) {
           return state.when(
-            initial: () => const SizedBox.shrink(),
+            initial: () => const _PrivacySkeleton(),
             loading: () => const _PrivacySkeleton(),
             loaded: (waveFilter, allowedVibes) => _PrivacyBody(
               waveFilter: waveFilter,
@@ -68,7 +62,7 @@ class _PrivacyView extends StatelessWidget {
               waveFilter: waveFilter,
               allowedVibes: allowedVibes,
             ),
-            error: (_) => const SizedBox.shrink(),
+            error: (_) => const _PrivacySkeleton(),
           );
         },
       ),

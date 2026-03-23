@@ -18,15 +18,18 @@ class PlanSomethingCta extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          'Plan something for later \u2192',
-          style: TextStyle(
-            fontFamily: 'DMSans',
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: ColorTokens.roamMint,
+      child: const SizedBox(
+        height: 48,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Plan something for later \u2192',
+            style: TextStyle(
+              fontFamily: 'DMSans',
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: ColorTokens.roamMint,
+            ),
           ),
         ),
       ),

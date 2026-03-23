@@ -493,19 +493,7 @@ class _EndCallButton extends StatelessWidget {
           color: ColorTokens.cloudWhite,
         ),
       ),
-    )
-        .animate()
-        .scale(
-          begin: const Offset(1, 1),
-          end: const Offset(0.96, 0.96),
-          duration: 100.ms,
-        )
-        .then()
-        .scale(
-          begin: const Offset(0.96, 0.96),
-          end: const Offset(1, 1),
-          duration: 100.ms,
-        );
+    );
   }
 }
 

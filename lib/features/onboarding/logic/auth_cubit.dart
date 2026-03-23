@@ -98,6 +98,29 @@ class AuthCubit extends HydratedCubit<AuthState> {
     }
   }
 
+  /// Debug sign-in bypass for simulators that can't receive SMS.
+  ///
+  /// Signs in anonymously and creates a Firestore user document.
+  Future<void> debugSignIn() async {
+    emit(const AuthState.initial());
+
+    try {
+      final user = await _authRepository.debugSignIn();
+      emit(AuthState.authenticated(user: user));
+      AppLogger.info(
+        'Debug sign-in successful: ${user.uid}',
+        tag: 'AuthCubit',
+      );
+    } on AppException catch (e) {
+      AppLogger.error(
+        'debugSignIn failed: ${e.userFriendlyMessage}',
+        tag: 'AuthCubit',
+        error: e,
+      );
+      emit(AuthState.error(e.userFriendlyMessage));
+    }
+  }
+
   /// Signs out the current user.
   Future<void> signOut() async {
     try {

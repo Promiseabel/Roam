@@ -204,16 +204,20 @@ class _VenuePreviewContent extends StatelessWidget {
               ),
             ),
             const Gap(8),
-            GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: const SizedBox(
-                width: 44,
-                height: 44,
-                child: Center(
-                  child: Icon(
-                    LucideIcons.x,
-                    size: 20,
-                    color: ColorTokens.silver,
+            Semantics(
+              button: true,
+              label: 'Close venue preview',
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Center(
+                    child: Icon(
+                      LucideIcons.x,
+                      size: 20,
+                      color: ColorTokens.silver,
+                    ),
                   ),
                 ),
               ),

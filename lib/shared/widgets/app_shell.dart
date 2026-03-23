@@ -59,7 +59,7 @@ class _AppShellState extends State<AppShell> {
           ),
           type: BottomNavigationBarType.fixed,
           backgroundColor: ColorTokens.ink,
-          selectedItemColor: ColorTokens.tangerine,
+          selectedItemColor: ColorTokens.hotPink,
           unselectedItemColor: ColorTokens.silver,
           elevation: 0,
           items: [

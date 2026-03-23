@@ -130,24 +130,28 @@ class _VenueDetailView extends StatelessWidget {
           pinned: true,
           backgroundColor: ColorTokens.ink,
           leading: Padding(
-            padding: const EdgeInsets.all(8),
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: ColorTokens.ink.withValues(alpha: 0.5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      LucideIcons.arrowLeft,
-                      size: 20,
-                      color: ColorTokens.cloudWhite,
+            padding: const EdgeInsets.all(4),
+            child: Semantics(
+              button: true,
+              label: 'Go back',
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: ColorTokens.ink.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        LucideIcons.arrowLeft,
+                        size: 20,
+                        color: ColorTokens.cloudWhite,
+                      ),
                     ),
                   ),
                 ),

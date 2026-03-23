@@ -74,7 +74,7 @@ class CheckInButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: Colors.white),
+              Icon(icon, size: 18, color: ColorTokens.cloudWhite),
               const Gap(8),
               Text(
                 label,
@@ -93,74 +93,87 @@ class CheckInButton extends StatelessWidget {
   }
 
   Widget _buildCheckedIn() {
-    return Container(
-      key: const ValueKey('check_in_button'),
-      height: 52,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: ColorTokens.jade, width: 1.5),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(LucideIcons.check, size: 18, color: ColorTokens.jade),
-          Gap(8),
-          Text(
-            'Checked in',
-            style: TextStyle(
-              fontFamily: 'DMSans',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: ColorTokens.jade,
+    return Semantics(
+      label: 'Checked in at this venue',
+      child: Container(
+        key: const ValueKey('check_in_button'),
+        height: 52,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(color: ColorTokens.jade, width: 1.5),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(LucideIcons.check, size: 18, color: ColorTokens.jade),
+            Gap(8),
+            Text(
+              'Checked in',
+              style: TextStyle(
+                fontFamily: 'DMSans',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: ColorTokens.jade,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildDisabled() {
-    return Container(
-      key: const ValueKey('check_in_button'),
-      height: 52,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100),
-        color: ColorTokens.ink3,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(LucideIcons.lock, size: 16, color: ColorTokens.silver.withValues(alpha: 0.5)),
-          const Gap(8),
-          Text(
-            'Too far to check in',
-            style: TextStyle(
-              fontFamily: 'DMSans',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+    return Semantics(
+      label: 'Too far to check in',
+      child: Container(
+        key: const ValueKey('check_in_button'),
+        height: 52,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(100),
+          color: ColorTokens.ink3,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              LucideIcons.lock,
+              size: 16,
               color: ColorTokens.silver.withValues(alpha: 0.5),
             ),
-          ),
-        ],
+            const Gap(8),
+            Text(
+              'Too far to check in',
+              style: TextStyle(
+                fontFamily: 'DMSans',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: ColorTokens.silver.withValues(alpha: 0.5),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildLoading() {
-    return Container(
-      key: const ValueKey('check_in_button'),
-      height: 52,
-      decoration: BoxDecoration(
-        gradient: BrandGradient.gradient,
-        borderRadius: BorderRadius.circular(100),
-      ),
-      child: const Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
+    return Semantics(
+      label: 'Checking in',
+      child: Container(
+        key: const ValueKey('check_in_button'),
+        height: 52,
+        decoration: BoxDecoration(
+          gradient: BrandGradient.gradient,
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: ColorTokens.cloudWhite,
+            ),
           ),
         ),
       ),

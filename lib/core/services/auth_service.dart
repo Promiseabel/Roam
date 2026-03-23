@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:roam/core/errors/app_exception.dart';
 import 'package:roam/core/services/emulator_service.dart';
@@ -219,6 +220,39 @@ class AuthService {
         error: e,
       );
       throw AppException.auth(message: e.message ?? 'Sign-out failed.');
+    }
+  }
+
+  /// Signs in with test email/password for debug bypass (simulator can't
+  /// receive SMS).
+  ///
+  /// Returns the [UserCredential] from email/password sign-in.
+  /// Throws [AppException.auth] on failure.
+  Future<UserCredential> debugSignIn() async {
+    assert(kDebugMode, 'debugSignIn must only be called in debug mode');
+    if (!kDebugMode) {
+      throw const AppException.auth(message: 'Not available in release mode.');
+    }
+    const tag = 'AuthService';
+    const email = 'roamtester@test.com';
+    const password = 'RoamTest123!';
+    try {
+      final result = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      AppLogger.info(
+        'Debug sign-in: email user ${result.user?.uid}',
+        tag: tag,
+      );
+      return result;
+    } on FirebaseAuthException catch (e) {
+      AppLogger.error(
+        'Debug sign-in failed: ${e.message}',
+        tag: tag,
+        error: e,
+      );
+      throw AppException.auth(message: e.message ?? 'Debug sign-in failed.');
     }
   }
 

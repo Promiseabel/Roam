@@ -5,7 +5,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 
-import 'package:roam/core/services/emulator_service.dart';
 import 'package:roam/core/utils/app_logger.dart';
 import 'package:roam/core/utils/validators.dart';
 import 'package:roam/features/onboarding/logic/auth_cubit.dart';
@@ -147,28 +146,28 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                       ),
                     ),
 
-                    // Debug auto-login for emulator mode (iOS simulator
-                    // can't use native phone auth due to missing APNs).
-                    if (kDebugMode && EmulatorService.isEnabled) ...[
+                    // Debug auto-login bypass (iOS simulator can't
+                    // receive SMS — signs in anonymously).
+                    if (kDebugMode) ...[
                       const Gap(16),
                       SizedBox(
                         width: double.infinity,
                         child: TextButton(
-                          key: const ValueKey('emulator_auto_login'),
+                          key: const ValueKey('debug_auto_login'),
                           onPressed: !isVerifying
                               ? () async {
                                   AppLogger.info(
-                                    'Emulator auto-login triggered',
+                                    'Debug auto-login triggered',
                                     tag: 'PhoneAuth',
                                   );
                                   if (!mounted) return;
                                   await context
                                       .read<AuthCubit>()
-                                      .sendVerificationCode('+15551234567');
+                                      .debugSignIn();
                                 }
                               : null,
                           child: Text(
-                            '[Debug] Auto-login (emulator)',
+                            '[Debug] Auto-login',
                             style: TextStyle(
                               fontFamily: 'DMSans',
                               fontSize: 14,
@@ -207,13 +206,13 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                       ),
                       if (isVerifying) ...[
                         const Gap(24),
-                        const Center(
-                          child: SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: ColorTokens.tangerine,
+                        Center(
+                          child: Text(
+                            'Verifying...',
+                            style: TextStyle(
+                              fontFamily: 'SpaceMono',
+                              fontSize: 12,
+                              color: ColorTokens.silver.withValues(alpha: 0.7),
                             ),
                           ),
                         ),

@@ -446,8 +446,8 @@ class RoamApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthCubit>.value(value: getIt<AuthCubit>()),
-        BlocProvider<OnboardingCubit>(
-          create: (_) => getIt<OnboardingCubit>(),
+        BlocProvider<OnboardingCubit>.value(
+          value: getIt<OnboardingCubit>(),
         ),
       ],
       child: MaterialApp.router(

@@ -131,6 +131,32 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserModel> debugSignIn() async {
+    try {
+      final userCredential = await _authService.debugSignIn();
+      return _ensureUserDocument(userCredential.user);
+    } on AppException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      AppLogger.error(
+        'debugSignIn Firestore error: ${e.message}',
+        tag: 'AuthRepository',
+        error: e,
+      );
+      throw AppException.server(message: e.message ?? 'Server error.');
+    } on Exception catch (e) {
+      AppLogger.error(
+        'debugSignIn unexpected error: $e',
+        tag: 'AuthRepository',
+        error: e,
+      );
+      throw const AppException.unknown(
+        message: 'An unexpected error occurred.',
+      );
+    }
+  }
+
+  @override
   Future<UserModel> updateCurrentUser(Map<String, dynamic> fields) async {
     final firebaseUser = _authService.currentUser;
     if (firebaseUser == null) {

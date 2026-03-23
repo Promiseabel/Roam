@@ -11,6 +11,7 @@ import 'package:roam/features/notifications/data/models/notification_settings_mo
 import 'package:roam/features/notifications/logic/notification_settings_cubit.dart';
 import 'package:roam/features/notifications/logic/notification_settings_state.dart';
 import 'package:roam/shared/theme/color_tokens.dart';
+import 'package:roam/shared/widgets/error_snackbar.dart';
 import 'package:roam/shared/widgets/section_header.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -28,19 +29,19 @@ class NotificationSettingsScreen extends StatelessWidget {
           leading: const BackButton(),
           title: const Text('Notifications'),
         ),
-        body: BlocBuilder<NotificationSettingsCubit,
+        body: BlocConsumer<NotificationSettingsCubit,
             NotificationSettingsState>(
+          listener: (context, state) {
+            state.whenOrNull(
+              error: (message) => ErrorSnackbar.show(context, message),
+            );
+          },
           builder: (context, state) {
             return state.when(
               initial: () => const _SettingsSkeleton(),
               loading: () => const _SettingsSkeleton(),
               loaded: (settings) => _SettingsBody(settings: settings),
-              error: (message) => Center(
-                child: Text(
-                  message,
-                  style: const TextStyle(color: ColorTokens.silver),
-                ),
-              ),
+              error: (_) => const _SettingsSkeleton(),
             );
           },
         ),

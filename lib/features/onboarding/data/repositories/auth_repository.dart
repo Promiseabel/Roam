@@ -33,6 +33,11 @@ abstract class AuthRepository {
   /// `updatedAt`.
   Future<UserModel> updateCurrentUser(Map<String, dynamic> fields);
 
+  /// Signs in anonymously for debug bypass on simulators.
+  ///
+  /// Creates a Firestore user document if needed and returns the [UserModel].
+  Future<UserModel> debugSignIn();
+
   /// Stream of the current user's profile document.
   Stream<UserModel?> watchCurrentUser();
 }

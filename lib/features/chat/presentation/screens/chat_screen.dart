@@ -210,8 +210,10 @@ class _ChatView extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => _navigateToPlan(context),
                 child: Container(
+                  height: 48,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     border:
                         Border.all(color: ColorTokens.tangerine, width: 1.5),

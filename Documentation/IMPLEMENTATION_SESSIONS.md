@@ -2101,7 +2101,7 @@ Create these Cloud Functions if not already implemented:
 
 ## Phase 8: Polish and QA
 
-### Session 8.1 -- UI Polish Pass [NEXT]
+### Session 8.1 -- UI Polish Pass - DONE
 
 | Field | Value |
 |---|---|
@@ -2175,7 +2175,7 @@ Run flutter analyze after all changes. Fix all issues.
 
 ---
 
-### Session 8.2 -- Full Audit
+### Session 8.2 -- Full Audit [NEXT]
 
 | Field | Value |
 |---|---|

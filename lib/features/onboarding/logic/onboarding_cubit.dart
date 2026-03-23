@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -18,7 +19,7 @@ import 'package:roam/features/onboarding/logic/onboarding_state.dart';
 ///
 /// Tracks user input across multiple onboarding screens and persists
 /// everything to Firestore + Storage on [completeOnboarding].
-@injectable
+@lazySingleton
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(
     this._authRepository,
@@ -123,6 +124,25 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       'Notifications granted: $_notificationsGranted',
       tag: 'OnboardingCubit',
     );
+  }
+
+  /// Debug-only: force location granted for simulator testing.
+  void debugSetLocationGranted() {
+    assert(kDebugMode, 'debugSetLocationGranted is debug-only');
+    if (!kDebugMode) return;
+    _locationGranted = true;
+  }
+
+  /// Resets all internal state for a fresh onboarding session.
+  ///
+  /// Call on sign-out to prevent state leaking between user sessions.
+  void reset() {
+    _firstName = '';
+    _photoFile = null;
+    _selectedVibes.clear();
+    _locationGranted = false;
+    _notificationsGranted = false;
+    emit(const OnboardingState.initial());
   }
 
   /// Completes onboarding by uploading the photo and updating the user doc.

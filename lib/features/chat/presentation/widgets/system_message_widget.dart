@@ -68,7 +68,7 @@ class SystemMessageWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(config.icon, size: 16, color: config.textColor),
-            const SizedBox(width: 8),
+            const Gap(8),
             Flexible(
               child: Text(
                 message.text,

@@ -11,29 +11,32 @@ class LoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: ColorTokens.ink.withValues(alpha: 0.5),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator.adaptive(
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(ColorTokens.tangerine),
-            ),
-            if (message != null) ...[
-              const Gap(16),
-              Text(
-                message!,
-                style: const TextStyle(
-                  fontFamily: 'DMSans',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: ColorTokens.cloudWhite,
-                ),
+    return Semantics(
+      label: message ?? 'Loading',
+      child: ColoredBox(
+        color: ColorTokens.ink.withValues(alpha: 0.5),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator.adaptive(
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(ColorTokens.tangerine),
               ),
+              if (message != null) ...[
+                const Gap(16),
+                Text(
+                  message!,
+                  style: const TextStyle(
+                    fontFamily: 'DMSans',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: ColorTokens.cloudWhite,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
