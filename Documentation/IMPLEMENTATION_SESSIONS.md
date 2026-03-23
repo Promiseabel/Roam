@@ -2351,7 +2351,7 @@ Run `flutter test` and verify all tests pass.
 
 ---
 
-### Session 8.4 -- Integration Tests [NEXT]
+### Session 8.4 -- Integration Tests - DONE
 
 | Field | Value |
 |---|---|
@@ -2424,7 +2424,7 @@ Run `flutter test integration_test/` (note: these may need a running emulator/de
 
 ---
 
-### Session 8.5 -- Bug Fixes from Audit
+### Session 8.5 -- Bug Fixes from Audit [NEXT]
 
 | Field | Value |
 |---|---|
