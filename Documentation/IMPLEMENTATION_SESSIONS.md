@@ -2175,7 +2175,7 @@ Run flutter analyze after all changes. Fix all issues.
 
 ---
 
-### Session 8.2 -- Full Audit [NEXT]
+### Session 8.2 -- Full Audit - DONE
 
 | Field | Value |
 |---|---|
@@ -2269,7 +2269,7 @@ Save the audit report to Documentation/V1_AUDIT.md.
 
 ---
 
-### Session 8.3 -- Unit Tests for Core BLoCs
+### Session 8.3 -- Unit Tests for Core BLoCs [NEXT]
 
 | Field | Value |
 |---|---|

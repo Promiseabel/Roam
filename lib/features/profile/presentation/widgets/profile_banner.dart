@@ -56,9 +56,10 @@ class ProfileBanner extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
+                  Colors.transparent,
                   ColorTokens.ink,
                 ],
-                stops: [0.4, 1.0],
+                stops: [0.0, 0.65, 1.0],
               ),
             ),
           ),

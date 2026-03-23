@@ -105,142 +105,154 @@ class _ProfileContent extends StatelessWidget {
   final String? bannerUrl;
   final List<String> vibes;
 
+  // Banner height excluding status bar content area.
+  static const _bannerHeight = 200.0;
+  // How far the avatar center sits above the banner bottom edge.
+  static const _avatarRadius = 48.0;
+  static const _avatarOverlap = 40.0;
+
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        // ── SliverAppBar with banner ──────────────────────────────────────
-        SliverAppBar(
-          expandedHeight: 140,
-          pinned: true,
-          backgroundColor: ColorTokens.ink,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          flexibleSpace: FlexibleSpaceBar(
-            background: ProfileBanner(
-              bannerUrl: bannerUrl,
-              height: 180, // accounts for status bar
-            ),
-          ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GhostButton(
-                label: 'Edit',
-                onTap: () => context.push('/profile/edit'),
-              ),
-            ),
-          ],
-        ),
+    final statusBarHeight = MediaQuery.of(context).padding.top;
 
-        // ── Profile info section ──────────────────────────────────────────
-        SliverToBoxAdapter(
-          child: Transform.translate(
-            offset: const Offset(0, -24),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Avatar with edit badge
-                  ProfileAvatar(
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Banner + avatar overlay ────────────────────────────────────
+          SizedBox(
+            height: _bannerHeight + _avatarRadius - _avatarOverlap,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Banner
+                ProfileBanner(
+                  bannerUrl: bannerUrl,
+                  height: _bannerHeight,
+                ),
+
+                // Edit button
+                Positioned(
+                  top: statusBarHeight + 8,
+                  right: 8,
+                  child: GhostButton(
+                    label: 'Edit',
+                    onTap: () => context.push('/profile/edit'),
+                  ),
+                ),
+
+                // Avatar — overlaps the banner from below
+                Positioned(
+                  left: 16,
+                  bottom: 0,
+                  child: ProfileAvatar(
                     imageUrl: photoUrl,
+                    radius: _avatarRadius,
                     onEditTap: () => context.push('/profile/edit'),
                   )
                       .animate()
                       .fadeIn(duration: 300.ms)
                       .scale(begin: const Offset(0.9, 0.9)),
-
-                  const Gap(12),
-
-                  // Name
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontFamily: 'Syne',
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: ColorTokens.cloudWhite,
-                    ),
-                  ),
-
-                  const Gap(8),
-
-                  // Vibe chips with staggered animation
-                  VibeChipsRow(vibes: vibes)
-                      .animate()
-                      .fadeIn(duration: 300.ms, delay: 50.ms)
-                      .slideX(begin: 0.05),
-
-                  const Gap(32),
-
-                  // ── PREFERENCES section ─────────────────────────────────
-                  const SectionHeader(label: 'PREFERENCES'),
-                  const Gap(8),
-
-                  PreferenceTile(
-                    icon: LucideIcons.bell,
-                    title: 'Notifications',
-                    onTap: () => context.push('/profile/notifications'),
-                  )
-                      .animate()
-                      .fadeIn(duration: 300.ms)
-                      .slideY(begin: 0.03),
-                  const Gap(8),
-
-                  PreferenceTile(
-                    icon: LucideIcons.shield,
-                    title: 'Privacy',
-                    subtitle: 'Everyone',
-                    onTap: () => context.push('/profile/privacy'),
-                  )
-                      .animate()
-                      .fadeIn(duration: 300.ms, delay: 60.ms)
-                      .slideY(begin: 0.03),
-                  const Gap(8),
-
-                  PreferenceTile(
-                    icon: LucideIcons.ban,
-                    title: 'Blocked users',
-                    onTap: () => context.push('/profile/blocked'),
-                  )
-                      .animate()
-                      .fadeIn(duration: 300.ms, delay: 120.ms)
-                      .slideY(begin: 0.03),
-
-                  const Gap(24),
-
-                  // ── ACCOUNT section ─────────────────────────────────────
-                  const SectionHeader(label: 'ACCOUNT'),
-                  const Gap(8),
-
-                  _LogOutTile(
-                    onTap: () async {
-                      await HapticFeedback.lightImpact();
-                      if (context.mounted) {
-                        await context.read<AuthCubit>().signOut();
-                      }
-                    },
-                  )
-                      .animate()
-                      .fadeIn(duration: 300.ms, delay: 180.ms)
-                      .slideY(begin: 0.03),
-                  const Gap(8),
-
-                  _DeleteAccountTile(
-                    onTap: () => _confirmDeleteAccount(context),
-                  )
-                      .animate()
-                      .fadeIn(duration: 300.ms, delay: 240.ms)
-                      .slideY(begin: 0.03),
-
-                  const Gap(48),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+
+          // ── Profile info ──────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Gap(12),
+
+                // Name
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontFamily: 'Syne',
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: ColorTokens.cloudWhite,
+                  ),
+                ),
+
+                const Gap(8),
+
+                // Vibe chips
+                VibeChipsRow(vibes: vibes)
+                    .animate()
+                    .fadeIn(duration: 300.ms, delay: 50.ms)
+                    .slideX(begin: 0.05),
+
+                const Gap(32),
+
+                // ── PREFERENCES section ───────────────────────────────────
+                const SectionHeader(label: 'PREFERENCES'),
+                const Gap(8),
+
+                PreferenceTile(
+                  icon: LucideIcons.bell,
+                  title: 'Notifications',
+                  onTap: () => context.push('/profile/notifications'),
+                )
+                    .animate()
+                    .fadeIn(duration: 300.ms)
+                    .slideY(begin: 0.03),
+                const Gap(8),
+
+                PreferenceTile(
+                  icon: LucideIcons.shield,
+                  title: 'Privacy',
+                  subtitle: 'Everyone',
+                  onTap: () => context.push('/profile/privacy'),
+                )
+                    .animate()
+                    .fadeIn(duration: 300.ms, delay: 60.ms)
+                    .slideY(begin: 0.03),
+                const Gap(8),
+
+                PreferenceTile(
+                  icon: LucideIcons.ban,
+                  title: 'Blocked users',
+                  onTap: () => context.push('/profile/blocked'),
+                )
+                    .animate()
+                    .fadeIn(duration: 300.ms, delay: 120.ms)
+                    .slideY(begin: 0.03),
+
+                const Gap(24),
+
+                // ── ACCOUNT section ───────────────────────────────────────
+                const SectionHeader(label: 'ACCOUNT'),
+                const Gap(8),
+
+                _LogOutTile(
+                  onTap: () async {
+                    await HapticFeedback.lightImpact();
+                    if (context.mounted) {
+                      await context.read<AuthCubit>().signOut();
+                    }
+                  },
+                )
+                    .animate()
+                    .fadeIn(duration: 300.ms, delay: 180.ms)
+                    .slideY(begin: 0.03),
+                const Gap(8),
+
+                _DeleteAccountTile(
+                  onTap: () => _confirmDeleteAccount(context),
+                )
+                    .animate()
+                    .fadeIn(duration: 300.ms, delay: 240.ms)
+                    .slideY(begin: 0.03),
+
+                const Gap(48),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

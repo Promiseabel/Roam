@@ -26,11 +26,23 @@ class ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final avatar = Semantics(
       label: 'Profile photo',
-      child: UserAvatar(
-        imageUrl: imageUrl,
-        radius: radius,
-        borderColor: ColorTokens.cloudWhite,
-        borderWidth: 3,
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: ColorTokens.ink.withValues(alpha: 0.6),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: UserAvatar(
+          imageUrl: imageUrl,
+          radius: radius,
+          borderColor: ColorTokens.cloudWhite,
+          borderWidth: 3,
+        ),
       ),
     );
 
@@ -41,25 +53,25 @@ class ProfileAvatar extends StatelessWidget {
       children: [
         avatar,
         Positioned(
-          right: -4,
-          bottom: -4,
+          right: -2,
+          bottom: -2,
           child: GestureDetector(
             onTap: onEditTap,
             behavior: HitTestBehavior.opaque,
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               child: Align(
                 child: Container(
-                  width: 28,
-                  height: 28,
+                  width: 32,
+                  height: 32,
                   decoration: const BoxDecoration(
                     color: ColorTokens.tangerine,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     LucideIcons.camera,
-                    size: 14,
+                    size: 16,
                     color: ColorTokens.cloudWhite,
                   ),
                 ),
