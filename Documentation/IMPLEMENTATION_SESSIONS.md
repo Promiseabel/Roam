@@ -2269,7 +2269,7 @@ Save the audit report to Documentation/V1_AUDIT.md.
 
 ---
 
-### Session 8.3 -- Unit Tests for Core BLoCs [NEXT]
+### Session 8.3 -- Unit Tests for Core BLoCs -- DONE
 
 | Field | Value |
 |---|---|
@@ -2351,7 +2351,7 @@ Run `flutter test` and verify all tests pass.
 
 ---
 
-### Session 8.4 -- Integration Tests
+### Session 8.4 -- Integration Tests [NEXT]
 
 | Field | Value |
 |---|---|
