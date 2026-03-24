@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "roam-68cc8",
+    "dev": "roam-68cc8",
+    "staging": "roam-staging",
+    "prod": "roam-prod"
+  }
+}

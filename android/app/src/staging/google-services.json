@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "427768072409",
+    "project_id": "roam-68cc8",
+    "storage_bucket": "roam-68cc8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:427768072409:android:4cd2840e566681a02c16c8",
+        "android_client_info": {
+          "package_name": "com.roamapp.roam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpzoOgDEyzmyhrsK05olslraWgaJ_xNrs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

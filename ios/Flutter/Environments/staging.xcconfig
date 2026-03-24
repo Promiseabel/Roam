@@ -1,0 +1,4 @@
+// Staging environment configuration
+PRODUCT_BUNDLE_IDENTIFIER = com.roamapp.roam.staging
+PRODUCT_NAME = Roam Staging
+DISPLAY_NAME = Roam Staging

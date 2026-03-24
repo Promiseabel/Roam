@@ -2471,7 +2471,7 @@ Update Documentation/V1_AUDIT.md to mark each fixed issue with status FIXED.
 
 ## Phase 9: Pre-Launch
 
-### Session 9.1 -- Production Firebase and Environment Config [NEXT]
+### Session 9.1 -- Production Firebase and Environment Config - DONE
 
 | Field | Value |
 |---|---|
@@ -2538,7 +2538,7 @@ Do NOT deploy to production yet. Staging deployment is for testing.
 
 ---
 
-### Session 9.2 -- CI/CD Pipeline
+### Session 9.2 -- CI/CD Pipeline [NEXT]
 
 | Field | Value |
 |---|---|

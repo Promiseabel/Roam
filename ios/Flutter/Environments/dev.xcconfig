@@ -1,0 +1,4 @@
+// Development environment configuration
+PRODUCT_BUNDLE_IDENTIFIER = com.roamapp.roam.dev
+PRODUCT_NAME = Roam Dev
+DISPLAY_NAME = Roam Dev

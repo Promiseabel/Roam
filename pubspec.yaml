@@ -15,9 +15,11 @@ dependencies:
   cloud_functions: any
   connectivity_plus: any
   dio: any
+  firebase_app_check: any
   firebase_auth: any
   firebase_core: any
   firebase_messaging: any
+  firebase_remote_config: any
   firebase_storage: any
   flex_color_scheme: any
   flutter:

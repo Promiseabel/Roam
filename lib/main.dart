@@ -10,14 +10,16 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:mcp_toolkit/mcp_toolkit.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:roam/app.dart';
+import 'package:roam/config/env_config.dart';
 import 'package:roam/core/enums/vibe_type.dart';
+import 'package:roam/core/services/app_check_service.dart';
 import 'package:roam/core/services/emulator_service.dart';
 import 'package:roam/core/services/notification_service.dart';
+import 'package:roam/core/services/remote_config_service.dart';
 import 'package:roam/core/utils/app_logger.dart';
 import 'package:roam/features/onboarding/logic/auth_cubit.dart';
 import 'package:roam/features/onboarding/logic/auth_state.dart';
 import 'package:roam/features/onboarding/logic/onboarding_cubit.dart';
-import 'package:roam/firebase_options.dart';
 import 'package:roam/injection.dart';
 
 /// Whether MCP debug tools are enabled via --dart-define.
@@ -50,13 +52,14 @@ Future<void> main() async {
     return true;
   };
 
-  // Initialize Firebase.
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Initialize Firebase with environment-specific options.
+  await Firebase.initializeApp(options: EnvConfig.firebaseOptions);
 
   // Connect to emulators when USE_EMULATORS dart-define is true.
   await EmulatorService.connectIfEnabled();
+
+  // Activate App Check (debug provider in dev/staging, production in prod).
+  await AppCheckService.initialize();
 
   // Initialize HydratedBloc storage for persistent cubit state.
   final appDocDir = await getApplicationDocumentsDirectory();
@@ -73,6 +76,9 @@ Future<void> main() async {
   // Initialize notification service (FCM token, listeners, permissions).
   unawaited(getIt<NotificationService>().initialize());
 
+  // Fetch remote config (feature flags, Agora App ID, etc.).
+  unawaited(getIt<RemoteConfigService>().initialize());
+
   // Initialize MCP toolkit in debug mode when enabled.
   if (kDebugMode && _enableMcpTools) {
     MCPToolkitBinding.instance
@@ -81,7 +87,10 @@ Future<void> main() async {
     _registerMcpTools();
   }
 
-  AppLogger.info('App initialized successfully', tag: 'Main');
+  AppLogger.info(
+    'App initialized (env=${EnvConfig.label})',
+    tag: 'Main',
+  );
 
   runApp(const RoamApp());
 }

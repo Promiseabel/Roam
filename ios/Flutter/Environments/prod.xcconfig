@@ -1,0 +1,4 @@
+// Production environment configuration
+PRODUCT_BUNDLE_IDENTIFIER = com.roamapp.roam
+PRODUCT_NAME = Roam
+DISPLAY_NAME = Roam
