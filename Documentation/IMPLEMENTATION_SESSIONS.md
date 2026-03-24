@@ -2670,7 +2670,7 @@ Prepare app store listings:
 
 ---
 
-### Session 9.4 -- Final Smoke Test [NEXT]
+### Session 9.4 -- Final Smoke Test - DONE
 
 | Field | Value |
 |---|---|
