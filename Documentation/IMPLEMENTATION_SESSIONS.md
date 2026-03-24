@@ -2538,7 +2538,7 @@ Do NOT deploy to production yet. Staging deployment is for testing.
 
 ---
 
-### Session 9.2 -- CI/CD Pipeline [NEXT]
+### Session 9.2 -- CI/CD Pipeline - DONE
 
 | Field | Value |
 |---|---|
@@ -2609,7 +2609,7 @@ Create the CI/CD pipeline configuration:
 
 ---
 
-### Session 9.3 -- App Store and Play Store Preparation
+### Session 9.3 -- App Store and Play Store Preparation [NEXT]
 
 | Field | Value |
 |---|---|
