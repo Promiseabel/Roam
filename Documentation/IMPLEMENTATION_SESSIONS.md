@@ -2609,7 +2609,7 @@ Create the CI/CD pipeline configuration:
 
 ---
 
-### Session 9.3 -- App Store and Play Store Preparation [NEXT]
+### Session 9.3 -- App Store and Play Store Preparation - DONE
 
 | Field | Value |
 |---|---|
@@ -2670,7 +2670,7 @@ Prepare app store listings:
 
 ---
 
-### Session 9.4 -- Final Smoke Test
+### Session 9.4 -- Final Smoke Test [NEXT]
 
 | Field | Value |
 |---|---|
